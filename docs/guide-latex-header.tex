@@ -1,0 +1,25 @@
+\usepackage{xcolor}
+\definecolor{navy}{HTML}{0F2A44}
+\usepackage{sectsty}
+\allsectionsfont{\color{navy}\sffamily}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[L]{\small\color{gray}IT Harness — The Definitive Guide}
+\fancyfoot[C]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\usepackage{etoolbox}
+\AtBeginEnvironment{longtable}{\footnotesize}
+\usepackage{fvextra}
+\DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+\fvset{breaklines=true,breakanywhere=true,fontsize=\footnotesize}
+\usepackage{titling}
+\pretitle{\pagestyle{empty}\thispagestyle{empty}\begin{center}\vspace*{5cm}\Huge\bfseries\color{navy}}
+\posttitle{\par\end{center}\vspace{1em}}
+\preauthor{\begin{center}\large}
+\postauthor{\end{center}}
+\predate{\begin{center}\normalsize\color{gray}}
+\postdate{\end{center}}
+\let\oldtableofcontents\tableofcontents
+\renewcommand{\tableofcontents}{\oldtableofcontents\clearpage}
+\renewcommand{\maketitlehookd}{\thispagestyle{empty}\newpage\pagestyle{fancy}}

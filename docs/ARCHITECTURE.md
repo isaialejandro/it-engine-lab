@@ -1,0 +1,122 @@
+# IT Harness — architecture
+
+## 1. What the harness is
+
+A Claude Code project (also installable as a plugin) that wraps the model with: a Constitution
+and a thin router (`CLAUDE.md`), 13 role skills loaded on demand, 9 functional sub-agents with
+fixed models and tool scopes, a 7-phase protocol with evidence-based gates, deterministic hooks
+for guardrails and verification, a routing table for model tiers, state files that survive
+compaction and sessions, and a feedback loop that turns every project into harness patches.
+
+```mermaid
+flowchart TB
+  U[User] -->|brief / commands| O[Orchestrator — main session<br/>opus · medium effort]
+  O -->|reads once| C[CLAUDE.md + CONSTITUTION.md]
+  O -->|on demand| S[Role skills ×13<br/>process skills ×13]
+  O -->|phase files| P[harness/protocol/phases]
+  O -->|dispatch with task, role, tier| A[Sub-agents ×9<br/>planner · critic · researcher · credential-checker<br/>implementer · tester · security-reviewer · doc-writer · retro]
+  A -->|summaries only| O
+  O <-->|state| ST[(harness/state<br/>PROGRESS · DECISIONS · audit.jsonl)]
+  O <-->|artifacts| SP[(harness/specs/projects/slug<br/>spec · plan · tasks · credentials · test-plan · runbook)]
+  H[Hooks<br/>guard-critical · protect-files · post-edit-check<br/>filter-test-output · audit-log · stop-gate<br/>inject-phase · session-context · pre-compact] -. every tool call / prompt / stop .-> O
+  H -. deny / ask / feedback .-> O
+  R[harness/feedback/LESSONS.md] -->|top 3 at session start| O
+  O -->|/retro| R
+```
+
+## 2. Layers and what enforces them
+
+| Layer | Files | Loaded | Enforced by |
+|---|---|---|---|
+| Constitution | `CONSTITUTION.md` | every session (import) | precedence rules; hooks for Art. III/IV/V |
+| Router | `CLAUDE.md` | every session | — (guidance) |
+| Path-scoped rules | `.claude/rules/*.md` | when matching files are read/edited | — (guidance) |
+| Role and process skills | `.claude/skills/*/SKILL.md` + `references/` | descriptions always; bodies on invocation | — |
+| Sub-agents | `.claude/agents/*.md` | on dispatch, isolated context | tool scopes, `disallowedTools`, `maxTurns` |
+| Permissions | `.claude/settings.json` | always | Claude Code permission engine |
+| Hooks | `.claude/hooks/*.sh` + `settings.json` | lifecycle events | deterministic scripts |
+| Protocol | `harness/protocol/` | current phase only | `/protocol` skill + state contract + hooks |
+| State | `harness/state/`, `harness/specs/projects/` | on demand; one line per prompt via hook | hooks read frontmatter |
+| Knowledge base | `harness/*` docs, skill references | on demand | — |
+
+## 3. The 7-phase protocol
+
+```mermaid
+flowchart LR
+  P1[1 Framing<br/>spec.md] -->|G1 user| P2[2 Validation<br/>critic report]
+  P2 -->|G2 critic| P3[3 Structuring<br/>plan.md + tasks.md tiers]
+  P3 -->|G3 user/default| P4[4 Credentials<br/>credentials.md green]
+  P4 -->|G4 checker| P5[5 Development<br/>task loop, commits]
+  P5 -->|G5 evidence| P6[6 Test & validation<br/>test-plan.md, reviews]
+  P6 -->|G6 green| P7[7 Finalization<br/>docs, release, /retro]
+  P2 -. FAIL .-> P1
+  P6 -. spec/plan error .-> P1
+```
+
+Each gate needs an artifact plus a check; some need the user's confirmation. `PROGRESS.md`
+frontmatter carries `phase`, `phase_status`, `gates`, `next`; the prompt hook injects one line
+per prompt and the session hook re-injects the state after `/clear`, resume or compaction.
+
+## 4. The agent loop and the hooks around it
+
+```mermaid
+sequenceDiagram
+  participant U as User
+  participant H as Hooks
+  participant O as Orchestrator
+  participant A as Sub-agent
+  U->>H: prompt
+  H->>O: + [it-harness] phase line (UserPromptSubmit)
+  O->>O: observe state, load role skill / phase file
+  O->>A: dispatch (task block, role, tier as model, output contract)
+  A->>H: Bash / Edit (PreToolUse: guard-critical, protect-files, filter-test-output)
+  H-->>A: allow / ask (user) / deny (reason)
+  A->>H: PostToolUse: post-edit-check (errors only), audit-log (flag handling)
+  A-->>O: summary ≤ 40 lines with EVIDENCE
+  O->>O: verify, record PROGRESS/DECISIONS, commit
+  O->>H: Stop
+  H-->>O: block once if edits unverified (stop-gate)
+  O-->>U: result with evidence, next action
+```
+
+## 5. Model routing
+
+```
+tasks.md (phase 3) ── routing.yaml rules ──▶ tier per task ──▶ Agent(model: alias) at dispatch
+sub-agent frontmatter defaults ──▶ used when no tier is passed
+escalation: 2 failed verifications → +1 tier (cap T2 unless t3_enabled); 3 escalations → re-plan
+```
+
+Costs: routing is a lookup (0 tokens); sub-agent descriptions ≈ 0.6K tokens always on; skill
+descriptions ≈ 2.5K; CLAUDE.md + Constitution ≈ 2.5K; session hook ≈ 0.2K; prompt hook ≈ 40.
+
+## 6. Feedback loop
+
+`audit.jsonl` + `PROGRESS.md` + `DECISIONS.md` + test results + user corrections → `/retro`
+(sub-agent on haiku) → `LESSONS.md` entry (append-only; top 3 re-injected every session) →
+one-file patch proposals → user approval → `CHANGELOG.md` version bump.
+
+## 7. Modes of use
+
+- **Workspace mode** (default): open Claude Code in the harness root; project repositories live
+  under `workspace/` (or are added with `--add-dir`); nested `CLAUDE.md` pointers load on demand.
+- **Embedded mode**: `scripts/install.sh --into <repo>` copies `.claude/`, `harness/`,
+  `CLAUDE.md` and `CONSTITUTION.md` into a repository.
+- **Plugin mode**: `claude plugin marketplace add <harness-dir>` + `claude plugin install
+  it-harness@it-harness-marketplace` gives any project the skills, agents and hooks (the router
+  and Constitution are not loaded from plugins — add them to the repo's `CLAUDE.md`).
+- **Headless / CI**: `claude -p "/protocol status"` or `claude -p "<task>" --permission-mode
+  dontAsk --max-budget-usd 5`; hooks and permissions apply the same way.
+- **Agent SDK**: load project settings (`settingSources: ["project"]` or the equivalent in the
+  SDK version in use) so `.claude/` agents, skills and hooks are honoured; verify the field name in
+  the current SDK docs.
+
+## 8. Design sources
+
+Anthropic documentation for Claude Code (sub-agents, skills, hooks, permissions, memory, model
+configuration, costs, context window, best practices, plugins), the engineering posts *Building
+effective agents*, *Effective context engineering for AI agents*, *Effective harnesses for
+long-running agents*, the blog *Steering Claude Code: when to use CLAUDE.md, skills, hooks,
+rules, subagents*, Anthropic Academy courses (Claude Code in Action, Introduction to agent skills,
+Introduction to subagents), and GitHub's Spec Kit for the spec → plan → tasks structure and the
+constitution concept. Links are collected in `README.md` § References.

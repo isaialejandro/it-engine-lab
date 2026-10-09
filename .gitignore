@@ -1,0 +1,183 @@
+# =============================================================================
+# IT Harness — .gitignore
+# Article IV (secrets hygiene): nothing secret, personal or runtime gets committed.
+# Tracked on purpose: CLAUDE.md, CONSTITUTION.md, .claude/settings.json,
+# .claude/settings.local.json.example, .claude/{agents,skills,rules,hooks}/,
+# .mcp.json (no inline secrets — use ${ENV_VAR}), harness/state/PROGRESS.md,
+# harness/state/DECISIONS.md, **/.env.example.
+# =============================================================================
+
+# --- Claude Code: personal / local overrides ---------------------------------
+CLAUDE.local.md
+**/CLAUDE.local.md
+.claude/settings.local.json
+**/.claude/settings.local.json
+.claude/worktrees/
+.claude/agent-memory/*/
+.claude/todos/
+.claude/shell-snapshots/
+.claude/statsig/
+.claude/*.log
+
+# --- Harness runtime state (written by hooks) --------------------------------
+harness/state/audit.jsonl
+harness/state/last-test-output.log
+harness/state/compact-snapshot.md
+harness/state/.unverified
+harness/state/*.tmp
+harness/state/*.lock
+
+# --- Workspace mode: project repos live in their own git history -------------
+workspace/*
+!workspace/.gitkeep
+!workspace/README.md
+
+# --- Secrets & credentials (never commit; reference by name only) ------------
+.env
+.env.*
+!.env.example
+!**/.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+*.csr
+id_rsa*
+id_ed25519*
+*.ppk
+.secrets/
+secrets/
+*.secret
+*.secrets
+credentials.json
+service-account*.json
+*-sa-key.json
+.netrc
+.npmrc
+.pypirc
+.aws/
+.azure/
+.kube/
+kubeconfig
+*.kubeconfig
+.vault-token
+*.age
+!*.age.pub
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+*.auto.tfvars
+
+# --- Infrastructure as Code state & plans ------------------------------------
+.terraform/
+.terraform.lock.hcl.bak
+*.tfstate
+*.tfstate.*
+*.tfplan
+tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terragrunt-cache/
+cdk.out/
+.serverless/
+.aws-sam/
+.pulumi/
+Pulumi.*.yaml.bak
+
+# --- Logs, tmp, caches -------------------------------------------------------
+*.log
+!docs/**/*.log.example
+logs/
+tmp/
+temp/
+.cache/
+*.tmp
+*.bak
+*.swp
+*.swo
+*~
+
+# --- Python ------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.python-version.local
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+*.egg-info/
+dist/
+build/
+.ipynb_checkpoints/
+
+# --- Node / JS ---------------------------------------------------------------
+node_modules/
+.npm/
+.pnpm-store/
+.yarn/*
+!.yarn/releases
+.next/
+.turbo/
+coverage/
+*.tsbuildinfo
+
+# --- Go / Rust / Java --------------------------------------------------------
+/bin/
+target/
+*.class
+.gradle/
+
+# --- Docs build intermediates (keep the built PDF) ---------------------------
+docs/*.aux
+docs/*.out
+docs/*.toc
+docs/*.fls
+docs/*.fdb_latexmk
+docs/*.synctex.gz
+docs/*.xdv
+
+# --- Data & ML artifacts (large / possibly sensitive) ------------------------
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.parquet
+*.csv.gz
+mlruns/
+wandb/
+*.ckpt
+*.safetensors
+*.onnx
+
+# --- Editors & IDEs ----------------------------------------------------------
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json.example
+.idea/
+*.iml
+.fleet/
+.cursor/
+*.sublime-workspace
+
+# --- OS ----------------------------------------------------------------------
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/

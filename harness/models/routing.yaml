@@ -1,0 +1,71 @@
+# IT Harness — model routing table (Constitution Art. X). Read by the planner in phase 3 and by /route.
+# Aliases resolve through Claude Code (/model): haiku, sonnet, opus, fable. Pin IDs only if your org requires it.
+version: 1
+t3_enabled: false          # set true to allow escalation/assignment to the fable tier
+adhoc_classifier: false    # opt-in UserPromptSubmit prompt-hook for prompts outside the protocol (costs tokens)
+
+tiers:
+  T0: { alias: haiku,  effort: low,    note: "boilerplate, docs from evidence, classification, triage" }
+  T1: { alias: sonnet, effort: medium, note: "standard implementation, tests, scripts, IaC modules, pipelines" }
+  T2: { alias: opus,   effort: high,   note: "framing, validation, planning, architecture, security, root cause, critical infra" }
+  T3: { alias: fable,  effort: high,   note: "long autonomous multi-repo work; opt-in" }
+
+# Signals the planner evaluates for each task. "touches" are substrings of the task's files/targets or tags.
+critical_touches: [prod, production, iam, secret, credential, delete, drop, truncate, destroy, network, firewall, dns, payment, billing, pii]
+
+# First match wins.
+rules:
+  - id: critical-work
+    when: { criticality: [critical], or_touches: critical_touches }
+    tier: T2
+    effort: high
+  - id: framing-planning
+    when: { phase: [1, 2, 3] }
+    tier: T2
+    effort: high
+  - id: security-review
+    when: { type: [security-review, threat-model, compliance] }
+    tier: T2
+    effort: medium
+  - id: design-and-diagnosis
+    when: { type: [architecture, root-cause, migration-design, cost-model, incident] }
+    tier: T2
+    effort: high
+  - id: standard-engineering
+    when: { type: [implementation, test, iac-module, pipeline, script, refactor, config, query, dashboard], size: [S, M] }
+    tier: T1
+    effort: medium
+  - id: large-engineering
+    when: { type: [implementation, refactor, migration], size: [L] }
+    tier: T2
+    effort: medium
+    note: "L tasks must be split; if kept, they get T2"
+  - id: mechanical
+    when: { type: [docs, runbook, formatting, classification, summarization, boilerplate, changelog, triage] }
+    tier: T0
+    effort: low
+  - id: default
+    when: {}
+    tier: T1
+    effort: medium
+
+escalation:
+  failed_verifications_per_tier: 2     # then +1 tier
+  max_escalations_per_project: 3       # then stop and ask the user
+  cap: T2                              # T3 only when t3_enabled
+
+subagent_defaults:
+  planner: { model: opus, effort: high }
+  critic: { model: opus, effort: high }
+  security-reviewer: { model: opus, effort: medium }
+  researcher: { model: sonnet, effort: low }
+  credential-checker: { model: sonnet, effort: low }
+  implementer: { model: sonnet, effort: medium }
+  tester: { model: sonnet, effort: medium }
+  doc-writer: { model: haiku, effort: medium }
+  retro: { model: haiku, effort: medium }
+
+session_defaults:
+  main_model: opus
+  main_effort: medium
+  cheaper_alternative: opusplan        # Opus while planning, Sonnet while executing

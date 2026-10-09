@@ -1,0 +1,93 @@
+# IT Harness — critical-actions policy consumed by .claude/hooks/guard-critical.sh
+# Format: <decision> ::: <extended regex, case-insensitive, matched against the whole Bash command> ::: <reason>
+# The separator is ' ::: ' (space, three colons, space) because regexes contain '|'.
+#   deny -> cancelled, reason returned to Claude. Use for actions that are never acceptable from an agent.
+#   ask  -> user confirmation prompt, even when an allow rule would have auto-approved the command.
+# Keep patterns specific. Test a change with: scripts/test-hooks.sh
+# Permission rules in .claude/settings.json already cover plain prefixes (terraform apply, kubectl delete...).
+# This file covers what prefixes cannot express: flags, targets, compound forms, and context.
+
+# ---- Filesystem destruction -------------------------------------------------------------------
+deny ::: (^|[;&| ])rm[ ]+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive[ ]+--force|-r[ ]+-f)[ ]+(/|~|\$HOME|\.|\*|/\*|~/\*)([ ]|$) ::: recursive delete of root, home or the current directory
+deny ::: (^|[;&| ])rm[ ]+-[a-z]*r[a-z]*[ ]+/(bin|boot|etc|lib|lib64|opt|proc|root|sbin|sys|usr|var)([ /]|$) ::: recursive delete inside a system directory
+deny ::: (^|[;&| ])chmod[ ]+(-R[ ]+)?[0-7]*777[ ]+/([ ]|$) ::: world-writable permissions on root
+deny ::: (^|[;&| ])(mkfs|wipefs|shred)([ .]|$) ::: disk formatting or wiping
+deny ::: :\(\)[ ]*\{[ ]*:[ ]*\|[ ]*:[ ]*&[ ]*\}[ ]*;[ ]*: ::: fork bomb
+ask ::: (^|[;&| ])rm[ ]+-[a-z]*r ::: recursive delete
+ask ::: (^|[;&| ])find[ ]+.*(-delete|-exec[ ]+rm) ::: bulk delete through find
+ask ::: (^|[;&| ])truncate[ ]+-s[ ]*0 ::: truncating files
+
+# ---- Git history and remotes --------------------------------------------------------------------
+deny ::: (^|[;&| ])git[ ]+push[^;&|]*(--force($|[ ])|-f($|[ ])|\+[a-z0-9._/-]+:)[^;&|]*(main|master|release|prod) ::: force-push to a protected branch
+ask ::: (^|[;&| ])git[ ]+push[^;&|]*(--force|-f($|[ ])|--force-with-lease) ::: force-push rewrites remote history
+ask ::: (^|[;&| ])git[ ]+(reset[ ]+--hard|clean[ ]+-[a-z]*f|checkout[ ]+--[ ]+\.|restore[ ]+\.|branch[ ]+-D|tag[ ]+-d|push[^;&|]*--delete|push[^;&|]*:[a-z]) ::: destructive git operation
+ask ::: (^|[;&| ])git[ ]+(filter-branch|filter-repo|reflog[ ]+expire|gc[ ]+--prune) ::: history rewrite or garbage collection
+ask ::: (^|[;&| ])gh[ ]+(repo[ ]+delete|release[ ]+delete|pr[ ]+merge|api[^;&|]*-X[ ]*(DELETE|PUT|PATCH|POST)) ::: GitHub mutation through gh
+
+# ---- Infrastructure as Code -----------------------------------------------------------------------
+ask ::: (^|[;&| ])terraform[ ]+(apply|destroy|import|taint|untaint) ::: terraform mutation
+ask ::: (^|[;&| ])terraform[ ]+apply[^;&|]*-auto-approve ::: terraform apply without reviewing the plan
+deny ::: (^|[;&| ])terraform[ ]+destroy[^;&|]*-auto-approve ::: unattended terraform destroy
+ask ::: (^|[;&| ])terraform[ ]+state[ ]+(rm|mv|push|replace-provider) ::: terraform state surgery
+ask ::: (^|[;&| ])(tofu|terragrunt)[ ]+(apply|destroy|run-all[ ]+(apply|destroy)) ::: IaC mutation
+ask ::: (^|[;&| ])pulumi[ ]+(up|destroy|refresh|import) ::: pulumi mutation
+ask ::: (^|[;&| ])cdk[ ]+(deploy|destroy) ::: CDK mutation
+ask ::: (^|[;&| ])aws[ ]+cloudformation[ ]+(create|update|delete|deploy|execute-change-set) ::: CloudFormation mutation
+ask ::: (^|[;&| ])(ansible-playbook|ansible)[ ]+[^;&|]*(prod|production) ::: Ansible against production
+ask ::: (^|[;&| ])ansible-playbook[ ] ::: Ansible playbook run (use --check first)
+
+# ---- Kubernetes -------------------------------------------------------------------------------------
+deny ::: (^|[;&| ])kubectl[ ]+delete[ ]+(ns|namespace)[ ]+(kube-system|kube-public|default)([ ]|$) ::: deleting a system namespace
+deny ::: (^|[;&| ])kubectl[ ]+delete[^;&|]*--all[^;&|]*(-A|--all-namespaces) ::: cluster-wide delete
+ask ::: (^|[;&| ])kubectl[ ]+delete[ ]+(ns|namespace|pv|persistentvolume|pvc|persistentvolumeclaim|crd|customresourcedefinition|node) ::: deleting a high-impact Kubernetes resource
+ask ::: (^|[;&| ])kubectl[ ]+delete[^;&|]*--all ::: bulk Kubernetes delete
+ask ::: (^|[;&| ])kubectl[ ]+(drain|cordon|taint) ::: node availability change
+ask ::: (^|[;&| ])kubectl[ ]+(apply|create|replace|patch|edit|scale|rollout|exec|cp|port-forward|annotate|label) ::: cluster mutation or pod access
+ask ::: (^|[;&| ])helm[ ]+(install|upgrade|uninstall|rollback|delete) ::: Helm release mutation
+ask ::: (^|[;&| ])(microk8s|minikube|kind|k3d)[ ]+(reset|delete|stop) ::: local cluster teardown
+
+# ---- Cloud CLIs -------------------------------------------------------------------------------------
+deny ::: (^|[;&| ])aws[ ]+(organizations|account)[ ]+(delete|remove|leave|close) ::: account-level destructive action
+deny ::: (^|[;&| ])aws[ ]+iam[ ]+(delete-user|delete-role|delete-account-password-policy|put-user-policy[^;&|]*Action[^;&|]*\*) ::: IAM principal deletion or wildcard policy
+ask ::: (^|[;&| ])aws[ ]+(iam|sts[ ]+assume-role|organizations|kms|secretsmanager|ssm[ ]+put-parameter|route53) ::: identity, key or DNS mutation
+ask ::: (^|[;&| ])aws[ ]+s3[ ]+(rm|rb|sync[^;&|]*--delete|mv) ::: S3 data removal
+ask ::: (^|[;&| ])aws[ ]+s3api[ ]+(delete|put-bucket-policy|put-bucket-acl|put-public-access-block) ::: S3 bucket policy or deletion
+ask ::: (^|[;&| ])aws[ ]+(ec2|rds|eks|ecs|lambda|dynamodb|sqs|sns|elasticache|redshift|cloudfront|elbv2|autoscaling)[ ]+(delete|terminate|stop|reboot|modify|update|create|run|purge|put|deregister|disable|enable) ::: AWS resource mutation
+ask ::: (^|[;&| ])az[ ]+[a-z-]+([ ]+[a-z-]+)*[ ]+(delete|create|update|set|start|stop|restart|deallocate|scale|upgrade|purge|remove|assign|import) ::: Azure resource mutation
+ask ::: (^|[;&| ])az[ ]+(role|ad|keyvault|policy) ::: Azure identity, secret or policy mutation
+ask ::: (^|[;&| ])gcloud[ ]+[a-z-]+([ ]+[a-z-]+)*[ ]+(delete|create|update|deploy|set-iam-policy|add-iam-policy-binding|remove-iam-policy-binding) ::: GCP resource mutation
+
+# ---- Containers -------------------------------------------------------------------------------------
+ask ::: (^|[;&| ])(docker|podman)[ ]+(system[ ]+prune|volume[ ]+(rm|prune)|network[ ]+(rm|prune)|image[ ]+prune|container[ ]+prune|rm[ ]+-f|rmi|push|login|logout) ::: container runtime cleanup, publish or auth
+ask ::: (^|[;&| ])(docker|podman)([ ]+compose|-compose)[ ]+(down[^;&|]*(-v|--volumes)|rm) ::: removing compose volumes or containers
+ask ::: (^|[;&| ])(docker|podman)[ ]+run[^;&|]*(--privileged|-v[ ]*/:|--pid=host|--network=host|-v[ ]*/var/run/docker\.sock) ::: privileged or host-mounted container
+
+# ---- Databases ----------------------------------------------------------------------------------------
+deny ::: (^|[;&| ])(psql|mysql|sqlcmd|mongosh|clickhouse-client|sqlite3)[^;&|]*(DROP[ ]+(DATABASE|SCHEMA)|TRUNCATE[ ]+[a-z_."]*\.?(users|accounts|orders|payments|customers)) ::: dropping a database or truncating a core table
+ask ::: (^|[;&| ])(psql|mysql|sqlcmd|mongosh|clickhouse-client|sqlite3|redis-cli)[ ] ::: direct database session (prefer read-only or a migration tool)
+ask ::: (^|[;&| ])(psql|mysql|sqlcmd|mongosh|clickhouse-client|sqlite3|snowsql|bq[ ]+query|aws[ ]+rds-data|az[ ]+sql|dbt[ ]+run-operation)[^;&|]*(DROP[ ]+(TABLE|INDEX|VIEW|COLUMN|DATABASE|SCHEMA)|TRUNCATE[ ]+TABLE|DELETE[ ]+FROM|ALTER[ ]+TABLE[^;&|]*DROP|UPDATE[ ]+[a-z_."]+[ ]+SET) ::: destructive SQL statement (check the WHERE clause and that a backup exists)
+ask ::: (^|[;&| ])redis-cli[^;&|]*(FLUSHALL|FLUSHDB|CONFIG[ ]+SET) ::: Redis flush or runtime config
+ask ::: (^|[;&| ])(alembic[ ]+downgrade|flyway[ ]+(clean|undo|repair)|liquibase[ ]+(rollback|drop-all)|prisma[ ]+(migrate[ ]+reset|db[ ]+push[^;&|]*--force)|rails[ ]+db:(drop|reset)|python[^;&|]*manage\.py[ ]+(flush|migrate[^;&|]*zero|reset_db)) ::: destructive migration command
+ask ::: (^|[;&| ])(pg_restore|mysql[^;&|]*<|mongorestore)[ ] ::: restoring data over an existing database
+
+# ---- Hosts, network and packages ----------------------------------------------------------------------
+deny ::: (^|[;&| ])(shutdown|reboot|halt|poweroff|init[ ]+[06])([ ]|$) ::: host power change
+ask ::: (^|[;&| ])(ssh|scp|sftp|rsync)[ ] ::: remote host access (explain target and intent)
+ask ::: (^|[;&| ])sudo[ ] ::: privilege escalation
+ask ::: (^|[;&| ])(systemctl|service)[ ]+(stop|restart|disable|mask|daemon-reload) ::: service disruption
+ask ::: (^|[;&| ])(iptables|nft|ufw|firewall-cmd|pfctl)[ ] ::: firewall change
+ask ::: (^|[;&| ])(apt|apt-get|yum|dnf|zypper|snap|brew|pacman)[ ]+(install|remove|purge|upgrade|dist-upgrade|autoremove) ::: package install/remove on a host
+ask ::: (^|[;&| ])(pip|pip3|uv|poetry|npm|pnpm|yarn|gem|cargo|go)[ ]+(install|add|uninstall|remove|publish) ::: dependency change or publish
+ask ::: (^|[;&| ])(curl|wget)[^;&|]*\|[ ]*(sudo[ ]+)?(ba)?sh ::: piping a download into a shell
+ask ::: (^|[;&| ])(curl|wget)[^;&|]*(-X[ ]*(POST|PUT|PATCH|DELETE)|--data|-d[ ]) ::: HTTP mutation through curl/wget
+ask ::: (^|[;&| ])crontab[ ]+(-r|-e|[^ ]+$) ::: cron modification
+ask ::: (^|[;&| ])(useradd|userdel|usermod|passwd|chpasswd|visudo|groupadd|groupdel) ::: user/group management
+ask ::: (^|[;&| ])(kill|pkill|killall)[ ]+-?(9|KILL|-signal[ ]+9) ::: SIGKILL to processes
+ask ::: (^|[;&| ])(nc|ncat|netcat|nmap|masscan|tcpdump)[ ] ::: network probing or capture
+
+# ---- CI/CD, observability and SaaS -------------------------------------------------------------------
+ask ::: (^|[;&| ])(gh|glab)[ ]+(workflow[ ]+run|pipeline[ ]+run|release[ ]+create|secret[ ]+set|variable[ ]+set) ::: triggering CI or setting CI secrets
+ask ::: (^|[;&| ])(vercel|netlify|fly|heroku|railway|flyctl)[ ]+(deploy|destroy|rm|remove|secrets?:?[ ]*set) ::: PaaS deploy or secret change
+ask ::: (^|[;&| ])(datadog-ci|splunk|curl[^;&|]*api\.datadoghq|curl[^;&|]*grafana)[^;&|]*(delete|DELETE|POST|PUT) ::: observability platform mutation
+ask ::: (^|[;&| ])(k6|hey|ab|wrk|locust|vegeta|siege)[ ] ::: load test (confirm target is not production)
+ask ::: (^|[;&| ])(jira|confluence|trello|acli|atlassian)[^;&|]*(delete|DELETE|create|POST|PUT|transition) ::: ticketing/wiki mutation
