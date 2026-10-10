@@ -1,0 +1,128 @@
+# IT Harness — required file inventory (one path per line, relative to the harness root).
+# Read by scripts/repair.sh and .claude/skills/harness-doctor/scripts/validate.sh.
+# Every listed file must exist AND be non-empty. Add a line when you add a hook, skill, agent or rule.
+# A "[ws] " prefix marks files that exist only in the standalone harness repository (workspace and
+# plugin mode); they are not copied by `install.sh --into` and are skipped in embedded mode.
+
+# Governance and router
+CLAUDE.md
+CONSTITUTION.md
+[ws] README.md
+[ws] CHANGELOG.md
+[ws] .gitignore
+
+# Claude Code project configuration
+.claude/settings.json
+.claude/settings.local.json.example
+[ws] .claude-plugin/plugin.json
+[ws] .claude-plugin/marketplace.json
+
+# Hooks (shared library + 9 scripts + plugin-form registration)
+.claude/hooks/lib.sh
+.claude/hooks/guard-critical.sh
+.claude/hooks/protect-files.sh
+.claude/hooks/post-edit-check.sh
+.claude/hooks/audit-log.sh
+.claude/hooks/stop-gate.sh
+.claude/hooks/session-context.sh
+.claude/hooks/inject-phase.sh
+.claude/hooks/filter-test-output.sh
+.claude/hooks/pre-compact.sh
+.claude/hooks/hooks.json
+
+# Role skills (13)
+.claude/skills/role-software-engineer/SKILL.md
+.claude/skills/role-developer/SKILL.md
+.claude/skills/role-data-engineer/SKILL.md
+.claude/skills/role-data-analyst/SKILL.md
+.claude/skills/role-data-scientist/SKILL.md
+.claude/skills/role-solutions-architect/SKILL.md
+.claude/skills/role-devops/SKILL.md
+.claude/skills/role-devsecops/SKILL.md
+.claude/skills/role-sre/SKILL.md
+.claude/skills/role-sysadmin/SKILL.md
+.claude/skills/role-sysops/SKILL.md
+.claude/skills/role-project-manager/SKILL.md
+.claude/skills/role-ux-ui/SKILL.md
+
+# Process skills (13)
+.claude/skills/protocol/SKILL.md
+.claude/skills/sdd-spec/SKILL.md
+.claude/skills/sdd-plan/SKILL.md
+.claude/skills/sdd-tasks/SKILL.md
+.claude/skills/route/SKILL.md
+.claude/skills/stack-advisor/SKILL.md
+.claude/skills/stack-advisor/references/catalog.md
+.claude/skills/repo-strategy/SKILL.md
+.claude/skills/git-workflow/SKILL.md
+.claude/skills/testing-strategy/SKILL.md
+.claude/skills/testing-strategy/references/depth-matrix.md
+.claude/skills/credentials/SKILL.md
+.claude/skills/runbook/SKILL.md
+.claude/skills/retro/SKILL.md
+.claude/skills/harness-doctor/SKILL.md
+.claude/skills/harness-doctor/scripts/validate.sh
+
+# Sub-agents (9)
+.claude/agents/planner.md
+.claude/agents/critic.md
+.claude/agents/researcher.md
+.claude/agents/credential-checker.md
+.claude/agents/implementer.md
+.claude/agents/tester.md
+.claude/agents/security-reviewer.md
+.claude/agents/doc-writer.md
+.claude/agents/retro.md
+
+# Path-scoped rules (11)
+.claude/rules/iac-terraform.md
+.claude/rules/iac-cloudformation.md
+.claude/rules/kubernetes.md
+.claude/rules/docker.md
+.claude/rules/python.md
+.claude/rules/go.md
+.claude/rules/java.md
+.claude/rules/sql.md
+.claude/rules/ci-cd.md
+.claude/rules/shell.md
+.claude/rules/specs.md
+
+# Operating documents
+harness/protocol/PROTOCOL.md
+harness/protocol/phases/01-framing.md
+harness/protocol/phases/02-validation.md
+harness/protocol/phases/03-structuring.md
+harness/protocol/phases/04-credentials.md
+harness/protocol/phases/05-development.md
+harness/protocol/phases/06-testing.md
+harness/protocol/phases/07-finalization.md
+harness/restrictions/RESTRICTIONS.md
+harness/restrictions/critical-actions.txt
+harness/models/routing.yaml
+harness/models/MODEL-ROUTING.md
+harness/guardrails/HALLUCINATION-PROTOCOL.md
+harness/guardrails/OUTPUT-VALIDATION.md
+harness/guardrails/PERMISSIONS-MATRIX.md
+harness/context/CONTEXT-POLICY.md
+harness/loop/AGENT-LOOP.md
+harness/loop/FEEDBACK-LOOP.md
+harness/feedback/LESSONS.md
+harness/feedback/RETRO-TEMPLATE.md
+harness/stack/STACK-SELECTION.md
+harness/repos/REPO-STRATEGY.md
+harness/repos/GIT-WORKFLOW.md
+harness/specs/TEMPLATE-spec.md
+harness/specs/TEMPLATE-plan.md
+harness/specs/TEMPLATE-tasks.md
+harness/specs/TEMPLATE-credentials.md
+harness/specs/TEMPLATE-test-plan.md
+harness/specs/TEMPLATE-runbook.md
+harness/specs/TEMPLATE-decision-record.md
+harness/state/PROGRESS.md
+
+# Scripts and templates (workspace/plugin only)
+[ws] scripts/install.sh
+[ws] scripts/test-hooks.sh
+[ws] scripts/repair.sh
+[ws] templates/project-scaffold/CLAUDE.md
+[ws] templates/project-scaffold/README.md

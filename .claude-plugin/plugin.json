@@ -1,0 +1,37 @@
+{
+  "name": "it-harness",
+  "displayName": "IT Harness",
+  "version": "1.1.0",
+  "description": "Harness for planning, architecting, building, testing, deploying and documenting IT work: 13 role skills, 9 functional sub-agents, 7-phase protocol, guardrail hooks (critical-action gate, file protection, verify-before-done) and cost-aware model routing. In plugin mode the router and Constitution are injected at session start.",
+  "author": {
+    "name": "IT Harness Engineering"
+  },
+  "license": "MIT",
+  "keywords": [
+    "harness",
+    "devops",
+    "sre",
+    "data-engineering",
+    "cloud",
+    "aws",
+    "azure",
+    "kubernetes",
+    "terraform",
+    "spec-driven"
+  ],
+  "skills": [
+    "./.claude/skills/"
+  ],
+  "agents": [
+    "./.claude/agents/planner.md",
+    "./.claude/agents/critic.md",
+    "./.claude/agents/researcher.md",
+    "./.claude/agents/credential-checker.md",
+    "./.claude/agents/implementer.md",
+    "./.claude/agents/tester.md",
+    "./.claude/agents/security-reviewer.md",
+    "./.claude/agents/doc-writer.md",
+    "./.claude/agents/retro.md"
+  ],
+  "hooks": "./.claude/hooks/hooks.json"
+}

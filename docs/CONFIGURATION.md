@@ -21,6 +21,16 @@ Lists (`allow`/`ask`/`deny`) merge across scopes; scalars (`model`) take the mos
 
 ## Hooks
 
+Every hook sources `.claude/hooks/lib.sh`, which resolves two roots: `HK_HARNESS` (where the harness
+files live — `CLAUDE_PLUGIN_ROOT` in plugin mode, otherwise the parent of `.claude/hooks`) and
+`HK_ROOT` (the project — `CLAUDE_PROJECT_DIR`). The critical-action policy is read from the project's
+`harness/restrictions/critical-actions.txt` when it exists, else from the harness copy; state goes to
+the project's `harness/state/` when the project has a `harness/` directory, else (plugin enabled in an
+ordinary repository) to `CLAUDE_PLUGIN_DATA/state/<project-path-slug>/`, so hooks never create files
+inside a repository that did not opt in. `harness/.install-mode` (written by `install.sh --into`)
+tells the hooks and the doctor an install is embedded.
+
+
 | Event | Script | Effect |
 |---|---|---|
 | `SessionStart` (startup/resume/compact/clear) | `session-context.sh` | injects project phase, next action, open tasks, last 3 lessons (≤ 25 lines) |
@@ -35,6 +45,30 @@ Lists (`allow`/`ask`/`deny`) merge across scopes; scalars (`model`) take the mos
 
 Disable a single hook by removing its entry from `settings.json`; disable all with
 `"disableAllHooks": true` in a local settings file (not recommended).
+
+## Skills that inject shell output (`` !`command` ``)
+
+A skill may embed `` !`command` `` so the command's output is inserted into the skill *before* Claude
+reads it (`harness-doctor` does this with its validator). Three rules, learned the hard way:
+
+1. **No prompt is possible at that moment.** Claude Code checks every subcommand against the
+   permission rules and, if any part is not explicitly allowed, aborts the whole skill with
+   `Shell command permission check failed for pattern "..."`. Pre-approve the command in the
+   skill's own frontmatter and keep the two in sync:
+   ```yaml
+   allowed-tools: 'Bash(bash "${CLAUDE_SKILL_DIR}/scripts/validate.sh" *)'
+   ```
+   `${CLAUDE_SKILL_DIR}` is substituted in both the rule and the command; quote it, because a
+   folder name with spaces (`IT Harness Doctor`) would otherwise split the path. Matching is
+   literal text, so the rule must carry the same quotes as the command.
+2. **One simple command.** `|`, `&&`, `;` and redirections split the text into parts that each need
+   their own allow rule (`tail` was allowed, `bash … 2>&1` was not — hence the error). Make the
+   script produce the right output itself (`validate.sh --report`).
+3. **Exit 0 always.** A non-zero exit aborts the skill too, which for a doctor means it disappears
+   exactly when it finds problems. `--report` prints FAIL/WARN + summary and exits 0; the exit code
+   for CI stays in `scripts/install.sh --check`.
+
+The validator flags any `SKILL.md` that injects commands without `allowed-tools`.
 
 ## Policies
 

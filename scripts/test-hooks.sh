@@ -96,6 +96,32 @@ echo '{"source":"startup"}' | bash "$H/session-context.sh" | grep -q 'IT Harness
 echo '{}' | bash "$H/pre-compact.sh" && [ -f "$ROOT/harness/state/compact-snapshot.md" ] && { PASS=$((PASS+1)); echo "PASS pre-compact snapshot"; } || { FAIL=$((FAIL+1)); echo "FAIL pre-compact"; }
 rm -f "$TMPPY"
 
+echo "== plugin mode (CLAUDE_PLUGIN_ROOT set, project without harness/) =="
+# Simulates `claude plugin install it-harness` used inside an ordinary repository: the harness files are
+# read from the plugin root, project state must NOT be created inside the repo, and the router +
+# Constitution must be injected because no CLAUDE.md loads them.
+PROJ="$(mktemp -d)"; PDATA="$(mktemp -d)"; mkdir -p "$PROJ/src"; printf '# some app\n' > "$PROJ/CLAUDE.md"; printf 'print(1)\n' > "$PROJ/src/app.py"
+penv() { CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$PROJ" CLAUDE_PLUGIN_DATA="$PDATA" "$@"; }
+out="$(printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}' | penv bash "$H/guard-critical.sh" | jq -r '.hookSpecificOutput.permissionDecision')"
+[ "$out" = deny ] && { PASS=$((PASS+1)); echo "PASS plugin: policy file resolved from the plugin root (rm -rf / denied)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: guard did not deny (got '$out')"; }
+out="$(printf '{"tool_name":"Bash","tool_input":{"command":"terraform apply"}}' | penv bash "$H/guard-critical.sh" | jq -r '.hookSpecificOutput.permissionDecision')"
+[ "$out" = ask ] && { PASS=$((PASS+1)); echo "PASS plugin: ask rules still apply"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: expected ask got '$out'"; }
+out="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh")"
+printf '%s' "$out" | grep -q 'Article I' && printf '%s' "$out" | grep -q '## Always-on rules' && printf '%s' "$out" | grep -q '/it-harness:protocol' \
+  && { PASS=$((PASS+1)); echo "PASS plugin: session start injects router + Constitution + name mapping"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: governance not injected"; }
+out="$(echo '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$ROOT" CLAUDE_PLUGIN_DATA="$PDATA" bash "$H/session-context.sh")"
+printf '%s' "$out" | grep -q 'Article I' && { FAIL=$((FAIL+1)); echo "FAIL plugin: governance injected twice (project already loads CLAUDE.md)"; } || { PASS=$((PASS+1)); echo "PASS plugin: no double injection when the project loads the router"; }
+printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$PROJ/src/app.py" | penv bash "$H/post-edit-check.sh" >/dev/null 2>&1 || true
+[ ! -e "$PROJ/harness" ] && { PASS=$((PASS+1)); echo "PASS plugin: no harness/ created inside the user's repository"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: hooks created $PROJ/harness"; }
+[ -n "$(find "$PDATA" -name .unverified 2>/dev/null)" ] && { PASS=$((PASS+1)); echo "PASS plugin: state kept under CLAUDE_PLUGIN_DATA"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: unverified flag not written under CLAUDE_PLUGIN_DATA"; }
+out="$(echo '{"stop_hook_active":false}' | penv bash "$H/stop-gate.sh")"
+printf '%s' "$out" | jq -e '.decision=="block"' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS plugin: stop gate works from plugin-data state"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: stop gate did not block"; }
+out="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/.env"}}' "$PROJ" | penv bash "$H/protect-files.sh" | jq -r '.hookSpecificOutput.permissionDecision')"
+[ "$out" = deny ] && { PASS=$((PASS+1)); echo "PASS plugin: file protection active"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: .env not denied"; }
+mkdir -p "$PROJ/harness/state"; cp "$ROOT/harness/state/PROGRESS.md" "$PROJ/harness/state/"
+out="$(echo '{}' | penv bash "$H/inject-phase.sh")"; [ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS plugin: project harness/ is used once it exists (no active project -> silent)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: inject-phase output unexpected"; }
+rm -rf "$PROJ" "$PDATA"
+
 # restore state dir (truncate first: deletion may be restricted in sandboxes)
 for f in audit.jsonl compact-snapshot.md .unverified last-test-output.log; do : > "$ROOT/harness/state/$f" 2>/dev/null; rm -f "$ROOT/harness/state/$f" 2>/dev/null; done
 cp -R "$STATE_BACKUP/." "$ROOT/harness/state/" 2>/dev/null || true

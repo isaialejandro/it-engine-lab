@@ -6,7 +6,7 @@ team: a written spec before code, independent validation, evidence for every cla
 on every critical action, the cheapest adequate model per task, and a feedback loop that makes the
 harness better after each project.
 
-Version 1.0.0 · Built on Claude Code primitives as documented in October 2026 (sub-agents,
+Version 1.1.0 · Built on Claude Code primitives as documented in October 2026 (sub-agents,
 skills, rules, hooks, permissions, model/effort configuration) and on Anthropic's agent
 engineering guidance. Definitive guide: `docs/IT-Harness-Definitive-Guide.pdf`.
 
@@ -23,6 +23,7 @@ engineering guidance. Definitive guide: `docs/IT-Harness-Definitive-Guide.pdf`.
 | Anti-hallucination and output validation | Constitution Art. I (evidence rule), `UNVERIFIED` labels, `critic` and `security-reviewer` sub-agents in fresh contexts, `HALLUCINATION-PROTOCOL.md`, `OUTPUT-VALIDATION.md` |
 | Context and memory management | thin router (< 100 lines) + Constitution, path-scoped rules, on-demand phase files, state on disk, compaction snapshot and re-injection, sub-agents returning summaries |
 | Feedback loop | `/retro` → `harness/feedback/LESSONS.md` (top 3 lessons re-injected every session) → one-file patch proposals → `CHANGELOG.md` |
+| Works as a plugin too | `claude plugin marketplace add <this folder>` + `claude plugin install it-harness@it-harness-marketplace`: skills `/it-harness:*`, sub-agents `it-harness:*`, hooks, and the router + Constitution injected at session start (plugins cannot load `CLAUDE.md`); permission rules copied per project with `install.sh --settings-into` |
 | Documentation from evidence | `/runbook` + `doc-writer` build manuals from `audit.jsonl` and `PROGRESS.md`, never from memory |
 
 ## Quick start
@@ -33,6 +34,10 @@ bash scripts/install.sh --check      # validator: expect 0 fail
 bash scripts/test-hooks.sh           # 58 hook tests: expect 0 failed
 claude                               # trust the folder when asked
 ```
+Moved, copied, cloned or unzipped the folder? `bash scripts/install.sh --repair --test` (it checks
+the inventory in `scripts/inventory.txt`, fixes executable bits and state, and never fabricates
+files — see `docs/INSTALLATION.md`). Keep `.claude/` and `.claude-plugin/` committed: they *are*
+the harness.
 Inside Claude Code:
 ```
 /harness-doctor
@@ -74,7 +79,8 @@ IT Harness Engineering/
 ├── docs/                      ARCHITECTURE · INSTALLATION · CONFIGURATION · USE-CASES
 │                              GUIDE.md → IT-Harness-Definitive-Guide.pdf
 ├── templates/project-scaffold/  CLAUDE.md pointer · README · .env.example · docs/adr
-└── scripts/                   install.sh (--check | --into | --scaffold | --plugin) · test-hooks.sh
+└── scripts/                   install.sh (--check | --repair | --into | --scaffold | --plugin) · repair.sh
+│                              inventory.txt (required files) · test-hooks.sh
 ```
 
 ## How a project runs

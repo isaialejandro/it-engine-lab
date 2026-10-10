@@ -1,0 +1,21 @@
+{
+  "_comment": "Copy to .claude/settings.local.json (gitignored) for personal overrides. Lists merge with settings.json; scalars override.",
+  "permissions": {
+    "allow": [
+      "Bash(aws sso login *)",
+      "Bash(az login *)",
+      "Bash(kubectl config use-context dev-*)"
+    ],
+    "additionalDirectories": [
+      "../another-repo"
+    ]
+  },
+  "env": {
+    "IT_HARNESS_STOP_GATE": "1",
+    "IT_HARNESS_LINT_ON_EDIT": "1",
+    "IT_HARNESS_PROD_PATTERNS": "prod|production|prd|live",
+    "AWS_PROFILE": "dev-admin"
+  },
+  "model": "opus",
+  "effortLevel": "medium"
+}

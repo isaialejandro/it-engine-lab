@@ -181,3 +181,11 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# --- Release / packaging artifacts (bundles are built, never committed) ------
+# The harness ships restore bundles (it-harness-<version>.tgz); they are build
+# output, regenerated from source, and must never enter the repository.
+*.tgz
+*.tar.gz
+*.tar
+*.zip

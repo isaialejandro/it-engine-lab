@@ -1,0 +1,28 @@
+{
+  "name": "it-harness-marketplace",
+  "owner": {
+    "name": "IT Harness Engineering"
+  },
+  "description": "IT Harness — a Claude Code harness for IT work (software, data, cloud, infrastructure, operations) with roles, protocol, guardrails and model routing.",
+  "version": "1.1.0",
+  "plugins": [
+    {
+      "name": "it-harness",
+      "source": "./",
+      "description": "IT Harness: role skills, sub-agents, 7-phase protocol, guardrail hooks and model routing for IT work. Skills: /it-harness:<name>.",
+      "category": "engineering",
+      "tags": [
+        "harness",
+        "devops",
+        "sre",
+        "data-engineering",
+        "cloud",
+        "aws",
+        "azure",
+        "kubernetes",
+        "terraform",
+        "spec-driven"
+      ]
+    }
+  ]
+}
