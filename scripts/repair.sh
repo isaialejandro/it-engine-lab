@@ -4,14 +4,15 @@
 #   bash scripts/repair.sh [harness-root] [--from-git] [--test]
 #   bash scripts/install.sh --repair [--from-git] [--test]        (same thing)
 #
-# What it does (all safe, idempotent, path-independent):
-#   1. Verifies the inventory (scripts/inventory.txt, or the copy inside the harness-doctor skill in
+# What it does (all safe, idempotent, path-independent), in this order so that ONE run fixes
+# everything that can be fixed and only the manual restores remain:
+#   1. Restores executable bits on hooks and scripts, strips the macOS quarantine attribute
+#      (zip downloads), converts CRLF line endings that break shebangs.
+#   2. Verifies the inventory (scripts/inventory.txt, or the copy inside the harness-doctor skill in
 #      embedded mode): every file must exist and be non-empty; "[ws]" entries apply outside embedded mode.
-#   2. If files are missing or empty it does NOT fabricate them (an empty hook is a hook that
+#   3. If files are missing or empty it does NOT fabricate them (an empty hook is a hook that
 #      protects nothing). It restores them from git when --from-git is given and the file is
 #      tracked; otherwise it prints exactly how to restore them and exits 2.
-#   3. Restores executable bits on hooks and scripts, strips the macOS quarantine attribute
-#      (zip downloads), converts CRLF line endings that break shebangs.
 #   4. Recreates runtime state files (harness/state/) when absent — these are regenerated, not content.
 #   5. Runs the validator; with --test also the hook test suite.
 #
@@ -53,12 +54,36 @@ INV=scripts/inventory.txt; [ -s "$INV" ] || INV=.claude/skills/harness-doctor/sc
 if [ ! -s "$INV" ]; then
   bad "no inventory file (scripts/inventory.txt or .claude/skills/harness-doctor/scripts/inventory.txt): the harness tree is incomplete"
   [ -d .claude ] || say "     .claude/ is missing entirely — the hidden directories did not travel with the folder."
-  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts   |   tar -xzf it-harness-<version>.tgz -C \"$ROOT\""
+  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts   |   or the release archive from github.com/isaialejandro/IT-Harness-Doctor/releases"
   exit 2
 fi
 say "mode: $MODE · inventory: $INV"
 
-# ---------------------------------------------------------------- 1. inventory
+# ---------------------------------------------------------------- 1. executable bits (safe fixes first)
+chmod +x .claude/hooks/*.sh scripts/*.sh 2>/dev/null || true
+chmod +x .claude/skills/*/scripts/*.sh 2>/dev/null || true
+[ -f docs/build-guide.sh ] && chmod +x docs/build-guide.sh 2>/dev/null
+nx=0; for h in .claude/hooks/*.sh .claude/skills/harness-doctor/scripts/validate.sh scripts/*.sh; do [ -x "$h" ] || nx=$((nx+1)); done
+[ "$nx" -eq 0 ] && ok "executable bits set on hooks and scripts" || bad "$nx scripts still not executable (read-only file system?)"
+
+# ---------------------------------------------------------------- 2. macOS quarantine (zip downloads)
+if have xattr; then
+  xattr -dr com.apple.quarantine .claude .claude-plugin scripts harness 2>/dev/null || true
+  ok "macOS quarantine attribute cleared (if any)"
+fi
+
+# ---------------------------------------------------------------- 3. CRLF line endings (Windows checkouts)
+crlf=0
+for s in .claude/hooks/*.sh scripts/*.sh .claude/skills/*/scripts/*.sh; do
+  [ -f "$s" ] || continue
+  if grep -q $'\r' "$s" 2>/dev/null; then
+    tr -d '\r' < "$s" > "$s.lf" && cat "$s.lf" > "$s" && rm -f "$s.lf" 2>/dev/null
+    crlf=$((crlf+1))
+  fi
+done
+[ "$crlf" -eq 0 ] && ok "line endings are LF" || warn "$crlf scripts converted from CRLF to LF"
+
+# ---------------------------------------------------------------- 4. inventory
 MISSING=""; EMPTY=""; TOTAL=0
 while IFS= read -r line || [ -n "$line" ]; do
   case "$line" in ''|'#'*) continue ;; esac
@@ -99,7 +124,7 @@ else
     say "These files cannot be regenerated here — restore them from a complete copy of the harness:"
     say "  a) tracked in git:        git checkout HEAD -- .claude .claude-plugin scripts harness   (or: bash scripts/repair.sh --from-git)"
     say "  b) from another copy:     cp -R \"/path/to/complete/harness/.claude\" \"/path/to/complete/harness/.claude-plugin\" \"$ROOT/\""
-    say "  c) from a release bundle: tar -xzf it-harness-<version>.tgz -C \"$ROOT\""
+    say "  c) from a release archive: https://github.com/isaialejandro/IT-Harness-Doctor/archive/refs/tags/v<version>.tar.gz"
     say "Then run again: bash scripts/repair.sh"
     say ""
     say "Why not create them? A hook with no body returns success and blocks nothing; a SKILL.md with no"
@@ -108,30 +133,6 @@ else
   fi
   ok "inventory: all $RESTORED missing/empty files restored from git"
 fi
-
-# ---------------------------------------------------------------- 2. executable bits
-chmod +x .claude/hooks/*.sh scripts/*.sh 2>/dev/null || true
-chmod +x .claude/skills/*/scripts/*.sh 2>/dev/null || true
-[ -f docs/build-guide.sh ] && chmod +x docs/build-guide.sh 2>/dev/null
-nx=0; for h in .claude/hooks/*.sh .claude/skills/harness-doctor/scripts/validate.sh scripts/*.sh; do [ -x "$h" ] || nx=$((nx+1)); done
-[ "$nx" -eq 0 ] && ok "executable bits set on hooks and scripts" || bad "$nx scripts still not executable (read-only file system?)"
-
-# ---------------------------------------------------------------- 3. macOS quarantine (zip downloads)
-if have xattr; then
-  xattr -dr com.apple.quarantine .claude .claude-plugin scripts harness 2>/dev/null || true
-  ok "macOS quarantine attribute cleared (if any)"
-fi
-
-# ---------------------------------------------------------------- 4. CRLF line endings (Windows checkouts)
-crlf=0
-for s in .claude/hooks/*.sh scripts/*.sh .claude/skills/*/scripts/*.sh; do
-  [ -f "$s" ] || continue
-  if grep -q $'\r' "$s" 2>/dev/null; then
-    tr -d '\r' < "$s" > "$s.lf" && cat "$s.lf" > "$s" && rm -f "$s.lf" 2>/dev/null
-    crlf=$((crlf+1))
-  fi
-done
-[ "$crlf" -eq 0 ] && ok "line endings are LF" || warn "$crlf scripts converted from CRLF to LF"
 
 # ---------------------------------------------------------------- 5. runtime state (regenerated, never content)
 mkdir -p harness/state harness/specs/projects
@@ -181,7 +182,7 @@ say ""
 if [ "$vrc" -eq 0 ] && [ "$trc" -eq 0 ]; then
   say "== repair complete: the harness is ready at $ROOT =="
   say "Next: open Claude Code here, trust the folder, run /harness-doctor, then /protocol start <slug> \"<brief>\"."
-  [ "$RUN_TESTS" -eq 1 ] || say "Tip: bash scripts/test-hooks.sh runs the 58 hook tests (needs jq)."
+  [ "$RUN_TESTS" -eq 1 ] || say "Tip: bash scripts/test-hooks.sh runs the hook test suite (needs jq)."
   exit 0
 else
   say "== repair finished with failures: read the FAIL lines above =="
