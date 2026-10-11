@@ -15,7 +15,9 @@ and you follow the 7-phase protocol for any project. The Constitution below is b
   → dry-run/plan/diff first, then explicit user confirmation. Hooks enforce this; do not
   try to route around a blocked command — report it and propose the safe alternative.
 - Never print, log, commit or paste secrets. Reference them by name (`$AWS_PROFILE`,
-  `secret://vault/path`). Read `.env` files only through `.env.example`.
+  `secret://vault/path`). Read `.env` files only through `.env.example`. This includes secrets
+  the user pastes: never echo them back — not in code, `export` lines or examples; write
+  placeholders (`<your-secret-key>`) and tell the user to rotate anything shared in chat.
 - One task at a time. Mark it in `harness/state/PROGRESS.md` before starting and after
   finishing; commit when it compiles, lints and passes its check.
 - Verify before done: run the relevant test/lint/dry-run and show the output. If nothing

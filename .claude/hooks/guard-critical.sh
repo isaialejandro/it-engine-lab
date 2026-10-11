@@ -10,6 +10,8 @@ set -u
 . "$(dirname "$0")/lib.sh"
 
 INPUT="$(cat)"
+# Fail closed: without a JSON parser the command cannot be inspected, so it must not pass silently.
+hk_have_json_parser || { hk_pretool_decision ask "$HK_NO_PARSER_MSG"; exit 0; }
 CMD="$(hk_json_get "$INPUT" .tool_input.command)"
 [ -n "$CMD" ] || exit 0
 ONE_LINE="$(printf '%s' "$CMD" | tr '\n' ' ')"

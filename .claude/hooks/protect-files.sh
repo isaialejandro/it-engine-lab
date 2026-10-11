@@ -8,6 +8,8 @@ set -u
 . "$(dirname "$0")/lib.sh"
 
 INPUT="$(cat)"
+# Fail closed: without a JSON parser the path cannot be inspected, so the edit must not pass silently.
+hk_have_json_parser || { hk_pretool_decision ask "$HK_NO_PARSER_MSG"; exit 0; }
 FILE="$(hk_json_get "$INPUT" .tool_input.file_path)"
 [ -n "$FILE" ] || FILE="$(hk_json_get "$INPUT" .tool_input.notebook_path)"
 [ -n "$FILE" ] || exit 0

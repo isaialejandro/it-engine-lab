@@ -41,6 +41,22 @@ HK_CONSTITUTION="$HK_HARNESS/CONSTITUTION.md"
 hk_ensure_state() { mkdir -p "$HK_STATE" 2>/dev/null || true; }
 
 hk_have() { command -v "$1" >/dev/null 2>&1; }
+# The hooks parse their JSON input with jq, or python3 as the fallback. With neither, a guard hook cannot
+# see the command or path it is asked about; the guards then FAIL CLOSED (ask) instead of allowing silently.
+hk_have_json_parser() { hk_have jq || hk_have python3; }
+HK_NO_PARSER_MSG="IT Harness cannot inspect this tool call: neither jq nor python3 is installed, so the guardrails run fail-closed (every command and edit asks for confirmation). Install jq — brew install jq | apt install jq — and start a new session."
+
+# hk_project_setup_status -> prints "settings=yes|no rules=<present>/<total>" for the project (plugin mode):
+# whether install.sh --settings-into has copied the harness permissions/env and the path-scoped rules.
+hk_project_setup_status() {
+  local st=no have=0 total=0 r
+  grep -q '"IT_HARNESS_' "$HK_ROOT/.claude/settings.json" 2>/dev/null && st=yes
+  for r in "$HK_HARNESS"/.claude/rules/*.md; do
+    [ -f "$r" ] || continue
+    total=$((total+1)); [ -f "$HK_ROOT/.claude/rules/$(basename "$r")" ] && have=$((have+1))
+  done
+  printf 'settings=%s rules=%s/%s' "$st" "$have" "$total"
+}
 
 # hk_json_get JSON JQPATH -> prints the value (empty when absent). JQPATH is jq-style, e.g. .tool_input.command
 hk_json_get() {
@@ -109,12 +125,13 @@ hk_is_code_file() {
   esac
 }
 
-# hk_project_loads_router -> 0 when the project's own CLAUDE.md already carries the harness router
-# (workspace and embedded mode), so SessionStart must not inject it a second time.
+# hk_project_loads_router -> 0 when Claude Code already loads the harness router as project context
+# (workspace: CLAUDE.md IS the router; embedded: CLAUDE.md imports @CLAUDE.harness.md), so SessionStart
+# must not inject it a second time. A CLAUDE.md that merely mentions the harness (e.g. the project
+# scaffold pointer) does NOT count — matching on the name alone suppressed the Constitution.
 hk_project_loads_router() {
-  local f
-  for f in "$HK_ROOT/CLAUDE.md" "$HK_ROOT/CLAUDE.harness.md"; do
-    [ -f "$f" ] && grep -q "IT Harness" "$f" 2>/dev/null && return 0
-  done
+  [ -f "$HK_ROOT/CLAUDE.md" ] || return 1
+  grep -Eq '^# IT Harness .*Router' "$HK_ROOT/CLAUDE.md" 2>/dev/null && return 0
+  grep -Eq '^@CLAUDE\.harness\.md[[:space:]]*$' "$HK_ROOT/CLAUDE.md" 2>/dev/null && [ -f "$HK_ROOT/CLAUDE.harness.md" ] && return 0
   return 1
 }
