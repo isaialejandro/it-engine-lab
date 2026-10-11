@@ -7,6 +7,8 @@ export CLAUDE_PROJECT_DIR="$ROOT"
 H="$ROOT/.claude/hooks"
 PASS=0; FAIL=0
 STATE_BACKUP="$(mktemp -d)"
+# Tests must not write inside the repository: post-edit-check may run ruff, whose cache goes to the cwd.
+RUFF_TMP="$(mktemp -d)"; export RUFF_CACHE_DIR="$RUFF_TMP"
 cp -R "$ROOT/harness/state/." "$STATE_BACKUP/" 2>/dev/null || true
 
 guard() { # guard <expected: none|ask|deny> <command>
@@ -92,7 +94,9 @@ out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q tests/"}}'
 printf '%s' "$out" | grep -q 'last-test-output.log' && { PASS=$((PASS+1)); echo "PASS test output filter rewrites pytest"; } || { FAIL=$((FAIL+1)); echo "FAIL filter did not rewrite"; }
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q | tail"}}' | bash "$H/filter-test-output.sh")"
 [ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS filter leaves piped commands alone"; } || { FAIL=$((FAIL+1)); echo "FAIL filter rewrote a piped command"; }
-echo '{"source":"startup"}' | bash "$H/session-context.sh" | grep -q 'IT Harness session context' && { PASS=$((PASS+1)); echo "PASS session context prints"; } || { FAIL=$((FAIL+1)); echo "FAIL session context"; }
+echo '{"source":"startup"}' | bash "$H/session-context.sh" state | grep -q 'IT Harness session context' && { PASS=$((PASS+1)); echo "PASS session context prints"; } || { FAIL=$((FAIL+1)); echo "FAIL session context"; }
+out="$(echo '{"source":"startup"}' | bash "$H/session-context.sh" governance; echo '{"source":"startup"}' | bash "$H/session-context.sh" constitution)"
+[ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS workspace mode: governance/constitution parts print nothing (CLAUDE.md already loads them)"; } || { FAIL=$((FAIL+1)); echo "FAIL workspace mode: governance injected although CLAUDE.md is the router"; }
 echo '{}' | bash "$H/pre-compact.sh" && [ -f "$ROOT/harness/state/compact-snapshot.md" ] && { PASS=$((PASS+1)); echo "PASS pre-compact snapshot"; } || { FAIL=$((FAIL+1)); echo "FAIL pre-compact"; }
 rm -f "$TMPPY"
 
@@ -106,11 +110,39 @@ out="$(printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}' | penv 
 [ "$out" = deny ] && { PASS=$((PASS+1)); echo "PASS plugin: policy file resolved from the plugin root (rm -rf / denied)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: guard did not deny (got '$out')"; }
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"terraform apply"}}' | penv bash "$H/guard-critical.sh" | jq -r '.hookSpecificOutput.permissionDecision')"
 [ "$out" = ask ] && { PASS=$((PASS+1)); echo "PASS plugin: ask rules still apply"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: expected ask got '$out'"; }
-out="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh")"
-printf '%s' "$out" | grep -q 'Article I' && printf '%s' "$out" | grep -q '## Always-on rules' && printf '%s' "$out" | grep -q '/it-harness:protocol' \
-  && { PASS=$((PASS+1)); echo "PASS plugin: session start injects router + Constitution + name mapping"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: governance not injected"; }
-out="$(echo '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$ROOT" CLAUDE_PLUGIN_DATA="$PDATA" bash "$H/session-context.sh")"
-printf '%s' "$out" | grep -q 'Article I' && { FAIL=$((FAIL+1)); echo "FAIL plugin: governance injected twice (project already loads CLAUDE.md)"; } || { PASS=$((PASS+1)); echo "PASS plugin: no double injection when the project loads the router"; }
+# SessionStart governance comes in three blocks: Claude Code caps each hook's stdout at 10,000 chars and
+# shows the model a 2 KB preview of anything longer — a single block silently dropped the Constitution.
+gov="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" governance)"
+con="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" constitution)"
+printf '%s' "$gov" | grep -q '## Always-on rules' && printf '%s' "$gov" | grep -q '/it-harness:protocol' && printf '%s' "$gov" | grep -q 'injected as its own session-start block' \
+  && { PASS=$((PASS+1)); echo "PASS plugin: governance block injects the router + name mapping"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: governance not injected"; }
+printf '%s' "$con" | grep -q '## Article I ' && printf '%s' "$con" | grep -q '## Article XI' && printf '%s' "$con" | grep -q '## Amendment process' \
+  && { PASS=$((PASS+1)); echo "PASS plugin: constitution block injects all 11 articles"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: Constitution not injected completely"; }
+printf '%s' "$gov" | grep -q 'Article I ' && { FAIL=$((FAIL+1)); echo "FAIL plugin: the governance block also contains the Constitution (would exceed the 10K cap)"; } || { PASS=$((PASS+1)); echo "PASS plugin: the Constitution is not duplicated in the governance block"; }
+for part in governance constitution; do
+  n="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" $part | wc -m | tr -d ' ')"
+  [ "$n" -le 9500 ] && { PASS=$((PASS+1)); echo "PASS plugin: $part block is $n chars (<= 9,500; Claude Code caps hook output at 10,000)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: $part block is $n chars — over the cap the model sees a 2 KB preview"; }
+done
+printf '%s' "$gov" | grep -q 'Status of this project: settings=no rules=0/' && printf '%s' "$gov" | grep -q 'NOT set up yet' \
+  && { PASS=$((PASS+1)); echo "PASS plugin: governance reports a project without permissions/rules and the one-time setup command"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: project setup status not reported"; }
+bash "$ROOT/scripts/install.sh" --settings-into "$PROJ" >/dev/null 2>&1
+gov="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" governance)"
+rn="$(ls "$ROOT"/.claude/rules/*.md | wc -l | tr -d ' ')"
+printf '%s' "$gov" | grep -q "Status of this project: settings=yes rules=$rn/$rn" && [ -f "$PROJ/.claude/rules/python.md" ] && grep -q '"IT_HARNESS_' "$PROJ/.claude/settings.json" && ! grep -q '"model"' "$PROJ/.claude/settings.json" && ! grep -q '"hooks"' "$PROJ/.claude/settings.json" \
+  && { PASS=$((PASS+1)); echo "PASS plugin: install.sh --settings-into copies permissions + $rn rules (no hooks, no model) and the governance reports the project as set up"; } \
+  || { FAIL=$((FAIL+1)); echo "FAIL plugin: --settings-into did not set the project up as expected"; }
+grep -qxF 'harness/state/audit.jsonl' "$PROJ/.gitignore" && { PASS=$((PASS+1)); echo "PASS plugin: --settings-into adds the runtime .gitignore entries"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: .gitignore entries missing after --settings-into"; }
+rm -rf "$PROJ/.claude" "$PROJ/.gitignore"
+out="$(echo '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$ROOT" CLAUDE_PLUGIN_DATA="$PDATA" bash "$H/session-context.sh" governance; echo '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$ROOT" CLAUDE_PLUGIN_DATA="$PDATA" bash "$H/session-context.sh" constitution)"
+[ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS plugin: no double injection when the project loads the router"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: governance injected twice (project already loads CLAUDE.md)"; }
+sed 's/<project-name>/demo/' "$ROOT/templates/project-scaffold/CLAUDE.md" > "$PROJ/CLAUDE.md"
+out="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" constitution)"
+printf '%s' "$out" | grep -q 'Article I' && { PASS=$((PASS+1)); echo "PASS plugin: a CLAUDE.md that only mentions the harness (scaffold pointer) still gets the governance"; } \
+  || { FAIL=$((FAIL+1)); echo "FAIL plugin: scaffold pointer suppressed the governance injection"; }
+printf '# app\n\n@CLAUDE.harness.md\n' > "$PROJ/CLAUDE.md"; cp "$ROOT/CLAUDE.md" "$PROJ/CLAUDE.harness.md"
+out="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" governance; echo '{"source":"startup"}' | penv bash "$H/session-context.sh" constitution)"
+[ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS plugin: no injection when CLAUDE.md imports @CLAUDE.harness.md (embedded)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: injected although CLAUDE.md imports @CLAUDE.harness.md"; }
+rm -f "$PROJ/CLAUDE.harness.md"; printf '# some app\n' > "$PROJ/CLAUDE.md"
 printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$PROJ/src/app.py" | penv bash "$H/post-edit-check.sh" >/dev/null 2>&1 || true
 [ ! -e "$PROJ/harness" ] && { PASS=$((PASS+1)); echo "PASS plugin: no harness/ created inside the user's repository"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: hooks created $PROJ/harness"; }
 [ -n "$(find "$PDATA" -name .unverified 2>/dev/null)" ] && { PASS=$((PASS+1)); echo "PASS plugin: state kept under CLAUDE_PLUGIN_DATA"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: unverified flag not written under CLAUDE_PLUGIN_DATA"; }
@@ -122,9 +154,64 @@ mkdir -p "$PROJ/harness/state"; cp "$ROOT/harness/state/PROGRESS.md" "$PROJ/harn
 out="$(echo '{}' | penv bash "$H/inject-phase.sh")"; [ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS plugin: project harness/ is used once it exists (no active project -> silent)"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: inject-phase output unexpected"; }
 rm -rf "$PROJ" "$PDATA"
 
+echo "== secret detection in the user's prompt (inject-phase.sh, UserPromptSubmit) =="
+SP="$(mktemp -d)"
+secret_case() { # secret_case <hit|none> <prompt>
+  local exp="$1" out got
+  out="$(jq -n --arg p "$2" '{prompt:$p}' | CLAUDE_PROJECT_DIR="$SP" bash "$H/inject-phase.sh" | jq -r '.hookSpecificOutput.additionalContext // ""' 2>/dev/null)"
+  printf '%s' "$out" | grep -q 'looks like a secret' && got=hit || got=none
+  if [ "$got" = "$exp" ]; then PASS=$((PASS+1)); echo "PASS [$got] ${2:0:60}"; else FAIL=$((FAIL+1)); echo "FAIL expected $exp got $got: ${2:0:60}"; fi
+}
+secret_case hit  "access key AKIAIOSFODNN7EXAMPLE and secret wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY"
+secret_case hit  "use token ghp_1234567890abcdefghijklmnopqrstuvwxyzAB to call the API"
+secret_case hit  "my db is postgres://admin:Sup3rS3cret@db.internal:5432/app"
+secret_case hit  "-----BEGIN RSA PRIVATE KEY----- MIIEow -----END RSA PRIVATE KEY-----"
+secret_case none "Read the password from \$DB_PASSWORD and never hardcode it"
+secret_case none "commit 3af569d4510e00e65923df52923e7cc6d21dd8251 broke the build"
+secret_case none "Rotate the secret key for the payments service using aws secretsmanager rotate-secret"
+n="$(jq -n --arg p "key AKIAIOSFODNN7EXAMPLE secret wJalrXUtnFEMI/K7MDENG/bPxRfiCYEXAMPLEKEY" '{prompt:$p}' | CLAUDE_PROJECT_DIR="$SP" bash "$H/inject-phase.sh" | grep -c 'wJalrXUtnFEMI\|AKIAIOSFODNN7EXAMPLE')"
+[ "$n" = 0 ] && { PASS=$((PASS+1)); echo "PASS the hook never repeats the secret"; } || { FAIL=$((FAIL+1)); echo "FAIL the hook output contains the secret"; }
+rm -rf "$SP"
+
+echo "== registered hook commands run without the exec bit (zip downloads, Windows, sync tools) =="
+# Runs each command string exactly as Claude Code would (through sh), against a copy of the hooks whose
+# exec bits were removed. A command that relies on the exec bit fails here with "Permission denied".
+NX="$(mktemp -d)"; mkdir -p "$NX/.claude"; cp -R "$ROOT/.claude/hooks" "$NX/.claude/"; chmod 644 "$NX"/.claude/hooks/*.sh
+ln -s "$ROOT/harness" "$NX/harness"; cp "$ROOT/CLAUDE.md" "$ROOT/CONSTITUTION.md" "$NX/"
+for spec in "hooks.json:CLAUDE_PLUGIN_ROOT" "settings.json:CLAUDE_PROJECT_DIR"; do
+  file="${spec%%:*}"; var="${spec##*:}"; src="$ROOT/.claude/hooks/hooks.json"; [ "$file" = settings.json ] && src="$ROOT/.claude/settings.json"
+  cmd="$(jq -r '[.hooks.SessionStart[0].hooks[].command] | map(select(test("state\"?$"))) | last' "$src")"   # the state part prints in every mode
+  out="$(echo '{"source":"startup"}' | env "$var=$NX" CLAUDE_PROJECT_DIR="$NX" CLAUDE_PLUGIN_DATA="$NX/.data" sh -c "$cmd" 2>&1)"
+  printf '%s' "$out" | grep -q 'IT Harness session context' && { PASS=$((PASS+1)); echo "PASS $file SessionStart command runs with exec bits removed"; } \
+    || { FAIL=$((FAIL+1)); echo "FAIL $file SessionStart command did not run without exec bits: $(printf '%s' "$out" | head -1)"; }
+  cmd="$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$src")"
+  dec="$(printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}' | env "$var=$NX" CLAUDE_PROJECT_DIR="$NX" CLAUDE_PLUGIN_DATA="$NX/.data" sh -c "$cmd" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision' 2>/dev/null)"
+  [ "$dec" = deny ] && { PASS=$((PASS+1)); echo "PASS $file guard command denies rm -rf / with exec bits removed"; } \
+    || { FAIL=$((FAIL+1)); echo "FAIL $file guard command did not deny without exec bits (got '$dec')"; }
+done
+rm -rf "$NX"
+
+echo "== fail-closed without a JSON parser (neither jq nor python3 on PATH) =="
+# A machine without jq and python3 (fresh macOS before the Command Line Tools) cannot parse hook input.
+# The guards must ASK instead of allowing silently; the state block must warn.
+NP="$(mktemp -d)"
+for d in $(printf '%s' "$PATH" | tr ':' ' '); do
+  for f in "$d"/*; do
+    [ -x "$f" ] || continue
+    case "$(basename "$f")" in jq|python|python3|python3.*) continue ;; esac
+    [ -e "$NP/$(basename "$f")" ] || ln -s "$f" "$NP/$(basename "$f")" 2>/dev/null
+  done
+done
+dec="$(printf '{"tool_name":"Bash","tool_input":{"command":"ls -la"}}' | PATH="$NP" bash "$H/guard-critical.sh" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+[ "$dec" = ask ] && { PASS=$((PASS+1)); echo "PASS no parser: guard-critical asks instead of allowing silently"; } || { FAIL=$((FAIL+1)); echo "FAIL no parser: guard-critical returned '$dec' (fail-open)"; }
+dec="$(printf '{"tool_name":"Write","tool_input":{"file_path":"%s/.env"}}' "$ROOT" | PATH="$NP" bash "$H/protect-files.sh" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
+[ "$dec" = ask ] && { PASS=$((PASS+1)); echo "PASS no parser: protect-files asks instead of allowing silently"; } || { FAIL=$((FAIL+1)); echo "FAIL no parser: protect-files returned '$dec' (fail-open)"; }
+echo '{"source":"startup"}' | PATH="$NP" bash "$H/session-context.sh" state 2>/dev/null | grep -q 'neither jq nor python3' && { PASS=$((PASS+1)); echo "PASS no parser: session start warns about the missing parser"; } || { FAIL=$((FAIL+1)); echo "FAIL no parser: no warning at session start"; }
+rm -rf "$NP"
+
 # restore state dir (truncate first: deletion may be restricted in sandboxes)
 for f in audit.jsonl compact-snapshot.md .unverified last-test-output.log; do : > "$ROOT/harness/state/$f" 2>/dev/null; rm -f "$ROOT/harness/state/$f" 2>/dev/null; done
 cp -R "$STATE_BACKUP/." "$ROOT/harness/state/" 2>/dev/null || true
-rm -rf "$STATE_BACKUP"
+rm -rf "$STATE_BACKUP" "$RUFF_TMP"
 echo "== $PASS passed, $FAIL failed =="
 [ "$FAIL" -eq 0 ]
