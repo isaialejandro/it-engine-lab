@@ -1,7 +1,8 @@
 # Kubernetes autoscaling — myths and realities
 
 Field-tested guidance from an EKS autoscaling lab (Terraform, k6, KEDA). Validate any policy with
-the test plan below before trusting it in production.
+the test plan below before trusting it in production; ready-to-adapt manifests, k6 scenarios and the
+step-by-step procedure are in `autoscaling-lab.md`.
 
 ## How the HPA decides (3 steps)
 1. Reads metrics (Metrics Server for CPU/memory; custom/external metrics via adapters/KEDA).
@@ -51,6 +52,7 @@ PDB. One HPA per Deployment (KEDA creates its own — delete the manual one firs
 | T5 low constant traffic | `k6` 2 VUs 10 min | HPA never acts |
 | T6 I/O-bound | `k6` against a sleeping endpoint | CPU stays low; RPS/KEDA needed |
 Observe with `kubectl get hpa -w`, `kubectl top pods`, `kubectl get events -w`; record replicas vs. time.
+Full procedure, expected results and the findings table: `autoscaling-lab.md`.
 
 ## Node scaling
 Cluster Autoscaler (reacts to Pending pods; minutes) or Karpenter (provisions right-sized nodes

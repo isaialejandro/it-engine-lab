@@ -19,7 +19,7 @@ capacity and load testing · reducing toil with automation.
   error budgets; alert on burn rate (fast and slow windows), not on raw thresholds for every metric.
 - Golden signals per service: latency, traffic, errors, saturation; USE for resources; RED for
   requests. Dashboards answer "is it broken, where, since when".
-- Autoscaling realities (from the HPA myths project, see references): HPA reacts in 45 s–3 min,
+- Autoscaling realities (see references): HPA reacts in 45 s–3 min,
   needs `requests`, scales up on memory but rarely down, needs `behavior` to avoid flapping,
   CPU is not the universal metric (use KEDA/RPS/queue depth for I/O-bound), HPA+VPA do not share a
   metric, node capacity (Cluster Autoscaler/Karpenter) bounds pod scaling, and low-traffic
@@ -46,6 +46,8 @@ hpa -w`; restore/rollback drill timed; dashboards show the test traffic.
 ## References (read on demand)
 - `references/kubernetes-autoscaling.md` — HPA myths and realities, test plan, KEDA, node scaling,
   troubleshooting.
+- `references/autoscaling-lab.md` — copy-and-adapt manifests (Deployment, PDB, HPA, KEDA,
+  ServiceMonitor), k6 scenarios T1–T6, procedure, expected results, findings table.
 - `references/slo-and-incidents.md` — SLO design, burn-rate alerts, incident process, postmortem
   template, load-test scenarios.
 

@@ -1,6 +1,6 @@
 ---
 name: stack-advisor
-description: "Recommend the best technology stack for a project or component (languages, containers, Kubernetes vs serverless vs VMs, Terraform vs CloudFormation vs Bicep, AWS vs Azure services, databases, CI/CD, observability like Grafana/Kibana/Datadog/Splunk/Site24x7, tracking like JIRA/Confluence/Trello) scored by criticality, cost, team skills, integration and lock-in. Use whenever the user asks \"which tool/stack/service should we use\", compares technologies, or a plan needs a stack decision."
+description: "Recommend the best technology stack for a project or component (languages, containers, Kubernetes vs serverless vs VMs, Terraform vs CloudFormation vs Bicep, AWS vs Azure services, databases, CI/CD, observability like Grafana/Kibana/Datadog/Splunk/Site24x7, tracking like JIRA/Confluence/Trello) scored by criticality, cost, team skills, integration and lock-in. Use whenever the user asks \"which tool/stack/service should we use\" or picks between named options (e.g. \"AKS, Container Apps or App Service?\", \"ECS or EKS?\", \"Postgres or DynamoDB?\"), compares technologies, or a plan needs a stack decision — even when the answer seems obvious."
 argument-hint: "<project or component brief>"
 ---
 
