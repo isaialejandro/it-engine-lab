@@ -14,7 +14,10 @@ done
 # the repo in workspace mode, the plugin directory in plugin mode and the host repo in embedded mode;
 # CLAUDE_PROJECT_DIR is deliberately not used — in plugin mode it is the user's project, not the harness.
 [ -n "$ROOT" ] || ROOT="$(cd "$(dirname "$0")/../../../.." && pwd)"
+PROJ="${CLAUDE_PROJECT_DIR:-$PWD}"   # plugin mode: the user's project (the skill runs in the session's cwd)
 cd "$ROOT" || { echo "FAIL cannot cd to $ROOT"; exit $((1-REPORT)); }
+# hook_scripts <json> -> the hook script basenames registered in a settings/hooks file (arguments stripped, deduplicated)
+hook_scripts() { jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | select(.type == "command") | .command' "$1" 2>/dev/null | sed -E 's/.*\/([A-Za-z0-9_.-]+\.sh).*/\1/' | sort -u; }
 PASS=0; FAIL=0; WARN=0
 ok()   { PASS=$((PASS+1)); [ "$REPORT" -eq 1 ] || echo "PASS $1"; }
 bad()  { FAIL=$((FAIL+1)); echo "FAIL $1"; }
@@ -91,12 +94,13 @@ if [ -s .claude/settings.json ]; then
         for ev in $(jq -r '.hooks | keys[]' .claude/settings.json); do
           case " $KNOWN_EVENTS " in *" $ev "*) ;; *) bad "hooks: \"$ev\" is not a hook event (would never fire); valid: $KNOWN_EVENTS" ;; esac
         done
-        for h in $(jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | select(.type == "command") | .command' .claude/settings.json 2>/dev/null | sed 's/"\$CLAUDE_PROJECT_DIR"\///; s/\$CLAUDE_PROJECT_DIR\///; s/"//g' | awk '{print $1}'); do
-          if [ -s "$h" ]; then [ -x "$h" ] && ok "hook wired and executable: $h" || bad "hook wired but not executable: chmod +x $h"
-          else bad "hook wired but missing/empty: $h"; fi
+        for h in $(hook_scripts .claude/settings.json); do
+          if [ -s ".claude/hooks/$h" ]; then ok "hook wired and present: .claude/hooks/$h"
+          else bad "hook wired but missing/empty: .claude/hooks/$h"; fi
         done
-        jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | select(.type == "command") | .command' .claude/settings.json | grep -q '"\$CLAUDE_PROJECT_DIR"' \
-          && ok "hook commands quote \$CLAUDE_PROJECT_DIR (paths with spaces are safe)" || warn "hook commands do not use \"\$CLAUDE_PROJECT_DIR\" quoted — a folder name with spaces will break them"
+        nb=$(jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | select(.type == "command") | .command' .claude/settings.json | grep -vc '^bash "\$CLAUDE_PROJECT_DIR/')
+        [ "$nb" -eq 0 ] && ok "settings.json hook commands are 'bash \"\$CLAUDE_PROJECT_DIR/...\"' (no exec bit needed; spaces safe)" \
+          || bad "settings.json: $nb hook command(s) not in the form bash \"\$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh\" — a lost exec bit or a path with spaces silently disables them"
       else
         warn "settings.json has no hooks block"
       fi
@@ -113,11 +117,14 @@ for h in .claude/hooks/*.sh; do
   [ -f "$h" ] || continue
   [ -s "$h" ] || { bad "empty hook $h"; continue; }
   bash -n "$h" 2>/dev/null && ok "syntax $h" || bad "syntax error $h"
-  [ -x "$h" ] && ok "executable $h" || warn "not executable: chmod +x $h"
+  # mode bits, not test -x: as root or on some mounts test -x says yes for a 644 file
+  [ -n "$(find "$h" -maxdepth 0 -perm -u+x 2>/dev/null)" ] && ok "executable $h" || warn "not executable (hooks still run via bash; scripts/repair.sh restores the bit): $h"
   grep -q $'\r' "$h" && bad "CRLF line endings in $h (breaks the shebang) — run scripts/repair.sh"
   have shellcheck && { shellcheck -S warning -x "$h" >/dev/null 2>&1 && ok "shellcheck $h" || warn "shellcheck warnings in $h"; }
 done
-have jq || warn "jq not installed: hooks fall back to python3 (slower); scripts/test-hooks.sh needs jq"
+if have jq; then :
+elif have python3; then warn "jq not installed: hooks fall back to python3 (slower); scripts/test-hooks.sh needs jq"
+else bad "neither jq nor python3 installed: the guard hooks cannot read their input and run FAIL-CLOSED (every command and edit asks) — install jq: brew install jq | apt install jq"; fi
 
 # ---------------------------------------------------------------- skills
 for s in .claude/skills/*/SKILL.md; do
@@ -204,20 +211,43 @@ fi
 # .claude/settings.json wires the hooks for workspace/embedded mode; .claude/hooks/hooks.json for plugin
 # mode. A hook present in one and not the other silently protects only one of the two.
 if have jq && [ -s .claude/settings.json ] && [ -s .claude/hooks/hooks.json ]; then
-  a=$(jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | .command' .claude/settings.json 2>/dev/null | sed 's/.*\///; s/"//g' | awk '{print $1}' | sort -u | tr '\n' ' ')
-  b=$(jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | .command' .claude/hooks/hooks.json 2>/dev/null | sed 's/.*\///; s/"//g' | awk '{print $1}' | sort -u | tr '\n' ' ')
+  a=$(hook_scripts .claude/settings.json | tr '\n' ' ')
+  b=$(hook_scripts .claude/hooks/hooks.json | tr '\n' ' ')
   [ "$a" = "$b" ] && ok "settings.json and hooks.json wire the same hook scripts" || bad "hook wiring differs — settings.json: [$a] hooks.json: [$b]"
   ea=$(jq -r '.hooks | keys | join(" ")' .claude/settings.json); eb=$(jq -r '.hooks | keys | join(" ")' .claude/hooks/hooks.json)
   [ "$ea" = "$eb" ] && ok "settings.json and hooks.json cover the same events" || warn "hook events differ — settings.json: [$ea] hooks.json: [$eb]"
-  jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | .command' .claude/hooks/hooks.json | grep -vq '"\${CLAUDE_PLUGIN_ROOT}"' \
-    && bad "hooks.json: every command must start with \"\${CLAUDE_PLUGIN_ROOT}\" (quoted) so plugin installs resolve and spaces are safe" \
-    || ok "hooks.json commands use \"\${CLAUDE_PLUGIN_ROOT}\" quoted"
+  jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | .command' .claude/hooks/hooks.json | grep -vq '^bash "\${CLAUDE_PLUGIN_ROOT}/' \
+    && bad "hooks.json: every command must be bash \"\${CLAUDE_PLUGIN_ROOT}/.claude/hooks/<name>.sh\" (no exec bit needed; spaces safe)" \
+    || ok "hooks.json commands are 'bash \"\${CLAUDE_PLUGIN_ROOT}/...\"' (no exec bit needed; spaces safe)"
 fi
-# The plugin-mode SessionStart hook must carry the router + Constitution, because a plugin cannot load CLAUDE.md.
-if [ -s .claude/hooks/session-context.sh ]; then
-  grep -q 'hk_project_loads_router' .claude/hooks/session-context.sh && grep -q 'HK_CONSTITUTION' .claude/hooks/session-context.sh \
-    && ok "plugin mode: session-context.sh injects the router and the Constitution" \
-    || bad "session-context.sh does not inject the router/Constitution in plugin mode (plugins never load CLAUDE.md)"
+# The plugin-mode SessionStart hooks must carry the router + Constitution (a plugin cannot load CLAUDE.md), in
+# THREE registrations: Claude Code caps each hook's stdout at 10,000 characters and shows the model only a
+# 2 KB preview of anything longer — one block silently dropped the whole Constitution.
+if have jq && [ -s .claude/hooks/hooks.json ] && [ -s .claude/hooks/session-context.sh ]; then
+  parts=$(jq -r '.hooks.SessionStart[]?.hooks[]?.command' .claude/hooks/hooks.json | grep 'session-context.sh' | sed -E 's/.*session-context\.sh" ?//' | sort | tr '\n' ' ')
+  [ "$parts" = "constitution governance state " ] && ok "hooks.json registers session-context.sh three times (governance, constitution, state)" \
+    || bad "hooks.json SessionStart must register session-context.sh with the arguments governance, constitution and state (got: [$parts]) — one block exceeds Claude Code's 10,000-char hook-output cap"
+  sp=$(jq -r '.hooks.SessionStart[]?.hooks[]?.command' .claude/settings.json 2>/dev/null | grep -c 'session-context.sh" state')
+  [ "$sp" -eq 1 ] && ok "settings.json registers the session-context.sh state part" || warn "settings.json should register 'session-context.sh\" state' once (workspace/embedded print only the state part)"
+  # Measure the real output of each plugin-mode block against a project that does not load the router.
+  SIM="$(mktemp -d 2>/dev/null || echo /tmp/it-harness-sim.$$)"; mkdir -p "$SIM/p" "$SIM/d"; printf '# some app\n' > "$SIM/p/CLAUDE.md"
+  for part in governance constitution; do
+    n=$(printf '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$SIM/p" CLAUDE_PLUGIN_DATA="$SIM/d" bash .claude/hooks/session-context.sh "$part" 2>/dev/null | wc -m | tr -d ' ')
+    if [ "$n" -gt 9500 ]; then bad "plugin mode: session-context.sh $part prints $n chars — over 9,500 it risks Claude Code's 10,000-char cap (the model would see a 2 KB preview); shorten CLAUDE.md / CONSTITUTION.md or split further"
+    elif [ "$n" -lt 500 ]; then bad "plugin mode: session-context.sh $part printed only $n chars — the router/Constitution are not being injected"
+    else ok "plugin mode: session-context.sh $part prints $n chars (< 9,500 cap guard)"; fi
+  done
+  rm -rf "$SIM" 2>/dev/null || true
+fi
+
+# ---------------------------------------------------------------- plugin mode: is the PROJECT set up?
+# A plugin carries skills, agents and hooks, never permission rules, env or path-scoped rules; those are
+# copied once per project by install.sh --settings-into. Reported when the doctor runs inside a project.
+if [ "$MODE" = plugin ] && [ -n "$PROJ" ] && [ "$PROJ" != "$ROOT" ]; then
+  if grep -q '"IT_HARNESS_' "$PROJ/.claude/settings.json" 2>/dev/null; then ok "project $PROJ has the harness permissions/env (settings.json)"
+  else warn "project $PROJ has no harness permissions yet — only the hooks enforce the Constitution. Run once: bash \"$ROOT/scripts/install.sh\" --settings-into \"$PROJ\""; fi
+  rt=0; rp=0; for r in .claude/rules/*.md; do [ -f "$r" ] || continue; rt=$((rt+1)); [ -f "$PROJ/.claude/rules/$(basename "$r")" ] && rp=$((rp+1)); done
+  [ "$rp" -eq "$rt" ] && ok "project has the $rt path-scoped rules" || warn "project has $rp of $rt path-scoped rules (language/IaC rules do not load from a plugin) — same command as above copies them"
 fi
 
 # ---------------------------------------------------------------- plugin manifests (workspace/plugin mode)

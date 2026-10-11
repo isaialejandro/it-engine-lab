@@ -1,6 +1,6 @@
 ---
 name: harness-doctor
-description: "Self-check of the IT Harness installation — settings JSON, hook scripts (syntax, executable bit, simulated inputs), skill and agent frontmatter, CLAUDE.md size, routing.yaml, state files — and a report of what to fix. User-invoked only."
+description: "Self-check of the IT Harness installation — settings JSON, hook scripts (syntax, executable bit, simulated inputs), skill and agent frontmatter, CLAUDE.md size, routing.yaml, state files, and in plugin mode whether this project has the harness permissions and rules — with a report of what to fix. User-invoked only."
 disable-model-invocation: true
 argument-hint: [--fix]
 allowed-tools: 'Bash(bash "${CLAUDE_SKILL_DIR}/scripts/validate.sh" *), Bash(bash ${CLAUDE_SKILL_DIR}/scripts/validate.sh *)'
@@ -17,7 +17,10 @@ Validator report (FAIL and WARN lines only; PASS lines are omitted to save conte
 Then:
 1. For each `FAIL`, explain the cause and the fix in one line; apply fixes only to non-governance
    files unless `--fix` was passed (governance files ask for confirmation through the hook).
-2. Suggest `claude plugin validate .` when the harness is used as a plugin, and
+2. Plugin mode: when the report says the project lacks the harness permissions or path-scoped rules,
+   show the user the exact `install.sh --settings-into` command the report prints and offer to run it
+   (it writes `.claude/settings.json`, `.claude/rules/` and `.gitignore` entries into their repository,
+   so wait for their yes). Suggest `claude plugin validate .` when working on the plugin itself, and
    `/doctor prompt-audit` for a model-driven audit of instruction files.
 3. Confirm the always-on budget: `CLAUDE.md` < 200 lines, each `SKILL.md` < 500 lines, skill
    descriptions ≤ 1,536 characters, sub-agent descriptions short.
