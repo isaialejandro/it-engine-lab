@@ -19,13 +19,45 @@ CLAUDE.local.md
 .claude/statsig/
 .claude/*.log
 
-# --- Harness runtime state (written by hooks) --------------------------------
+# =============================================================================
+# IT Harness — generated outputs (one entry per producing process)
+# Regenerated on demand; never part of the published harness.
+# =============================================================================
+
+# --- Hooks: session runtime state ---------------------------------------------
+# audit-log.sh, guard-critical.sh -> audit.jsonl · post-edit-check.sh/audit-log.sh/
+# stop-gate.sh -> .unverified · pre-compact.sh -> compact-snapshot.md ·
+# filter-test-output.sh -> last-test-output.log. Seed files PROGRESS.md and
+# DECISIONS.md stay tracked (revert them after test runs; see docs/RELEASING.md).
 harness/state/audit.jsonl
 harness/state/last-test-output.log
 harness/state/compact-snapshot.md
 harness/state/.unverified
 harness/state/*.tmp
 harness/state/*.lock
+
+# --- /protocol: projects created while using or testing the harness ------------
+# /protocol start <slug> and install.sh --scaffold write harness/specs/projects/<slug>/.
+# Personal work, not part of the published harness. Using your clone as a real
+# workspace and want specs versioned? Remove these two lines in your fork.
+harness/specs/projects/*
+!harness/specs/projects/README.md
+
+# --- claude plugin eval: run results ---------------------------------------------
+# report.html, aggregate-result.json and mock-recordings per run (can be large).
+evals/results/
+
+# --- scripts/repair.sh: CRLF conversion temp (left behind if deletion is blocked)
+*.sh.lf
+
+# --- docs/build-guide.sh: rendered PDF guide (attached to GitHub releases) -------
+docs/*.pdf
+
+# --- Release / restore bundles: build output, rebuilt from source ---------------
+*.tgz
+*.tar.gz
+*.tar
+*.zip
 
 # --- Workspace mode: project repos live in their own git history -------------
 workspace/*
@@ -181,11 +213,3 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
-
-# --- Release / packaging artifacts (bundles are built, never committed) ------
-# The harness ships restore bundles (it-harness-<version>.tgz); they are build
-# output, regenerated from source, and must never enter the repository.
-*.tgz
-*.tar.gz
-*.tar
-*.zip

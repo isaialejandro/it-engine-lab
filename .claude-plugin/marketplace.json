@@ -1,10 +1,11 @@
 {
   "name": "it-harness-marketplace",
   "owner": {
-    "name": "IT Harness Engineering"
+    "name": "Isai Alejandro",
+    "url": "https://github.com/isaialejandro"
   },
   "description": "IT Harness — a Claude Code harness for IT work (software, data, cloud, infrastructure, operations) with roles, protocol, guardrails and model routing.",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "plugins": [
     {
       "name": "it-harness",
