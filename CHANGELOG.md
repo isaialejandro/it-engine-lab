@@ -3,6 +3,85 @@
 All notable changes to the harness. Versioning: patch = tuning (patterns, routing, templates),
 minor = new skills/rules/agents, major = Constitution amendments.
 
+## 1.2.0 — 2026-10-10
+
+Public-release readiness: plug-and-play install, measured reliability, and four defects found by
+running the harness for real (`claude plugin eval`, `claude plugin details`) instead of simulating it.
+
+Fixes
+- **Hooks no longer depend on the executable bit.** Every hook command is `bash "<path>"` in both
+  `settings.json` and `hooks.json`. Before, a lost exec bit (zip download, Windows checkout, sync tool)
+  made every hook fail with `Permission denied` and the harness silently protected nothing; on some
+  filesystems `test -x` even reported such files as executable, so the doctor could not see it.
+- **Plugin-mode governance was suppressed by any CLAUDE.md that mentioned the harness** (e.g. the
+  project scaffold pointer). Detection now requires the router heading or an `@CLAUDE.harness.md` import.
+- **Pasted secrets were echoed back** in `export`/example lines even with the Constitution loaded.
+  `inject-phase.sh` now detects credentials in the user's prompt (cloud keys, tokens, private keys,
+  passwords, credentials in URLs) and injects a just-in-time Art. IV instruction for that turn; it
+  never logs or repeats the secret. `secrets-hygiene` eval: 0.17 → 1.00 (Δ +0.67 vs no harness).
+- Router always-on rule on secrets now covers secrets the user pastes.
+
+Plug-and-play
+- One-command install from GitHub: `claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`.
+- `scripts/install.sh --preflight`: Claude Code ≥ 2.1.269 (2.1.292 recommended), bash, git ≥ 2.31,
+  jq/python3, optional linters/scanners, sandbox deps for evals.
+- `plugin.json` gains `author`, `homepage`, `repository`; manifests 1.2.0.
+- README leads with the one-command install and a 2-minute proof; install scopes in `docs/INSTALLATION.md`; `docs/RELEASING.md`
+  (default-branch requirement, gates, tagging, published-install smoke test).
+
+Reliability and efficiency
+- `evals/`: 9 behavioural cases for `claude plugin eval` (routing, Constitution Art. I/III/IV/X, plugin-mode governance,
+  protocol bootstrap in plugin mode, quick-task efficiency, stack criteria) — result graders on every
+  case, process graders (`tool_used`) where the behaviour is a skill choice — run with and without the harness.
+- `docs/TESTING.md`: five test levels, eval commands and flags, measured baseline, efficiency metrics.
+  Measured always-on context: ≈ 7.2K tokens (workspace) / ≈ 7.4K (plugin).
+- `scripts/test-hooks.sh`: 92 cases (+ prompt secret detection, no-exec-bit execution of the registered
+  commands, scaffold-pointer and embedded-import detection).
+- Doctor: checks the `bash "<path>"` hook form in both registries.
+
+Docs
+- `docs/CONFIGURATION.md`: full parameter reference (harness env vars, relevant Claude Code variables,
+  `routing.yaml`, policy format, skill arguments, script flags); removed an unverified model claim.
+- `docs/INSTALLATION.md`: requirements table, GitHub install, troubleshooting table; stale folder name
+  and test counts fixed in README, INSTALLATION and the guide (now 1.2.0, PDF rebuilt).
+- `stack-advisor` description lists concrete "A or B?" examples (firing rate 0/1 → 1/3; answers 3/3 correct).
+
+Self-containment
+- `role-sre/references/autoscaling-lab.md`: copy-and-adapt manifests (Deployment with requests and
+  topology spread, PDB, HPA CPU and CPU+memory with `behavior`, KEDA RPS, ServiceMonitor), k6 scenarios
+  T1–T6, procedure with expected results and a findings table — placeholders only, no account data.
+- The harness reads, imports or links to nothing outside this repository.
+
+Repository hygiene (file audit: every file classified by who loads, reads or copies it)
+- `docs/QUICKSTART.md` folded into `README.md` (it duplicated README and INSTALLATION).
+- The rendered PDF guide is no longer versioned (`docs/*.pdf` gitignored); `docs/build-guide.sh`
+  renders it and the release checklist attaches it to the GitHub release.
+- Removed `.claude/skills/harness-doctor/repair-harness.sh`, a v1.0.1 wrapper nothing referenced
+  (`scripts/repair.sh` is the documented entry point).
+
+Hardening from real sessions (2026-10-11 — every install mode exercised end to end, see `docs/TESTING.md`)
+- **Plugin mode: the Constitution never reached the model.** Claude Code caps each hook's stdout at
+  10,000 characters and gives the model only a 2 KB preview of anything longer; the single SessionStart
+  block (router + Constitution, ~13,000 chars) was silently cut, and a real session answered "NONE" when
+  asked for Article I. `session-context.sh` now takes a part argument and `hooks.json` registers it three
+  times — `governance` (~7.5K chars), `constitution` (~5.2K), `state` (<1K) — so every block stays under
+  the cap. Verified in a real session (11 articles quoted); new eval `governance-in-context` guards it;
+  the doctor and `test-hooks.sh` fail when a block grows past 9,500 characters.
+- **Plugin mode: path-scoped rules never loaded** (plugins cannot ship `.claude/rules/`).
+  `install.sh --settings-into <repo>` now copies the 11 rules (never overwriting a rule the project
+  already has) and the runtime `.gitignore` entries, besides permissions and env; the governance block
+  and the doctor report whether the project is set up and print the one-time command.
+- **Fail closed without a JSON parser.** On a machine with neither `jq` nor `python3` the guard hooks
+  could not read the command or path and let everything through silently; `guard-critical.sh` and
+  `protect-files.sh` now answer `ask` with the reason, and the session start warns.
+- `install.sh --into` no longer copies the harness's `model`/`effortLevel` into the target repository
+  (same as `--settings-into`) and starts the project's `LESSONS.md` empty instead of copying the
+  harness's own lessons; `--scaffold` validates the slug and explains where specs are created.
+- `repair.sh` applies the safe fixes (exec bits, quarantine, CRLF) before the inventory check, so one
+  run fixes everything fixable and only the manual restores remain.
+- Doctor: the executable-bit check reads the mode bits (`test -x` lies as root on some mounts); the hook
+  wiring comparison ignores arguments. `test-hooks.sh`: 92 cases, writes nothing inside the repository.
+
 ## 1.1.0 — 2026-10-09
 
 Plugin mode made real. `claude plugin validate` warned that `CLAUDE.md` at the plugin root is never

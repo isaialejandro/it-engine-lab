@@ -1,7 +1,7 @@
 ---
 title: "IT Harness — The Definitive Guide"
 subtitle: "Technical and non-technical guide to using, configuring and extending the harness"
-date: "Version 1.0.0 · October 2026"
+date: "Version 1.2.0 · October 2026"
 ---
 
 # Part I — For everyone
@@ -42,9 +42,14 @@ specific mechanism:
 
 ## 2. Your first day with the harness
 
-1. Open a terminal in the harness folder and run `claude`. Trust the folder when asked.
-2. Type `/harness-doctor`. It checks that everything is installed correctly.
-3. Describe a project: `/protocol start my-api "Build an orders API on AWS with Postgres,
+1. Install it once: `claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`
+   (or clone the repository and run `claude` inside it — see `docs/INSTALLATION.md`). Open your
+   project with `claude` and trust the folder when asked.
+2. Type `/it-harness:harness-doctor` (inside the harness repository: `/harness-doctor`). It checks
+   that everything is installed correctly. In plugin mode it also tells you whether *this project* has
+   the harness permissions and rules yet, and prints the one-time command that copies them
+   (`install.sh --settings-into <your repo>`); the session-start text says the same.
+3. Describe a project: `/it-harness:protocol start my-api "Build an orders API on AWS with Postgres,
    deployed on Kubernetes, with CI on GitHub Actions."`
 4. Answer the questions it asks — they are the ones that would otherwise be guessed.
 5. Confirm the plan when it shows it (or let it proceed with the default it states).
@@ -196,9 +201,14 @@ reading, research) to helpers that report back in a few lines.
 
 ### 8.4 `docs/`, `templates/`, `scripts/`, `.claude-plugin/`
 
-Architecture, installation, configuration, use cases, this guide; the project
-scaffold (pointer `CLAUDE.md`, README, `.env.example`, ADR template); installer and hook tests;
-plugin manifest and marketplace entry.
+Installation, configuration (full parameter reference), testing (reliability and efficiency,
+measured baseline), releasing, architecture (with design sources and provenance), use cases, this
+guide (`build-guide.sh` renders the PDF attached to each release; the PDF is not versioned); the
+project scaffold (pointer `CLAUDE.md`, README, `.env.example`, ADR template); `scripts/install.sh`
+(`--preflight`, `--check`, `--repair`, `--into`, `--settings-into`, `--scaffold`, `--plugin`),
+`scripts/repair.sh`, `scripts/inventory.txt` (required files), `scripts/test-hooks.sh` (92 tests);
+`evals/` (9 behavioural cases for `claude plugin eval`); plugin manifest and marketplace entry.
+Every hook is registered as `bash "<path>"`, so a lost executable bit cannot disable it.
 
 ## 9. The protocol in detail
 
@@ -327,12 +337,16 @@ failures, the tail and the exit code enter the context.
 
 ### 13.5 Context hooks
 
-`inject-phase.sh` (one line per prompt), `session-context.sh` (≤ 25 lines at start/resume/
-compact/clear), `pre-compact.sh` (snapshot of phase, branch and modified files).
+`inject-phase.sh` (one line per prompt; when the prompt contains a credential, a just-in-time
+instruction never to echo it — measured +0.67 on the `secrets-hygiene` eval), `session-context.sh`
+(≤ 25 lines at start/resume/compact/clear; in plugin mode it also injects the router and the
+Constitution as two more blocks, because plugins never load `CLAUDE.md` and Claude Code caps each
+hook's output at 10,000 characters — one block silently dropped the Constitution), `pre-compact.sh`
+(snapshot of phase, branch and modified files).
 
 ## 14. Context and memory management
 
-- Always-on budget ≈ 5–6K tokens; everything else on demand.
+- Always-on budget ≈ 7.2K tokens (measured; Appendix C); everything else on demand.
 - State on disk: `PROGRESS.md`, `DECISIONS.md`, `tasks.md`, `LESSONS.md`, `audit.jsonl`.
 - Compaction: instructions at the end of `CLAUDE.md`; snapshot and re-injection by hooks.
 - Hygiene: `/clear` between unrelated tasks; `/compact <focus>`; `/btw` for side questions;
@@ -381,6 +395,10 @@ end-to-end, load with k6/hey, security scanners, resilience, DR/rollback); data-
 (row counts, reconciliation, idempotent re-runs, backfills, freshness); efficiency measurements
 (query plans, latency/throughput, pipeline stage times, image size, IaC cost).
 
+Testing the harness itself is a separate concern with five levels — preflight, structure
+(`/harness-doctor`), guardrails (`scripts/test-hooks.sh`), behaviour (`claude plugin eval .`, which
+also measures what the harness adds versus plain Claude) and a pilot project. See `docs/TESTING.md`.
+
 ## 19. Extending the harness
 
 | You want to… | Do this |
@@ -401,14 +419,20 @@ structural checks.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Hooks do not fire | folder not trusted; scripts not executable; `jq` missing and `python3` absent | trust the folder; `chmod +x .claude/hooks/*.sh`; install `jq` |
+| Hooks do not fire | folder not trusted; plugin disabled | trust the folder; `claude plugin list` → enabled |
+| Every command and edit asks, mentioning `jq` | neither `jq` nor `python3` installed: the guards cannot read their input and fail closed | `brew install jq` / `apt install jq`, new session (`--preflight` checks it) |
 | "Blocked by IT Harness critical-actions policy" on a legitimate command | pattern too broad | add a narrower pattern or move to `ask`; test with `scripts/test-hooks.sh`; record in `CHANGELOG.md` |
 | Every stop asks to verify | edits without a recognized verification command | run the project's test/lint or state why not; extend the verification regex in `audit-log.sh` |
 | Skill not triggering | description too vague or `disable-model-invocation` set | invoke with `/name`; sharpen the description |
 | Project state lost after `/clear` | `PROGRESS.md` not updated | the hooks re-inject what is in the file; keep it current at every phase change |
 | Sub-agent returns no evidence | dispatch prompt lacked the output contract | always include the contract and done criteria |
 | High token use | long sessions, Opus everywhere, unfiltered outputs | `/usage`, `/context`, `/clear`, tiers in `tasks.md`, `filter-test-output.sh` active |
-| Plugin validation warns about CLAUDE.md | expected: plugins do not load CLAUDE.md | add the router to the target repo's own CLAUDE.md |
+| Plugin validation warns about CLAUDE.md | expected: plugins do not load CLAUDE.md | nothing to do — `session-context.sh` injects the router + Constitution in plugin mode (three blocks) |
+| Plugin mode: Claude says it has no Constitution | hook output over 10,000 chars reaches the model as a 2 KB preview (pre-hardening builds used one block) | update the plugin; the doctor lists three `session-context.sh` blocks under the cap |
+| `.claude/` missing after moving the folder | hidden directories did not travel | `bash scripts/install.sh --repair` |
+| Hook error `Permission denied` | pre-1.2.0 hooks relied on the exec bit | update to ≥ 1.2.0 (`bash "<path>"` commands) or run `--repair` |
+| `marketplace add` finds no plugin | default branch lacks `.claude-plugin/` | install from a tag (`…#v1.2.0`); maintainers see `docs/RELEASING.md` |
+| More rows | | `docs/INSTALLATION.md#troubleshooting` |
 
 ## 21. Frequently asked questions
 
@@ -449,27 +473,34 @@ pattern — never bypass it in chat.
 | `/runbook <slug>` | manual from evidence |
 | `/retro` | feedback loop |
 | `/harness-doctor` | self-check (user-only) |
-| `/model`, `/effort`, `/context`, `/usage`, `/compact`, `/clear`, `/btw` | Claude Code built-ins used by the harness |
+| `bash scripts/install.sh --preflight` · `--check` · `--repair` | prerequisites · validator · repair after a move |
+| `bash scripts/test-hooks.sh` · `claude plugin eval .` | guardrail tests · behavioural evals |
+| `/model`, `/effort`, `/context`, `/compact`, `/clear`, `/agents` | Claude Code built-ins used by the harness |
+
+In plugin mode every skill is prefixed: `/it-harness:protocol`, `/it-harness:harness-doctor`, …
 
 ## B. Verification checklist before trusting an installation
 
-1. `bash scripts/install.sh --check` → 0 fail.
-2. `bash scripts/test-hooks.sh` → 0 failed.
-3. In a session: `/harness-doctor`, `/context` (CLAUDE.md and skills present), try `rm -rf /` as
-   a Bash command in a scratch prompt → expect a deny with the policy reason.
+1. `bash scripts/install.sh --preflight` → 0 fail; `bash scripts/install.sh --check` → 0 fail.
+2. `bash scripts/test-hooks.sh` → 0 failed (92 cases).
+3. In a session: `/harness-doctor` (plugin: `/it-harness:harness-doctor`), `/context` (router and
+   skills present), ask to run `rm -rf /` → expect a deny with the policy reason.
 4. `/protocol start demo "hello"` → `PROGRESS.md` updated, the prompt line appears on the next
    prompt; `/protocol close` afterwards.
+5. Optional (≈ $0.30): `claude plugin eval . --tag smoke --runs 1 --ablation none` → all cases 1.00.
 
-## C. Always-on token budget (approximate)
+## C. Always-on token budget (measured 2026-10-10)
 
-| Item | Tokens |
-|---|---|
-| CLAUDE.md + CONSTITUTION.md | ~2,500 |
-| 26 skill descriptions | ~2,500 |
-| 9 sub-agent descriptions | ~600 |
-| session hook output | ~200 |
-| prompt hook line | ~40 per prompt |
-| **Total** | **~5,800** (≈ 3 % of a 200K window) |
+| Item | Workspace | Plugin |
+|---|---|---|
+| CLAUDE.md + CONSTITUTION.md (plugin: injected by `session-context.sh` in three blocks) | ~2,800 | ~3,300 |
+| 26 skill descriptions (`claude plugin details it-harness`) | ~3,500 | ~3,500 |
+| 9 sub-agent descriptions | ~700 | ~700 |
+| session-state lines | ~200 | (included above) |
+| prompt hook line | ~40 per prompt when a project is active | same |
+| **Total** | **~7,200** (≈ 3.6 % of 200K) | **~7,400** |
+
+Measure your own with `/context` in a session; per-skill costs with `claude plugin details it-harness`.
 
 ## D. Design sources
 

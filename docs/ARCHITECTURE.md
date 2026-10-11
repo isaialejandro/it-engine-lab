@@ -102,9 +102,13 @@ one-file patch proposals → user approval → `CHANGELOG.md` version bump.
   under `workspace/` (or are added with `--add-dir`); nested `CLAUDE.md` pointers load on demand.
 - **Embedded mode**: `scripts/install.sh --into <repo>` copies `.claude/`, `harness/`,
   `CLAUDE.md` and `CONSTITUTION.md` into a repository.
-- **Plugin mode**: `claude plugin marketplace add <harness-dir>` + `claude plugin install
-  it-harness@it-harness-marketplace` gives any project the skills, agents and hooks (the router
-  and Constitution are not loaded from plugins — add them to the repo's `CLAUDE.md`).
+- **Plugin mode**: `claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`
+  gives any project the skills, agents and hooks. Plugins never load `CLAUDE.md`, so
+  `session-context.sh` injects the router and the Constitution at session start — in three blocks
+  (`governance`, `constitution`, `state`), because Claude Code caps each hook's output at 10,000
+  characters and hands the model only a 2 KB preview of anything longer. Permission rules, env and the
+  path-scoped rules cannot travel in a plugin either: `install.sh --settings-into <repo>` copies them
+  once per project, and the governance block tells the model whether that has been done.
 - **Headless / CI**: `claude -p "/protocol status"` or `claude -p "<task>" --permission-mode
   dontAsk --max-budget-usd 5`; hooks and permissions apply the same way.
 - **Agent SDK**: load project settings (`settingSources: ["project"]` or the equivalent in the
@@ -120,3 +124,8 @@ long-running agents*, the blog *Steering Claude Code: when to use CLAUDE.md, ski
 rules, subagents*, Anthropic Academy courses (Claude Code in Action, Introduction to agent skills,
 Introduction to subagents), and GitHub's Spec Kit for the spec → plan → tasks structure and the
 constitution concept. Links are collected in `README.md` § References.
+
+### Self-containment
+
+Nothing in the harness reads, imports or links to any folder outside this repository. Everything
+needed to install, run or extend it lives here.
