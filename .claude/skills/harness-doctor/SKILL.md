@@ -22,14 +22,17 @@ Then:
    (it writes `.claude/settings.json`, `.claude/rules/` and `.gitignore` entries into their repository,
    so wait for their yes). Suggest `claude plugin validate .` when working on the plugin itself, and
    `/doctor prompt-audit` for a model-driven audit of instruction files.
-3. Confirm the always-on budget: `CLAUDE.md` < 200 lines, each `SKILL.md` < 500 lines, skill
-   descriptions ≤ 1,536 characters, sub-agent descriptions short.
+3. Always-on budget: the validator already checks it (it WARNs when `CLAUDE.md` > 200 lines, a
+   `SKILL.md` > 500 lines or a skill description > 1,536 characters); report its verdict instead of
+   re-measuring with ad-hoc shell commands, which need approval and clutter the session.
 4. If the report shows `missing` or `empty` inventory lines (typical after moving, copying or
    unzipping the folder without its hidden `.claude/` directory), do not recreate those files by
    hand: run `bash scripts/repair.sh` (or `scripts/install.sh --repair --test`) — it restores
    executable bits and state and says exactly where to restore the missing files from
    (`docs/INSTALLATION.md`, "Moving, copying, cloning or unzipping the harness").
-5. For the full PASS listing or an exit code for CI, run `bash scripts/install.sh --check`.
+5. For the full PASS listing or an exit code for CI: `bash scripts/install.sh --check` in the harness
+   repository; `bash .claude/skills/harness-doctor/scripts/validate.sh` in an embedded install (it has
+   no `scripts/` folder); `bash "<plugin root>/scripts/install.sh" --check` for the plugin.
 
 Maintenance note: the injected command above runs when the skill loads, with no permission prompt.
 It works only because `allowed-tools` pre-approves it and `--report` always exits 0 — a pipe, a

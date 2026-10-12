@@ -25,6 +25,9 @@ warn() { WARN=$((WARN+1)); echo "WARN $1"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 MODE="$(head -1 harness/.install-mode 2>/dev/null || true)"; [ -n "$MODE" ] || MODE=workspace
 [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && MODE=plugin
+# The /harness-doctor skill (--report) runs in the session's cwd; when that is not the harness root, the
+# harness is loaded as a plugin into another project (skill shells do not receive CLAUDE_PLUGIN_ROOT).
+[ "$REPORT" -eq 1 ] && [ "$PROJ" != "$ROOT" ] && [ ! -f "$PROJ/harness/.install-mode" ] && MODE=plugin
 
 echo "== IT Harness doctor @ $ROOT (mode: $MODE) =="
 
