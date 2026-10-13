@@ -172,7 +172,7 @@ case "$1" in
     ;;
   --plugin)
     cat <<EOF
-# 0) From GitHub — no clone needed (Claude Code 2.1.292+; pin a release with #v1.2.0 on marketplace add):
+# 0) From GitHub — no clone needed (Claude Code 2.1.292+; pin a release with #v1.0.0 on marketplace add):
 claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
 #    or: claude plugin marketplace add isaialejandro/IT-Harness-Doctor && claude plugin install it-harness@it-harness-marketplace
 #

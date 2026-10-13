@@ -45,7 +45,7 @@ see `Successfully installed plugin: it-harness`.
 Older Claude Code, or to pin a specific release:
 
 ```bash
-claude plugin marketplace add isaialejandro/IT-Harness-Doctor        # add "#v1.2.0" at the end to pin a release
+claude plugin marketplace add isaialejandro/IT-Harness-Doctor        # add "#v1.0.0" at the end to pin a release
 claude plugin install it-harness@it-harness-marketplace              # add --scope project to share it with your team
 ```
 
@@ -69,7 +69,7 @@ claude
 set up yet** and the exact command to fix that, like:
 
 ```bash
-bash "$HOME/.claude/plugins/cache/it-harness-marketplace/it-harness/1.2.0/scripts/install.sh" --settings-into "/path/to/my-project"
+bash "$HOME/.claude/plugins/cache/it-harness-marketplace/it-harness/1.0.0/scripts/install.sh" --settings-into "/path/to/my-project"
 ```
 
 **Step 3 — run that command once per project.** The doctor offers to run it for you and waits for
@@ -151,13 +151,13 @@ load. If the repository already has `.claude/settings.json`, the installer write
 
 | You see | Why | Do this |
 |---|---|---|
-| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/IT-Harness-Doctor#v1.2.0`); if the repository is private, you need access to it |
+| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/IT-Harness-Doctor#v1.0.0`); if the repository is private, you need access to it |
 | `claude plugin validate` warns `CLAUDE.md at the plugin root is not loaded` | expected — plugins never load that file; the harness adds the rules itself at session start | nothing |
 | `claude plugin details it-harness` shows `Agents (0)` | a display quirk; the helpers are declared by path | `/agents` in a session lists all nine |
 | In plugin mode Claude says it has no Constitution | an old build added the rules as one big block, which Claude Code cuts to a 2 KB preview | `claude plugin update …`; the doctor must list three `session-context.sh` blocks |
 | Every command and edit asks for confirmation and mentions `jq` | neither `jq` nor `python3` is installed; the safety scripts refuse rather than allow blindly | install `jq`, start a new session |
 | The safety rules never fire | the folder is not trusted, or the plugin is disabled | trust the folder when asked; `claude plugin list` → `enabled` |
-| `Permission denied` from a hook | a copy made with a very old version, which depended on a file mark that zip and sync tools drop | update to 1.2.0 or newer, or `bash scripts/install.sh --repair` |
+| `Permission denied` from a hook | a copy made with a very old version, which depended on a file mark that zip and sync tools drop | update to the current release, or `bash scripts/install.sh --repair` |
 | `validate.sh: No such file or directory` after moving the folder | the hidden `.claude/` folder did not travel | `bash scripts/install.sh --repair` — it says what is missing and where to get it |
 | `/harness-doctor` aborts with `Shell command permission check failed` | a very old version of the skill | update |
 | `git commit` fails: `.git/index.lock: File exists` | a git process could not delete its lock (sandboxed tools do this) | make sure no git is running, delete `.git/index.lock` |

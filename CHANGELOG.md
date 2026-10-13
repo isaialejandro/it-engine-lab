@@ -3,7 +3,28 @@
 All notable changes to the harness. Versioning: patch = tuning (patterns, routing, templates),
 minor = new skills/rules/agents, major = Constitution amendments.
 
-## 1.2.0 — 2026-10-10
+## 1.0.0 — 2026-10-13 — first official release
+
+The first published version of the IT Harness. Everything below was built, hardened and verified
+before this tag; the sections under *Pre-release iterations* are the internal, never-published
+numbering used while building it (their version strings, such as "1.2.0", refer to those
+iterations, not to a published release).
+
+What 1.0.0 ships:
+- Three install modes — plugin (`claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`),
+  workspace and embedded — with a one-time per-project setup for plugin users (`install.sh --settings-into`).
+- A router (`CLAUDE.md`) and a Constitution of eleven articles, injected in plugin mode in three
+  session-start blocks; 26 skills (13 roles + 13 procedures), 9 sub-agents, 9 hooks on 6 events,
+  11 path-scoped rules, the 7-phase protocol with evidence gates, model routing by tier.
+- Guardrails enforced by scripts: critical-action policy, file protection, verify-before-done,
+  just-in-time secret detection, fail-closed without a JSON parser; 92 hook tests; 9 behavioural
+  evals (9/9 at 1.00 with the harness, mean Δ +0.33 versus plain Claude).
+- The doctor (`/harness-doctor`), the repair tool, the preflight; the Beginner's Guide (PDF on each
+  release) and the technical documentation.
+
+## Pre-release iterations (internal numbering, never tagged)
+
+### 1.2.0 — 2026-10-10
 
 Public-release readiness: plug-and-play install, measured reliability, and four defects found by
 running the harness for real (`claude plugin eval`, `claude plugin details`) instead of simulating it.
@@ -96,7 +117,7 @@ Hardening from real sessions (2026-10-11 — every install mode exercised end to
 - Doctor: the executable-bit check reads the mode bits (`test -x` lies as root on some mounts); the hook
   wiring comparison ignores arguments. `test-hooks.sh`: 92 cases, writes nothing inside the repository.
 
-## 1.1.0 — 2026-10-09
+### 1.1.0 — 2026-10-09
 
 Plugin mode made real. `claude plugin validate` warned that `CLAUDE.md` at the plugin root is never
 loaded; worse, in plugin mode the hooks looked for the policy file, state and lessons in the *user's*
@@ -125,7 +146,7 @@ folder where the plugin was enabled.
 - `plugin.json` 1.1.0 with a fuller description; `marketplace.json` gains description, version,
   category and tags. shellcheck clean at warning level.
 
-## 1.0.3 — 2026-10-09
+### 1.0.3 — 2026-10-09
 
 No YAML library is required: `/harness-doctor` reported `WARN routing.yaml: PyYAML missing or parse
 error` on a Mac without PyYAML, and the message could not tell the two cases apart.
@@ -138,7 +159,7 @@ error` on a Mac without PyYAML, and the message could not tell the two cases apa
   so CloudFormation `!Ref`/`!Sub` tags no longer count as errors); none installed → not checked.
 - `docs/INSTALLATION.md`: requirements clarified (no YAML library needed at runtime).
 
-## 1.0.2 — 2026-10-09
+### 1.0.2 — 2026-10-09
 
 `/harness-doctor` aborted with `Shell command permission check failed` (skill-load injection).
 
@@ -151,7 +172,7 @@ error` on a Mac without PyYAML, and the message could not tell the two cases apa
   commands without `allowed-tools` is a FAIL; compound injected commands are a WARN.
 - `docs/CONFIGURATION.md`: "Skills that inject shell output" — the three rules.
 
-## 1.0.1 — 2026-10-09
+### 1.0.1 — 2026-10-09
 
 Relocation hardening (after a move left `.claude/` behind and a stub rebuild passed validation
 while protecting nothing).
@@ -172,7 +193,7 @@ while protecting nothing).
   manual procedure, plus the reminder to keep `.claude/` and `.claude-plugin/` committed.
 - `.claude-plugin/plugin.json` version 1.0.1.
 
-## 1.0.0 — 2026-10-08
+### Initial build — 2026-10-08 (internal 1.0.0)
 
 Initial release.
 

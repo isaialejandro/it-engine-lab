@@ -3,7 +3,7 @@
 **Turn Claude Code into a careful IT team — one that writes down what you asked, checks it with a
 second opinion, plans before it builds, proves every step, and asks before doing anything risky.**
 
-Version 1.2.0 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
+Version 1.0.0 — first official release · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
 
 ## What it is, in plain words
 

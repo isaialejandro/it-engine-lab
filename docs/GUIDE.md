@@ -1,7 +1,7 @@
 ---
 title: "IT Harness — The Beginner's Guide"
 subtitle: "A plain-English guide to installing and using the harness, for people who have never looked inside it"
-date: "Version 1.2.0 · October 2026"
+date: "Version 1.0.0 · October 2026"
 ---
 
 # Introduction
@@ -153,7 +153,7 @@ healthy (`0 fail`) and whether **this project** has the harness's safety rules y
 it will say the project is *not set up yet* and print one command, something like:
 
 ```bash
-bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.2.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
+bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.0.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
 ```
 
 *What it does:* copies into your project the permission rules (what is allowed, what asks, what is

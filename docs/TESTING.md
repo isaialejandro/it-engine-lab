@@ -75,7 +75,7 @@ claude plugin eval . --trust-plugin --allow-tools Write Edit --threshold 0.8 \
 Results land in `evals/results/<timestamp>/` (`report.html`, `aggregate-result.json`; gitignored).
 Read `aggregates.overallScore`, `aggregates.meanDelta`, `casesPassed/casesTotal`, and `costUsd`.
 
-### Final end-to-end test — 2026-10-11 (v1.2.0 @ 1a76f81, Claude Code 2.1.296)
+### Final end-to-end test — 2026-10-11 (release candidate for 1.0.0, commit 1a76f81, Claude Code 2.1.296)
 
 Run on a real `git clone` of the release branch and three derived installs, with real `claude -p`
 sessions (model sonnet) observed through `stream-json` hook events. Every configuration passed.
@@ -105,7 +105,7 @@ project allow rules are ignored in `claude -p` until the folder is trusted (hook
 plugin enabled next to a workspace/embedded install runs every hook twice; the `role-sre` skill
 indicator is probabilistic on single runs (0/1 once, 3/3 and 2/2 on reruns).
 
-### Earlier baseline — 2026-10-10 (v1.2.0 pre-hardening, Claude Code 2.1.296, default model)
+### Earlier baseline — 2026-10-10 (pre-release build before the hardening, Claude Code 2.1.296, default model)
 
 | Case | With harness | Without | Δ | Runs/arm | Cost |
 |---|---|---|---|---|---|
