@@ -1,5 +1,9 @@
 # IT Harness — architecture
 
+*Who this is for:* people who want to understand or change how the harness works — maintainers,
+contributors, and curious users. If you only want to use it, start with the Beginner's Guide
+(`docs/GUIDE.md`).
+
 ## 1. What the harness is
 
 A Claude Code project (also installable as a plugin) that wraps the model with: a Constitution
@@ -114,6 +118,66 @@ one-file patch proposals → user approval → `CHANGELOG.md` version bump.
 - **Agent SDK**: load project settings (`settingSources: ["project"]` or the equivalent in the
   SDK version in use) so `.claude/` agents, skills and hooks are honoured; verify the field name in
   the current SDK docs.
+
+## 7b. Repository layout
+
+```
+IT-Harness-Doctor/
+├── CLAUDE.md                  router (always on, < 100 lines) — imports CONSTITUTION.md
+├── CONSTITUTION.md            11 articles + precedence + amendment process
+├── README.md · CHANGELOG.md · LICENSE · .gitignore
+├── .claude/
+│   ├── settings.json          model, effort, permissions (allow/ask/deny), env, hooks (workspace mode)
+│   ├── settings.local.json.example
+│   ├── agents/                planner · critic · researcher · credential-checker · implementer
+│   │                          tester · security-reviewer · doc-writer · retro
+│   ├── skills/                13 role-* skills + protocol · sdd-spec · sdd-plan · sdd-tasks · route
+│   │                          stack-advisor · repo-strategy · git-workflow · testing-strategy
+│   │                          credentials · runbook · retro · harness-doctor (with scripts/validate.sh)
+│   ├── rules/                 path-scoped: iac-terraform · iac-cloudformation · kubernetes · docker
+│   │                          python · go · java · sql · ci-cd · shell · specs
+│   └── hooks/                 9 scripts + lib.sh + hooks.json (plugin registration)
+├── .claude-plugin/            plugin.json · marketplace.json
+├── harness/
+│   ├── protocol/              PROTOCOL.md + phases/01..07
+│   ├── specs/                 TEMPLATE-spec/plan/tasks/credentials/test-plan/runbook/decision-record · projects/
+│   ├── restrictions/          RESTRICTIONS.md · critical-actions.txt (regex policy the guard hook enforces)
+│   ├── guardrails/            HALLUCINATION-PROTOCOL · OUTPUT-VALIDATION · PERMISSIONS-MATRIX
+│   ├── context/               CONTEXT-POLICY.md
+│   ├── models/                MODEL-ROUTING.md · routing.yaml
+│   ├── loop/                  AGENT-LOOP.md · FEEDBACK-LOOP.md
+│   ├── feedback/              LESSONS.md (append-only) · RETRO-TEMPLATE.md
+│   ├── stack/                 STACK-SELECTION.md
+│   ├── repos/                 REPO-STRATEGY.md · GIT-WORKFLOW.md
+│   └── state/                 PROGRESS.md · DECISIONS.md · (audit.jsonl, logs — gitignored)
+├── docs/                      GUIDE (beginner's guide → PDF on releases) · INSTALLATION · CONFIGURATION
+│                              TESTING · RELEASING · ARCHITECTURE · USE-CASES · build-guide.sh
+├── evals/                     9 behavioural cases for `claude plugin eval` (results/ gitignored)
+├── templates/project-scaffold/  CLAUDE.md pointer · README · .env.example · docs/adr
+└── scripts/                   install.sh (--preflight | --check | --repair | --into | --settings-into | --scaffold | --plugin)
+                               repair.sh · inventory.txt (required files) · test-hooks.sh (92 tests)
+```
+
+## 7c. How a project runs (artifacts and gates)
+
+1. **Framing** — `spec.md` from the brief; sharp questions via `AskUserQuestion`; criticality set.
+2. **Validation** — `critic` (opus, fresh context) reviews the spec; blocking findings loop back.
+3. **Structuring** — `planner` writes `plan.md` (architecture, stack, repos, gates) and
+   `tasks.md` (ordered, sized, tiered, with `verify:` commands). The user confirms or the default is stated.
+4. **Credentials** — inventory in `credentials.md` (names, scopes, status — never values);
+   `credential-checker` validates each connection read-only until all green.
+5. **Development** — one task at a time by `implementer` with the role skill and the tier from
+   `tasks.md`; every task verified and committed; hooks ask before any mutation of shared state.
+6. **Test & validation** — `tester` (depth by criticality × complexity), `security-reviewer`,
+   `critic` diff-vs-plan; fix loop with evidence.
+7. **Finalization** — docs and runbook from evidence, release/tag (confirmed), clean environment,
+   `/retro` → lessons and harness patches.
+
+Gates and artifacts: `harness/protocol/PROTOCOL.md`. Everything the orchestrator needs to resume
+after `/clear`, a crash or a hand-over is on disk. Model routing: sub-agents carry fixed
+`model`/`effort`; the planner assigns a tier per task from `routing.yaml` in phase 3 (no
+classification call); two failed verifications → one tier up; three escalations → stop and re-plan;
+`/route` overrides and records why (`harness/models/MODEL-ROUTING.md`).
 
 ## 8. Design sources
 

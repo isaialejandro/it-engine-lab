@@ -1,5 +1,22 @@
 # Configuration
 
+*Who this is for:* people who want to tune, extend or audit the harness. Every knob is listed here.
+If you only want to use it, the Beginner's Guide (`docs/GUIDE.md`) is enough.
+
+## Plugin mode — what travels in the plugin and what does not
+
+| Component | Plugin mode | Notes |
+|---|---|---|
+| 26 skills | `/it-harness:<name>` (`/it-harness:protocol`, `/it-harness:harness-doctor`, …) | namespaced by Claude Code |
+| 9 sub-agents | `it-harness:<name>` (`it-harness:planner`, `it-harness:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
+| 9 hooks | run from the plugin (`hooks.json`) | the critical-action policy is read from the plugin's `harness/restrictions/critical-actions.txt`; a project may override it with its own copy |
+| Router + Constitution | injected by `session-context.sh` at `SessionStart` (startup, resume, compact, clear) in **three blocks**: `governance` (plugin mapping + router, ≈ 7.7K chars), `constitution` (≈ 5.2K), `state` (< 1K) | plugins never load `CLAUDE.md`; Claude Code caps each hook's output at 10,000 characters and shows the model only a 2 KB preview of anything longer — one block silently dropped the Constitution. Skipped when the project's own `CLAUDE.md` already carries the router. The governance block also reports `Status of this project: settings=… rules=…` |
+| Project artifacts | `harness/state/`, `harness/specs/projects/<slug>/`, `harness/feedback/LESSONS.md` **in the project**, created by `/it-harness:protocol start` | until then hook state (unverified flag, audit, snapshots) is kept under `CLAUDE_PLUGIN_DATA`, never inside the repository |
+| Permission rules, `env` and the 11 path-scoped rules | **not** carried by a plugin (Claude Code applies only `agent`/`subagentStatusLine` from plugin settings; plugins have no rules component) | copied **once per project** by `bash "<plugin root>/scripts/install.sh" --settings-into <repo>` (the session-start block and `/it-harness:harness-doctor` print the exact command and report whether the project is set up); hooks omitted (the plugin runs them); model untouched; existing rule files never overwritten; `.gitignore` entries added |
+
+Do not enable the plugin inside the harness repository or an embedded install (hooks would run
+twice through `settings.json` and `hooks.json`).
+
 ## `.claude/settings.json` (shared)
 
 | Key | Value shipped | Why / how to change |

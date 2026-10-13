@@ -1,5 +1,7 @@
 # Releasing (maintainers)
 
+*Who this is for:* whoever publishes a version. Users never need this page.
+
 Users install from the repository's **default branch** (`claude plugin marketplace add
 isaialejandro/IT-Harness-Doctor`) or from a tag (`…#v1.2.0`). A release is therefore a merge to the
 default branch plus a tag. Nothing reaches users until both exist.
@@ -16,14 +18,8 @@ git checkout -- harness/state/PROGRESS.md harness/state/DECISIONS.md harness/fee
 ```
 Keep a lesson worth publishing? Re-add it to `LESSONS.md` deliberately, as its own commit.
 
-One-time step for the 1.2.0 release only: the rendered PDF guide was tracked until 1.1.0 and is now a
-gitignored build output. `.gitignore` does not untrack a file, so remove it from the index once (the
-file stays on disk):
-
-```bash
-git rm --cached docs/IT-Harness-Definitive-Guide.pdf     # expect: rm 'docs/IT-Harness-Definitive-Guide.pdf'
-git status --short docs/                                 # expect: D  docs/IT-Harness-Definitive-Guide.pdf
-```
+The rendered PDF guide is a build output (`docs/build-guide.sh` → `docs/IT-Harness-Guide.pdf`),
+gitignored since 1.2.0 (commit 76d120c removed it from the index); it is attached to each release.
 
 ## Checklist
 
@@ -50,8 +46,8 @@ git status --short docs/                                 # expect: D  docs/IT-Ha
    git switch main && git merge --ff-only develop     # or merge the release PR
    git tag -a v1.2.0 -m "IT Harness 1.2.0"
    git push origin main v1.2.0
-   bash docs/build-guide.sh                           # pandoc + xelatex → docs/IT-Harness-Definitive-Guide.pdf
-   gh release create v1.2.0 docs/IT-Harness-Definitive-Guide.pdf --title "IT Harness 1.2.0" \
+   bash docs/build-guide.sh                           # pandoc + xelatex → docs/IT-Harness-Guide.pdf
+   gh release create v1.2.0 docs/IT-Harness-Guide.pdf --title "IT Harness 1.2.0" \
      --notes "See CHANGELOG.md"                        # or paste the CHANGELOG entry
    ```
 6. **Smoke-test the published install** from a clean shell (not inside the repo):

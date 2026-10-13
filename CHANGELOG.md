@@ -59,6 +59,20 @@ Repository hygiene (file audit: every file classified by who loads, reads or cop
 - Removed `.claude/skills/harness-doctor/repair-harness.sh`, a v1.0.1 wrapper nothing referenced
   (`scripts/repair.sh` is the documented entry point).
 
+Documentation for beginners (2026-10-11)
+- `docs/GUIDE.md` rewritten as *The Beginner's Guide*: plain English, no code explanations, parts and
+  chapters with "In this chapter" summaries, Tip / Remember / Warning / Technical Stuff callouts, a
+  Part of Tens, a cheat sheet and a glossary. Rendered as `docs/IT-Harness-Guide.pdf` on releases.
+- `README.md` leads with what the harness does in plain words, the one-command install, the first ten
+  minutes and the two-minute proof; `docs/INSTALLATION.md` is a step-by-step with expected output and a
+  plain-language troubleshooting table; `docs/USE-CASES.md` tells ten short stories. The technical
+  material moved to `docs/ARCHITECTURE.md` (repository layout, how a project runs) and
+  `docs/CONFIGURATION.md` (what a plugin carries); every technical document now opens with who it is for.
+- `docs/TESTING.md` records the final end-to-end test of every install mode and the full behavioural
+  gate (9/9 at 1.00, mean Δ +0.33).
+- Doctor skill: detects plugin mode from the skill context (the project-readiness lines were being
+  skipped); reports the validator's budget checks instead of re-measuring with shell commands.
+
 Hardening from real sessions (2026-10-11 — every install mode exercised end to end, see `docs/TESTING.md`)
 - **Plugin mode: the Constitution never reached the model.** Claude Code caps each hook's stdout at
   10,000 characters and gives the model only a 2 KB preview of anything longer; the single SessionStart

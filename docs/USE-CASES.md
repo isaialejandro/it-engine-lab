@@ -1,101 +1,126 @@
-# Use cases
+# Use cases — ten short stories
 
-Each case shows the prompt, the path the harness takes, and what you get. Phases refer to the
-protocol (`harness/protocol/PROTOCOL.md`).
+*Who this is for:* anyone wondering "what would I actually use this for?". Each story shows what
+you say, what happens, and what you end up with. Phase numbers refer to the seven phases explained
+in the Beginner's Guide (`docs/GUIDE.md`, Chapter 5). In plugin mode, prefix the commands with
+`/it-harness:`.
 
-## 1. New cloud service end to end (medium criticality)
+## 1. A new cloud service, start to finish
 
-Prompt: `/protocol start orders-api "Build an orders API on AWS: FastAPI, Postgres, deployed on
-EKS with Terraform, CI on GitHub Actions, dashboards in Grafana."`
+**You say:** `/protocol start orders-api "Build an orders API on AWS: FastAPI, Postgres, deployed
+on EKS with Terraform, CI on GitHub Actions, dashboards in Grafana."`
 
-Path: phase 1 drafts `spec.md`, asks 4–6 scoped questions (traffic, SLO, data retention, prod
-account, who approves deploys) → phase 2 `critic` finds gaps (no rollback story, no cost ceiling)
-→ phase 3 `planner` writes `plan.md` (IaC + app repos, stack table, gates) and `tasks.md` with
-tiers (T1 for modules/tests, T2 for IAM/networking) → phase 4 `credential-checker` validates
-AWS SSO profile, EKS context, GitHub token read-only → phase 5 `implementer` runs task by task
-(`terraform plan` artifacts, PRs ≤ 400 lines), every mutation asks → phase 6 `tester` +
-`security-reviewer` (checkov/trivy) + `critic` diff-vs-plan → phase 7 `doc-writer` runbook from
-`audit.jsonl`, release tag, `/retro`.
+**What happens:** it writes the spec and asks you four to six questions it would otherwise have
+guessed — expected traffic, how reliable it must be, how long to keep data, which account is
+production, who approves deployments. A second reviewer reads the spec and points at the gaps (no
+rollback story, no cost ceiling). It writes the plan — two repositories, one for infrastructure and
+one for the application — and a task list where the risky tasks (identity, networking) run on the
+large model and the routine ones on the medium model. It checks that it can reach AWS, the cluster
+and GitHub with read-only commands before building anything. Then it builds one task at a time,
+asks before every change to cloud resources, tests, runs a security scan, and writes the manual
+from the commands that actually ran.
 
-You get: two repositories scaffolded with pipelines, a runbook with the exact commands that ran,
-a test report with evidence, decisions recorded, and lessons appended to the harness.
+**You get:** two repositories with pipelines, a test report with evidence, a runbook, a decision
+log, and lessons recorded for next time.
 
-## 2. Quick fix (no protocol)
+## 2. A quick fix — no ceremony
 
-Prompt: `In workspace/orders-api, the /health endpoint returns 500 when the DB is down; it should
-return 503 with a JSON body.`
+**You say:** `In workspace/orders-api, the /health endpoint returns 500 when the database is down;
+it should return 503 with a JSON body.`
 
-Path: role `role-developer` loaded; reads the handler; writes the failing test first; fixes;
-runs `pytest`; the Stop gate confirms a verification ran; commit proposed with a Conventional
-message. No spec/plan — quick tasks skip the protocol but keep the evidence rule.
+**What happens:** no spec, no plan. It loads the developer role, reads the handler, writes the
+failing test first, fixes the code, runs the tests and proposes a commit with a proper message. The
+end-of-turn check confirms that a test really ran before it says "done".
 
-## 3. Data pipeline (production-grade Python)
+**You get:** a fix, a test that proves it, and a commit ready to go.
 
-Prompt: `/protocol start sales-pipeline "Daily ELT from Postgres and S3 CSVs into Redshift with
-dbt marts and PowerBI dashboards; freshness SLA 07:00."`
+## 3. A data pipeline that has to be right every morning
 
-Path: `role-data-engineer` frames layers (raw → staging → marts), idempotent partitions,
-backfill tooling; `stack-advisor` chooses Airflow (MWAA) + dbt; `tasks.md` has T1 tasks for
-extractors/models and T2 for the IAM/network path; phase 6 reconciles row counts and sums vs.
-source; `role-data-analyst` validates the PowerBI model against the saved SQL.
+**You say:** `/protocol start sales-pipeline "Daily load from Postgres and S3 CSV files into
+Redshift with dbt models and PowerBI dashboards; the data must be fresh by 07:00."`
 
-## 4. Kubernetes autoscaling review
+**What happens:** the data-engineer role frames the layers (raw, staging, marts), insists on loads
+that can be re-run safely, and plans a way to reload old days. The stack advisor picks the
+orchestrator. Phase 6 does not just run unit tests — it reconciles row counts and totals against the
+source. The data-analyst role checks the PowerBI model against the saved SQL.
 
-Prompt: `Our checkout service flaps between 3 and 8 replicas every few minutes on EKS. Review the
-HPA and propose a fix.`
+**You get:** a pipeline you can re-run without fear, with the numbers proven to match.
 
-Path: `role-sre` loads `references/kubernetes-autoscaling.md`; reads the HPA and Deployment
-(`kubectl get hpa -o yaml` — read-only, allowed); diagnoses the missing `behavior` block and
-near-threshold target; proposes the policy and a T4 sustained load test on staging (k6 asks);
-`kubectl apply` on the prod context asks for confirmation with the diff shown.
+## 4. "Why does our service keep scaling up and down?"
 
-## 5. Security review before production
+**You say:** `Our checkout service flaps between 3 and 8 replicas every few minutes on EKS.
+Review the autoscaling and propose a fix.`
 
-Prompt: `Run a security review of workspace/orders-iac before we apply to prod.`
+**What happens:** the SRE role loads its autoscaling notes, reads the current configuration with
+read-only commands (allowed), diagnoses the missing stabilisation settings and a target too close
+to the threshold, proposes the corrected policy and a sustained load test on staging. Applying
+anything to the production cluster stops and asks, with the exact change shown.
 
-Path: `security-reviewer` sub-agent (opus) runs `checkov`, `tfsec`, `gitleaks`; manual checklist
-(IAM wildcards, public SGs, unencrypted storage); returns rated findings with `path:line`; the
-orchestrator opens fix tasks for critical/high, re-runs the same scans, and records evidence in
-`test-plan.md`.
+**You get:** a diagnosis you can read, a corrected policy, and a test plan — nothing applied
+without your yes.
 
-## 6. Stack decision only
+## 5. A security review before going to production
 
-Prompt: `/stack-advisor "Internal reporting tool for 40 users, Azure-only shop, low criticality,
-must integrate with Entra ID and PowerBI"`
+**You say:** `Run a security review of workspace/orders-iac before we apply to prod.`
 
-Path: shortlist per concern from the catalog; scores; recommendation (App Service + Azure
-Database for PostgreSQL + PowerBI embedded; Bicep; Azure DevOps); facts (SKUs, limits) verified by
-`researcher`; ADR drafted.
+**What happens:** the security reviewer (a separate helper on the large model) runs the scanners
+installed on your machine, walks a manual checklist — wildcard permissions, public security groups,
+unencrypted storage — and returns rated findings with the file and line for each. The harness turns
+the critical and high ones into fix tasks, re-runs the same scans, and records the evidence.
 
-## 7. Operations: monthly cost review
+**You get:** a findings table, the fixes, and proof that the scans are clean afterwards.
 
-Prompt: `Do the monthly cost review for the AWS dev account and propose cleanup.`
+## 6. Choosing a stack without a meeting
 
-Path: `role-sysops`; read-only `aws ce`/`describe` commands run; idle resources listed with
-estimated savings; every deletion is a separate confirmed command; change record written;
-runbook updated.
+**You say:** `/stack-advisor "Internal reporting tool for 40 users, Azure-only shop, low
+criticality, must integrate with Entra ID and PowerBI"`
 
-## 8. Repository strategy for a new product
+**What happens:** it shortlists options per concern, scores them for fit, cost, your team's
+familiarity, integration effort and lock-in, checks the facts that change (service limits, SKUs)
+against official documentation, and drafts a decision record.
 
-Prompt: `/repo-strategy "Marketplace platform: web app, 4 backend services, shared Kubernetes
-platform, Terraform for AWS, architecture docs"`
+**You get:** a recommendation with the reasoning written down, ready to be challenged.
 
-Path: split criteria scored → `platform-iac`, one repo per service (or a monorepo if one team),
-`architecture` in the platform repo `docs/`; git model, protected branches, contracts between
-repos, first-week order of work; remote creation commands prepared and left for confirmation.
+## 7. The monthly cost review
 
-## 9. Incident
+**You say:** `Do the monthly cost review for the AWS dev account and propose cleanup.`
 
-Prompt: `Production is returning 502s since the 14:10 deploy. Help.`
+**What happens:** the SysOps role runs read-only cost and inventory commands, lists idle resources
+with estimated savings, and prepares the cleanup. Every deletion is a separate command that asks
+for confirmation. A change record is written and the runbook updated.
 
-Path: `role-sre` incident process: mitigate first (rollback to the previous tag — asks), timeline
-kept in `DECISIONS.md`, read-only diagnosis (`kubectl logs/describe`, dashboards), postmortem
-template filled after recovery, `/retro` lessons.
+**You get:** a savings list and a clean audit trail of what was removed and when.
+
+## 8. How many repositories for a new product?
+
+**You say:** `/repo-strategy "Marketplace platform: web app, four backend services, shared
+Kubernetes platform, Terraform for AWS, architecture docs"`
+
+**What happens:** it scores the splitting criteria and proposes a layout — a platform repository,
+one per service (or a single repository if one team owns everything), architecture docs inside the
+platform repository — with the branching model, protected branches, the contracts between
+repositories and the order to do the first week's work. The commands to create the remote
+repositories are prepared and left for you to confirm.
+
+**You get:** a repository plan you can execute in an afternoon.
+
+## 9. Production is down
+
+**You say:** `Production is returning 502s since the 14:10 deploy. Help.`
+
+**What happens:** the SRE role follows the incident process: mitigate first — rolling back to the
+previous version asks for your confirmation — keep a timeline in the decision log, diagnose with
+read-only commands and dashboards, and fill in the postmortem template once service is restored.
+
+**You get:** a faster recovery, a timeline you did not have to write, and a postmortem.
 
 ## 10. Learning from the project
 
-Prompt: `/retro`
+**You say:** `/retro`
 
-Path: `retro` sub-agent reads state and audit, writes a dated `LESSONS.md` entry, proposes
-patches (a new deny pattern that was needed, a T1→T0 downgrade for docs tasks, a template field).
-You approve; `CHANGELOG.md` gets a version bump.
+**What happens:** the retro helper reads the project state and the audit log, writes a dated entry
+in `harness/feedback/LESSONS.md`, and proposes small, concrete improvements to the harness — a new
+rule for a command that should have asked, a cheaper model for documentation tasks, a missing field
+in a template. You approve each one.
+
+**You get:** a harness that is a little better than it was yesterday.

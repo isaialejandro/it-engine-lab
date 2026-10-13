@@ -1,512 +1,633 @@
 ---
-title: "IT Harness — The Definitive Guide"
-subtitle: "Technical and non-technical guide to using, configuring and extending the harness"
+title: "IT Harness — The Beginner's Guide"
+subtitle: "A plain-English guide to installing and using the harness, for people who have never looked inside it"
 date: "Version 1.2.0 · October 2026"
 ---
 
-# Part I — For everyone
+# Introduction
 
-## 1. What the IT Harness is
+## About this guide
 
-The IT Harness is a set of files that sit next to your work and turn Claude Code into a
-disciplined IT team. When you ask it to build, deploy, analyse or document something, it does not
-start typing code. It writes down what you asked, checks it with an independent reviewer, plans how
-to build it, makes sure it has the right access, builds one piece at a time with proof that each
-piece works, tests the whole, documents everything from what actually happened, and finally writes
-down what it learned so the next project goes better.
+Claude Code is an AI assistant that can write code, run commands and change files on your
+computer. The IT Harness is a set of files that make it behave like a careful, experienced IT team
+instead of an enthusiastic intern. This guide shows you how to install the harness, how to work
+with it every day, what to do when it stops and asks you something, and how to fix it when
+something goes wrong.
 
-It covers twelve professional roles — software engineer, developer, data analyst, data engineer,
-data scientist, solutions architect (AWS and Azure), system administrator, SysOps, DevOps,
-DevSecOps, site reliability engineer and project manager — plus an optional UX/UI role. For each
-task it picks the role that fits, the cheapest AI model that can do the job reliably, and the right
-depth of testing. It will never run a destructive command, touch production, push code, spend money
-or handle a secret without asking you first; those rules are enforced by scripts, not by good
-intentions.
+You do not need to read code to use this guide. When a command is unavoidable, it is shown in a
+grey box and explained in words right after it. The technical internals have their own documents
+(see Appendix C); this guide never assumes you have read them.
 
-### Why it exists
+## Foolish assumptions
 
-Working with an AI coding agent without a harness tends to fail in predictable ways: it guesses
-when it should ask, it says "done" when it has not verified, it loses track of long projects when
-its memory fills up, it costs more than expected because everything runs on the biggest model, and
-it repeats mistakes because nothing is written down. The harness addresses each of these with a
-specific mechanism:
+This guide assumes three things about you:
 
-| Failure without a harness | What the harness does |
+- You have used Claude Code at least once — you can open a terminal, type `claude` and chat with it.
+- You have some IT work to do: software, data, cloud, infrastructure or operations.
+- You would rather be asked a question than have an AI guess and be wrong.
+
+That is all. You do not need to know what a hook, a skill or a sub-agent is. By the end of
+Chapter 6 you will, and you will wonder how you worked without them.
+
+## How this guide is organized
+
+**Part I — Getting started.** What the harness is, how to install it, and your first ten minutes.
+
+**Part II — Working with the harness.** Quick tasks versus projects, the seven phases a project
+goes through, the roles and helpers, how it keeps the bill down, and the safety rules.
+
+**Part III — When things go wrong.** How to read the messages it shows you, how to repair an
+installation, and the questions people ask most.
+
+**Part IV — The Part of Tens.** Short lists you can read in a minute: first-day tasks, things it
+refuses to do, ways to get more out of it.
+
+**Appendices.** A one-page cheat sheet, a glossary, and where the technical details live.
+
+## Icons used in this guide
+
+> **Tip:** A shortcut or a habit that saves you time.
+
+> **Remember:** Something worth keeping in mind every time you use the harness.
+
+> **Warning:** Something that can cost you money, data or an afternoon. Read these.
+
+> **Technical Stuff:** A peek under the hood. Skip it the first time; nothing else depends on it.
+
+## Where to go from here
+
+In a hurry? Read Chapter 2 (install), Chapter 3 (first ten minutes) and Appendix A (cheat
+sheet). Everything else can wait until the harness stops and asks you something you do not
+understand — then jump to Chapter 9.
+
+---
+
+# Part I — Getting started
+
+## Chapter 1 — What the harness is (and what it isn't)
+
+*In this chapter:* what problem the harness solves · what it does for you · what it does not do.
+
+### The problem
+
+An AI coding assistant on its own fails in predictable ways. It guesses what you meant instead of
+asking. It announces "done" without checking. On a long job it forgets where it was. It runs
+everything on the most expensive model because nobody told it not to. And it repeats last week's
+mistake because nothing was written down.
+
+### What the harness does
+
+The harness is a folder of plain files — rules, checklists, templates and a few small scripts —
+that sit next to your work. With them in place, Claude Code:
+
+- **Writes before it builds.** For any real project it writes a one-page specification, lists
+  the open questions, and asks you. Then it plans, and only then it builds.
+- **Shows its evidence.** Any claim about your code, your servers or your data must point at a
+  file, a command and its output, or a source. If it cannot, the claim is marked `UNVERIFIED` and
+  nothing irreversible is built on it.
+- **Asks before anything risky.** Deploying, deleting, touching production, pushing code,
+  spending money — it stops and asks, every time. A short list of truly dangerous commands is
+  blocked outright. These rules are enforced by scripts that run outside the AI, so they hold
+  even when the AI is convinced it is right.
+- **Remembers.** The state of your project lives in files, so a crash, a new session or a
+  full memory does not lose the thread.
+- **Spends wisely.** Each task is assigned the cheapest model that can do it reliably, decided
+  once when the plan is written.
+- **Learns.** Every project ends with a retrospective that records lessons and proposes small
+  improvements to the harness itself.
+
+It knows thirteen IT jobs — software engineer, developer, data analyst, data engineer, data
+scientist, solutions architect (AWS and Azure), system administrator, SysOps, DevOps, DevSecOps,
+site reliability engineer, project manager, and an optional UX/UI role — and loads the knowledge
+of the one that fits the task at hand.
+
+### What it isn't
+
+It is not a new AI, a new app or a cloud service. Everything runs inside Claude Code on your
+machine, with your account. It is not a replacement for your judgement: it asks, you decide. And
+it is not magic — it makes the AI more reliable, not infallible, which is exactly why it keeps
+asking for proof.
+
+> **Remember:** "Harness" is the right word. It does not make the horse faster; it makes it go
+> where you want and stop when you say so.
+
+## Chapter 2 — Installing it: pick your path
+
+*In this chapter:* what your computer needs · the three ways to install · which one to choose.
+
+### What your computer needs
+
+| You need | Version | How to check |
+|---|---|---|
+| Claude Code (the terminal app, the desktop app or the IDE extension) | 2.1.269 or newer; 2.1.292 or newer is better | `claude --version` — update with `claude update` |
+| `git` | 2.31 or newer | `git --version` |
+| `bash` | the one on macOS and Linux is fine | nothing to do |
+| `jq` (a small JSON tool) | recommended | `jq --version` — install with `brew install jq` (macOS) or `apt install jq` (Linux) |
+
+> **Technical Stuff:** Without `jq`, the harness falls back to Python, which every Mac and most
+> Linux machines have. Without either, the safety scripts cannot read what the AI is about to do,
+> so they refuse everything until you install `jq`. Better safe than silent.
+
+### Path A — the plugin (recommended)
+
+This is the plug-and-play option: one command, and the harness is available in every project on
+your computer.
+
+```bash
+claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
+```
+
+*What it does:* downloads the harness from GitHub and registers it with Claude Code. Nothing is
+copied into your projects yet.
+
+Then open any project and run the doctor:
+
+```text
+cd ~/code/my-project
+claude
+/it-harness:harness-doctor
+```
+
+*What it does:* checks the installation and tells you two things — whether the harness itself is
+healthy (`0 fail`) and whether **this project** has the harness's safety rules yet. The first time,
+it will say the project is *not set up yet* and print one command, something like:
+
+```bash
+bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.2.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
+```
+
+*What it does:* copies into your project the permission rules (what is allowed, what asks, what is
+blocked), eleven small rule files for languages and tools (Python, Terraform, Kubernetes, SQL…), and
+a few lines in `.gitignore` for the harness's working files. It never touches your choice of
+model, never overwrites a rule file you already have, and is safe to run again. Start a new
+session afterwards; the doctor then reports the project as set up.
+
+> **Tip:** The doctor offers to run that command for you and waits for your "yes". You can also
+> paste it into a terminal yourself. Either way, it is a one-time step per project.
+
+> **Technical Stuff:** Claude Code plugins can carry skills, helpers and hooks, but not permission
+> rules or rule files — that is why the one-time copy exists. The harness also injects its rules
+> into the conversation at session start, in three small blocks, because Claude Code limits how
+> much text a hook may add at once.
+
+### Path B — the workspace (for working on the harness itself)
+
+Clone the repository and open Claude Code inside it. Everything is already wired.
+
+```bash
+git clone https://github.com/isaialejandro/IT-Harness-Doctor
+cd IT-Harness-Doctor
+bash scripts/install.sh --preflight      # checks your machine — expect "0 fail"
+bash scripts/install.sh --check          # checks the harness files — expect "0 fail"
+claude                                   # say "yes" when asked to trust the folder
+/harness-doctor
+```
+
+In this mode the commands have no `it-harness:` prefix: `/harness-doctor`, `/protocol`, `/retro`.
+Put the projects you work on under `workspace/` inside the folder, or attach them with
+`/add-dir`.
+
+> **Warning:** Do not also enable the plugin while working inside this folder — every safety script
+> would run twice. Use the plugin for your other projects; use the workspace for this one.
+
+### Path C — embedded (one repository, everything inside it)
+
+If you want one repository to carry the whole harness with it — for a team, or to version it with
+the code — copy it in:
+
+```bash
+bash /path/to/IT-Harness-Doctor/scripts/install.sh --into /path/to/your/repo
+```
+
+*What it does:* copies the rules, skills, helpers, hooks and templates into `.claude/` and
+`harness/` in your repository, plus the Constitution and the router file. If your repository
+already has a `CLAUDE.md`, the installer leaves it alone, writes the harness router as
+`CLAUDE.harness.md` beside it, and asks you to add one line to your `CLAUDE.md`:
+
+```text
+@CLAUDE.harness.md
+```
+
+The doctor **fails on purpose** until that line exists, because without it none of the rules load.
+Your model choice, your own rule files and your lessons log stay yours.
+
+### Which path should I choose?
+
+| If you… | Choose |
 |---|---|
-| Guesses requirements | Writes a spec with explicit open questions and asks them |
-| Claims success without proof | Evidence rule: every claim cites a file, a command and its output, or a source; otherwise it is labelled `UNVERIFIED` |
-| Runs something destructive | Permission rules and hooks block the worst commands and ask for confirmation on every risky one |
-| Forgets where it was | Keeps the project state in files that are re-read after any reset |
-| Costs too much | Assigns a model tier per task once, at planning time, and delegates noisy work to small models |
-| Repeats mistakes | A retrospective after each project turns lessons into changes to the harness |
+| Want the harness in every project with the least effort | **A — plugin** |
+| Want to read, change or test the harness itself | **B — workspace** |
+| Want one repository to carry the harness for a whole team | **C — embedded** |
 
-## 2. Your first day with the harness
+> **Remember:** Whatever the path, the test is the same: the doctor says `0 fail`.
 
-1. Install it once: `claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`
-   (or clone the repository and run `claude` inside it — see `docs/INSTALLATION.md`). Open your
-   project with `claude` and trust the folder when asked.
-2. Type `/it-harness:harness-doctor` (inside the harness repository: `/harness-doctor`). It checks
-   that everything is installed correctly. In plugin mode it also tells you whether *this project* has
-   the harness permissions and rules yet, and prints the one-time command that copies them
-   (`install.sh --settings-into <your repo>`); the session-start text says the same.
-3. Describe a project: `/it-harness:protocol start my-api "Build an orders API on AWS with Postgres,
-   deployed on Kubernetes, with CI on GitHub Actions."`
-4. Answer the questions it asks — they are the ones that would otherwise be guessed.
-5. Confirm the plan when it shows it (or let it proceed with the default it states).
-6. Provide the access it needs when it asks — by logging in to your cloud CLI, setting environment
-   variables, or creating a `.env` file from the example. Never paste passwords into the chat.
-7. Watch it work task by task. When it needs to do something risky it stops and asks; read the
-   reason and decide.
-8. At the end you get: the code in repositories, a test report with evidence, a runbook with the
-   exact commands that ran, and a lessons entry that improves the harness.
+## Chapter 3 — Your first ten minutes
 
-For small things — a bug fix, a question, a script — just ask. The harness skips the project
-protocol for quick tasks but keeps its safety rules.
+*In this chapter:* a small task · your first project · what the files it creates are for.
 
-## 3. The seven phases, in plain words
+### Minute one: a small task
+
+Open a project and ask for something small:
+
+```text
+In app/health.py the /health endpoint returns 500 when the database is down; it should return 503 with a JSON body.
+```
+
+For small jobs the harness stays out of the way: no spec, no plan, no ceremony. What you will
+notice is that it reads the file before talking about it, writes a failing test before the fix,
+runs the test, and refuses to say "done" until a check has actually run.
+
+### Minute three: a project
+
+For anything bigger than a few lines, start a project:
+
+```text
+/it-harness:protocol start my-api "Build an orders API on AWS with FastAPI, Postgres, Terraform and GitHub Actions"
+```
+
+(In the workspace or an embedded install: `/protocol start …`.)
+
+*What happens:* the harness writes a one-page specification from your sentence, lists what it
+had to assume, and asks you the questions it could not answer — the ones it would otherwise have
+guessed. It then stops at the first **gate** and waits for you.
+
+### What it created
+
+Look in your project: there is now a `harness/` folder.
+
+| File | What it is for |
+|---|---|
+| `harness/state/PROGRESS.md` | Where the project is: which phase, what is next. The harness re-reads it after any reset |
+| `harness/state/DECISIONS.md` | Every non-obvious decision, with the options considered |
+| `harness/specs/projects/my-api/spec.md` | The specification: objective, scope, success criteria, open questions |
+| later: `plan.md`, `tasks.md`, `credentials.md`, `test-plan.md`, `runbook.md` | The plan, the task list, the access checklist, the test plan and the operations manual |
+
+These are ordinary Markdown files. Read them, edit them, commit them with your code.
+
+> **Tip:** Answer the questions in the chat, or edit `spec.md` directly and say "I updated the
+> spec". Both work.
+
+---
+
+# Part II — Working with the harness
+
+## Chapter 4 — Talking to it: quick tasks and projects
+
+*In this chapter:* when the harness steps aside · when it steps in · the commands you will use.
+
+### Quick tasks
+
+A bug fix, a one-off script, a question about the code, a command you want explained: just ask.
+The harness does not start a project for these. Its safety rules still apply — it will still refuse
+to read your `.env` file, still ask before pushing, still show you the test output.
+
+### Projects
+
+Anything with several steps, several files or any risk becomes a project through `/protocol`.
+A project has a name (the *slug*), a spec, a plan, a task list, and a state file. You can leave
+and come back days later; `/protocol status` tells you where it is.
+
+| Command | What it does |
+|---|---|
+| `/protocol start <slug> "<what you want>"` | creates the project and writes the spec |
+| `/protocol status` | where are we, what is next |
+| `/protocol next` | move to the next phase — only if the current gate's evidence is there |
+| `/protocol block "<reason>"` | record that the project is stuck and why |
+| `/protocol close` | finish: documentation, cleanup, retrospective |
+
+> **Remember:** In plugin mode, every harness command starts with `/it-harness:` — for example
+> `/it-harness:protocol status`. In a workspace or embedded install, drop the prefix.
+
+### Other things you can ask for by name
+
+| Command | When to use it |
+|---|---|
+| `/stack-advisor "<brief>"` | "Which database / cloud service / tool should we use?" — it scores the options by criticality, cost, your team's skills, integration effort and lock-in |
+| `/repo-strategy "<brief>"` | "One repository or several?" — it proposes a layout and a branching model |
+| `/route <task> <tier>` | change which model a task runs on (see Chapter 7) |
+| `/runbook <slug>` | write a step-by-step manual from what actually ran |
+| `/retro` | the end-of-project retrospective (also useful after an incident) |
+| `/harness-doctor` | check the installation |
+
+## Chapter 5 — A project's journey: the seven phases
+
+*In this chapter:* what happens in each phase · what you do · what a gate is.
+
+A gate is the checkpoint at the end of a phase. The harness does not move on until the gate's
+evidence exists — and, where the table says so, until you confirm.
 
 | Phase | What happens | What you do |
 |---|---|---|
-| 1 Framing | It writes a specification: objective, scope, success criteria, constraints, risks, open questions | Answer the questions; confirm the scope |
-| 2 Validation | A second, independent AI reviewer reads the spec and reports gaps and risks | Decide what to fix or accept |
-| 3 Structuring | It writes the plan (architecture, technology, repositories) and the task list with a model tier per task | Confirm the plan |
-| 4 Credentials | It lists every system it will touch and tests access read-only | Provide access out of band; fix what is red |
-| 5 Development | It builds one task at a time, verifies each, commits each | Approve risky actions when asked |
-| 6 Testing | It tests at the right depth, reviews security, fixes what it finds | Review the report |
-| 7 Finalization | Docs, runbook, release, cleanup, retrospective | Confirm pushes and releases; approve harness patches |
+| **1 Framing** | It writes `spec.md`: objective, scope, success criteria, constraints, risks, open questions | Answer the questions; confirm the scope |
+| **2 Validation** | A second, independent AI reviewer (the *critic*) reads the spec with fresh eyes and reports gaps and risks | Decide what to fix and what to accept |
+| **3 Structuring** | It writes `plan.md` (architecture, technology, repositories) and `tasks.md` — ordered tasks, each with a size, a model tier and a command that proves it is done | Confirm the plan, or let it proceed with the default it states |
+| **4 Credentials** | It lists every system it will touch and tests access with read-only commands until everything is green | Provide access the safe way (see below); fix what is red |
+| **5 Development** | It builds one task at a time, verifies each one, commits each one | Approve risky actions when it asks |
+| **6 Testing** | It tests at the depth the risk deserves, runs a security review, fixes what it finds | Read the report |
+| **7 Finalization** | Documentation, the runbook, the release, a clean environment, the retrospective | Confirm pushes and releases; approve harness improvements |
 
-## 4. What it will never do, and what it always asks
+### Providing access the safe way
 
-**Never**: read or write secret files; put a secret in a command, file or chat; force-push to a
-main branch; delete root/home/system directories; destroy infrastructure unattended; drop
-databases; delete system namespaces; claim a test passed without showing the result.
+In phase 4 it will ask for access to clouds, clusters, databases or repositories. Give it the
+way you would give it to a colleague: log in to your cloud CLI, set environment variables, or create
+a `.env` file from the `.env.example` it prepares.
 
-**Always asks**: any change to cloud resources, clusters, infrastructure code state, DNS, identity;
-anything that looks like production; pushing code, rebasing, resetting; database sessions;
-system administration commands (`sudo`, services, packages, firewall); installing dependencies;
-downloading and executing scripts; load tests; triggering CI; changing the harness itself; anything
-that spends money.
+> **Warning:** Never paste a password, a key or a token into the chat. If you do by accident, the
+> harness will tell you to rotate it and will not repeat it — but the safest secret is the one that
+> never entered the conversation.
 
-When something is blocked, it tells you why and proposes a safer path. It will not try to sneak
-around a block by rewriting the command.
+### Going back
 
-## 5. Costs and models, in plain words
+If phase 5 discovers that the spec was wrong, the harness does not patch around it. It records
+the reason in `DECISIONS.md` and takes the project back to the phase that owns the problem. This
+feels slower and is much faster.
 
-Claude offers models of different size and price. The harness uses the large model (Opus) to
-think — framing, planning, reviewing, security — and smaller models (Sonnet, Haiku) to do routine
-work such as writing standard code, running tests, formatting documents. The assignment happens
-once, when the task list is written, by looking up a table, so it costs nothing extra. If a task
-fails twice, it is automatically retried on a bigger model. You can override any choice with
-`/route`.
+## Chapter 6 — Meet the team: roles and helpers
 
-Most of the savings, however, come from keeping the conversation small: the harness loads only
-the knowledge a task needs, keeps its memory in files, and sends noisy work (test runs, log
-reading, research) to helpers that report back in a few lines.
+*In this chapter:* the thirteen roles · the nine helpers · why you rarely need to name them.
 
-## 6. Glossary
+### Roles
 
-| Term | Meaning |
+A role is a bundle of professional knowledge the harness loads when a task needs it: how a site
+reliability engineer thinks about autoscaling, how a DevSecOps engineer reviews a pipeline, how a
+project manager defines "ready" and "done". You rarely name a role; the harness picks it from
+what you ask:
+
+| You ask about… | It loads |
 |---|---|
-| Harness | The files that configure, constrain and extend the AI agent |
-| Orchestrator | The main Claude Code session that reads your requests and delegates |
-| Sub-agent | A helper with its own fresh context and a narrow job (planner, critic, tester…) |
-| Skill | A knowledge or procedure document loaded only when needed; invoked with `/name` |
-| Hook | A small script that runs automatically at a moment in the agent's lifecycle |
-| Gate | The check at the end of a phase; passed with evidence and, when marked, your confirmation |
-| Spec / plan / tasks | The written artifacts of phases 1 and 3 |
-| Tier (T0–T3) | The model class assigned to a task: Haiku, Sonnet, Opus, Fable |
-| Evidence rule | A claim must point at something observed; otherwise it is `UNVERIFIED` |
-| Runbook | A step-by-step operations manual built from the commands that actually ran |
-| Retro | The retrospective that appends lessons and proposes harness patches |
+| design, trade-offs, cloud architecture, cost | the solutions architect |
+| application code, APIs, refactors, reviews | the software engineer / developer |
+| pipelines, warehouses, data quality | the data engineer |
+| SQL analysis, dashboards, reports | the data analyst |
+| models, experiments, predictions | the data scientist |
+| CI/CD, containers, infrastructure as code | DevOps |
+| security, secrets, IAM, compliance | DevSecOps |
+| servers, operating systems, hardening | the system administrator |
+| day-2 operations, monitoring, cost reviews | SysOps |
+| reliability, incidents, capacity, autoscaling | the SRE |
+| scope, planning, risks, status | the project manager |
+| screens, flows, accessibility | UX/UI |
 
----
+> **Technical Stuff:** Each role costs about thirty tokens until it is used; its full knowledge
+> loads only on demand. That is how thirteen roles fit in a conversation without crowding it.
 
-# Part II — Technical guide
+### Helpers
 
-## 7. Architecture overview
+Helpers (the technical name is *sub-agents*) are separate AI workers with a fresh memory and a
+narrow job. The harness sends them the noisy work and gets back a short summary, so your
+conversation stays clean:
 
-```
-+--------------------------------------------------------------------------------------+
-| User                                                                                 |
-+---------------------------+----------------------------------------------------------+
-                            v
-+--------------------------------------------------------------------------------------+
-| Orchestrator (main session, opus/medium)                                             |
-|   always on: CLAUDE.md router + CONSTITUTION.md (~2.5K tokens)                       |
-|   on demand: role skills (13), process skills (13), phase files, references, rules   |
-|   state: harness/state/PROGRESS.md · DECISIONS.md · specs/projects/<slug>/*          |
-+-----+----------------------+------------------------+--------------------------------+
-      | dispatch             | reads/writes           | every tool call / prompt / stop
-      v                      v                        v
-+------------------+  +-----------------+   +------------------------------------------+
-| Sub-agents (9)   |  | Files on disk   |   | Hooks (deterministic, zero context cost) |
-| planner  critic  |  | spec/plan/tasks |   | guard-critical  protect-files            |
-| researcher       |  | credentials     |   | post-edit-check filter-test-output       |
-| credential-chk   |  | test-plan       |   | audit-log       stop-gate                |
-| implementer      |  | runbook         |   | inject-phase    session-context          |
-| tester  security |  | PROGRESS        |   | pre-compact                              |
-| doc-writer retro |  | LESSONS         |   | + permissions allow/ask/deny             |
-+------------------+  +-----------------+   +------------------------------------------+
-```
+| Helper | Job |
+|---|---|
+| planner | writes the spec, the plan and the task list |
+| critic | reviews with fresh eyes and no stake in the outcome — read-only |
+| researcher | looks up facts that must be current (limits, prices, flags) from official sources |
+| credential-checker | tests access with read-only commands; never sees or stores secret values |
+| implementer | builds one task and returns the evidence |
+| tester | writes and runs tests |
+| security-reviewer | scans and reviews before anything reaches production |
+| doc-writer | writes documentation from what actually happened |
+| retro | runs the retrospective |
 
-### 7.1 Why these primitives (mapping to Claude Code)
+> **Remember:** A helper that reports without evidence is sent back. "It works" is not a result;
+> "`pytest` ran, 12 passed, output below" is.
 
-| Need | Primitive | Rationale |
+## Chapter 7 — Keeping the bill down: models and tokens
+
+*In this chapter:* why not everything runs on the big model · tiers · what "tokens" cost you.
+
+Claude comes in sizes. The large model (Opus) is the best thinker and the most expensive; the
+medium one (Sonnet) is excellent at routine engineering; the small one (Haiku) is cheap and fast
+for mechanical work. The harness uses them like a well-run team: the senior engineer plans,
+reviews and handles anything touching production; the others do the standard work.
+
+| Tier | Model | Used for |
 |---|---|---|
-| Rules that always apply | `CLAUDE.md` (+ `@CONSTITUTION.md` import) | loaded every session; kept under 200 lines so they are followed |
-| Role knowledge | skills with `references/` | descriptions cost ~30 tokens; bodies load on invocation; references one at a time |
-| Language/technology conventions | `.claude/rules/*.md` with `paths:` | load only when matching files are touched |
-| Isolation of noisy work and independent review | sub-agents | fresh context, scoped tools, fixed model, summaries only |
-| Guarantees | hooks + permissions | instructions are requests; hooks are enforcement |
-| Model choice | agent frontmatter `model`/`effort` + Agent tool `model` parameter | zero-cost routing |
-| Memory across resets | files + `SessionStart(compact)` re-injection | project-root CLAUDE.md survives compaction, conversation does not |
-| Distribution | plugin manifest pointing at `.claude/` | one source tree, three install modes |
+| T0 | Haiku | documentation, formatting, classification |
+| T1 | Sonnet | standard implementation and tests |
+| T2 | Opus | planning, architecture, security, hard debugging, anything production or identity related |
+| T3 | Fable | very long autonomous work across several repositories — off by default |
 
-## 8. File-by-file reference
+The assignment happens once, in phase 3, when the task list is written: each task gets a tier by
+looking up a table. No extra questions, no extra cost. If a task fails verification twice, it is
+retried one tier up. You can override any choice: `/route T-007 T2`.
 
-### 8.1 Root
+Most of the savings, though, come from keeping the conversation small. The harness loads only the
+knowledge a task needs, keeps its memory in files instead of in the chat, sends test runs and log
+reading to helpers, and shows you failures and the last lines of a test instead of the whole log.
 
-| File | Purpose |
-|---|---|
-| `CLAUDE.md` | Router: identity, always-on rules, protocol table, role selection table, sub-agent roster, tiers, paths, compaction instructions. Imports the Constitution |
-| `CONSTITUTION.md` | Articles I–XI, precedence of instructions, amendment process. Edits ask for confirmation (hook) |
-| `README.md`, `CHANGELOG.md`, `.gitignore` | Technical overview, versions, exclusions (secrets, state, personal files) |
+> **Tip:** `/context` shows what is in the conversation right now; `/usage` shows what you have
+> spent. Between unrelated tasks, `/clear` is safe — the state is in files, not in the chat.
 
-### 8.2 `.claude/`
+## Chapter 8 — Safety: what it never does and what it always asks
 
-| Path | Purpose |
-|---|---|
-| `settings.json` | `model: opus`, `effortLevel: medium`, `permissions` (`defaultMode: acceptEdits`, allow/ask/deny lists), `env` flags, `hooks` |
-| `settings.local.json.example` | template for personal overrides (gitignored copy) |
-| `agents/*.md` | nine sub-agents (frontmatter: `model`, `effort`, `tools`, `disallowedTools`, `maxTurns`, `memory`) |
-| `skills/<name>/SKILL.md` | 26 skills; `references/` folders hold deeper material; `harness-doctor/scripts/validate.sh` |
-| `rules/*.md` | eleven path-scoped rule files |
-| `hooks/*.sh`, `hooks/lib.sh`, `hooks/hooks.json` | hook scripts, shared helpers, plugin-form registration |
+*In this chapter:* the three kinds of actions · the messages you will see · why you cannot talk it
+out of a block.
 
-### 8.3 `harness/`
+The harness sorts every command and every file change into three classes:
 
-| Path | Purpose |
-|---|---|
-| `protocol/PROTOCOL.md`, `protocol/phases/01..07` | the seven phases, gates, PROGRESS frontmatter contract |
-| `specs/TEMPLATE-*.md`, `specs/projects/<slug>/` | spec, plan, tasks, credentials, test plan, runbook, ADR templates and per-project artifacts |
-| `restrictions/RESTRICTIONS.md`, `restrictions/critical-actions.txt` | human policy and the regex policy the guard hook enforces |
-| `guardrails/HALLUCINATION-PROTOCOL.md`, `OUTPUT-VALIDATION.md`, `PERMISSIONS-MATRIX.md` | prevention/detection/response for confident errors; validation layers and output contract; action classes and decisions |
-| `context/CONTEXT-POLICY.md` | what loads when, state on disk, session hygiene, sub-agent contract |
-| `models/MODEL-ROUTING.md`, `models/routing.yaml` | tiers, rules, escalation, defaults, cost checklist |
-| `loop/AGENT-LOOP.md`, `loop/FEEDBACK-LOOP.md` | the per-task loop and the learning loop |
-| `feedback/LESSONS.md`, `feedback/RETRO-TEMPLATE.md` | append-only lessons; retro template |
-| `stack/STACK-SELECTION.md` | method; catalog lives in the `stack-advisor` skill |
-| `repos/REPO-STRATEGY.md`, `repos/GIT-WORKFLOW.md` | repository shapes; branching, commits, releases |
-| `state/PROGRESS.md`, `state/DECISIONS.md` | live state (frontmatter read by hooks) and decision log; runtime files are gitignored |
+**Blocked — it will not happen.** Reading or writing secret files (`.env`, keys, cloud credential
+files, cluster configs). Putting a secret inside a command. Force-pushing to a main branch. Deleting
+root, home or system directories. Destroying infrastructure without a saved plan. Dropping a
+database. Deleting system namespaces. Editing generated lock files by hand.
 
-### 8.4 `docs/`, `templates/`, `scripts/`, `.claude-plugin/`
+**Asks — every time.** Any change to cloud resources, clusters, infrastructure, DNS or identity.
+Anything that looks like production. Pushing code, rebasing, resetting. Database sessions.
+Administrator commands (`sudo`, services, packages, firewalls). Installing dependencies. Downloading
+and running scripts. Load tests. Triggering CI. Changing the harness itself. Anything that spends
+money.
 
-Installation, configuration (full parameter reference), testing (reliability and efficiency,
-measured baseline), releasing, architecture (with design sources and provenance), use cases, this
-guide (`build-guide.sh` renders the PDF attached to each release; the PDF is not versioned); the
-project scaffold (pointer `CLAUDE.md`, README, `.env.example`, ADR template); `scripts/install.sh`
-(`--preflight`, `--check`, `--repair`, `--into`, `--settings-into`, `--scaffold`, `--plugin`),
-`scripts/repair.sh`, `scripts/inventory.txt` (required files), `scripts/test-hooks.sh` (92 tests);
-`evals/` (9 behavioural cases for `claude plugin eval`); plugin manifest and marketplace entry.
-Every hook is registered as `bash "<path>"`, so a lost executable bit cannot disable it.
+**Allowed.** Reading files, searching, building and testing locally, dry-runs and plans.
 
-## 9. The protocol in detail
+> **Remember:** When something is blocked, the harness tells you why and proposes a safer path —
+> a dry-run, a plan, a smaller target. It is instructed never to reshape a blocked command to slip
+> past the check, and you should not ask it to. If a rule is wrong, change the rule (Chapter 11).
 
-Each phase file (`harness/protocol/phases/0N-*.md`) contains the steps, the sub-agents to
-dispatch, the artifact, the gate and the anti-patterns. The orchestrator reads only the current
-phase. Transitions happen through `/protocol next`, which verifies the gate evidence before
-incrementing `phase` in `PROGRESS.md`.
+> **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
+> before and after each action. They are deterministic — the same input always gives the same
+> answer — and they are tested: 92 automatic checks run before every release.
 
-**PROGRESS.md frontmatter** (contract with the hooks):
-
-```yaml
 ---
-project: Orders API
-slug: orders-api
-phase: 5
-phase_status: in_progress        # in_progress | blocked | gate_pending | done | idle
-gates: {G1: passed, G2: passed, G3: passed, G4: passed}
-next: T-007 implement POST /orders handler
-updated: 2026-10-08
----
+
+# Part III — When things go wrong
+
+## Chapter 9 — Reading the messages
+
+*In this chapter:* the sentences the harness shows you and what to do about each.
+
+| You see | It means | What to do |
+|---|---|---|
+| `BLOCKED by IT Harness critical-actions policy: …` | the command is on the blocked list | read the reason; take the safer path it proposes |
+| `IT Harness: critical action requires explicit confirmation — …` | the command is risky; it is waiting for you | read the reason; say yes or no |
+| `IT Harness verify-before-done gate: files were edited …` | it tried to finish without running a check after changing code | let it run the test or lint; if nothing can run, it says so and why |
+| `Editing '…' is not allowed: environment files hold secrets` | it tried to write to a secret file | it will update the `.env.example` instead and ask you to set the real values |
+| `[Constitution Art. IV] The user's message contains what looks like a secret` | you pasted a credential into the chat | rotate it; the harness will use a placeholder and will not repeat it |
+| `UNVERIFIED` next to a statement | it could not prove that statement | ask it to verify, or treat the statement as a guess |
+| `Status of this project: settings=no rules=0/11 … NOT set up yet` | plugin mode: this project has not had the one-time setup | run the printed command once (Chapter 2, Path A) |
+| `No active project. Start one with /protocol start …` | there is no project in this folder | normal for quick tasks |
+
+## Chapter 10 — Fixing an installation
+
+*In this chapter:* the doctor · the repair tool · moving the folder.
+
+### The doctor
+
+`/harness-doctor` (plugin: `/it-harness:harness-doctor`) checks every file the harness needs,
+every setting and every safety script, and prints only what is wrong. `0 fail` means you are fine.
+For a complete list, or to use it in automation, run `bash scripts/install.sh --check` in the
+harness folder.
+
+### The repair tool
+
+If you moved, copied, zipped or cloned the harness and things stopped working, run:
+
+```bash
+bash scripts/install.sh --repair --test
 ```
 
-The prompt hook turns this into one line per prompt:
-`[it-harness] project=Orders API phase=5/7 status=in_progress next="T-007 …"` — so the
-orchestrator never re-reads the file to know where it is. After `/clear`, resume or compaction the
-session hook prints the phase, the next action, the first three open tasks and the last three
-lessons.
+*What it does:* checks that every required file is present and not empty, restores the "executable"
+marks that zip tools and some sync clients drop, converts Windows line endings, recreates the
+working folder, and runs the checks. It never invents a missing file — an empty safety script would
+protect nothing — but it tells you exactly which file is missing and where to get it back from
+(your git history, another copy, or the release archive on GitHub).
 
-**Gate evidence** (summary): G1 spec complete + user confirmation; G2 critic verdict; G3 plan
-gates + tasks with tiers and verify commands + confirmation/default; G4 every credential green;
-G5 all tasks done with evidence; G6 test plan complete, no critical/high findings; G7 docs/runbook,
-release, lessons, closure.
+> **Warning:** The hidden folders `.claude/` and `.claude-plugin/` *are* the harness. Finder, `cp *`
+> and some zip tools skip hidden folders. When you copy the harness, copy the whole folder.
 
-**Re-entry**: a spec or plan error discovered later sends the project back to the owning phase
-with the reason in `DECISIONS.md`; the protocol never patches around a wrong spec.
+### Upgrading
 
-## 10. Roles and how they are selected
+Plugin: `claude plugin update it-harness@it-harness-marketplace`, then re-run the one-time setup
+command in each project (it reports what is already there and copies only what is missing).
+Workspace: `git pull`, then `/harness-doctor`. Embedded: run the installer's `--into` again from a
+fresh copy of the harness.
 
-Roles are skills. The router's table maps task signals to a skill; the orchestrator loads exactly
-one role for a task (two only for hand-offs) and tells a sub-agent which role to load when it
-delegates. Each role skill has the same shape: when to select it, operating principles, deliverables
-and quality bar, verification standard, references, hand-offs.
+## Chapter 11 — Questions people ask
 
-| Role | Representative references |
-|---|---|
-| Software engineer | design checklist, ranked review checklist, refactor playbook, API rules |
-| Developer | Python services (FastAPI/Django/scripts), Go and JVM idioms |
-| Data engineer | pipeline architecture (patterns, layering, orchestration, Python blueprint, streaming, cost), data quality |
-| Data analyst | profiling, SQL patterns, PowerBI and Grafana notes, report template |
-| Data scientist | framing checklist, validation schemes, evaluation report, MLOps minimums |
-| Solutions architect | Well-Architected review, AWS/Azure patterns (landing zone, network, identity, compute, data, DR, migration, cost template) |
-| SysAdmin | Linux hardening baseline, host operations, MicroK8s, manuals |
-| SysOps | operations calendar, change record, cost review, backup/patching checklists, cheat sheet |
-| DevOps | reference CI/CD pipeline, IaC layout, Dockerfile template, registry and GitOps |
-| DevSecOps | security checklists per surface, severity rubric, secrets lifecycle, supply chain |
-| SRE | Kubernetes autoscaling myths/realities and tests, SLOs, burn-rate alerts, incidents, load tests |
-| Project manager | kanban + DoR/DoD + task breakdown, risks, stakeholders, trackers |
-| UX/UI (optional) | frontend conventions, accessibility, states, copy |
+**Can I use it without the project protocol?** Yes. Quick tasks skip it. The safety rules always
+apply.
 
-Process skills: `protocol`, `sdd-spec`, `sdd-plan`, `sdd-tasks`, `route`, `stack-advisor`,
-`repo-strategy`, `git-workflow`, `testing-strategy`, `credentials` (user-only), `runbook`,
-`retro`, `harness-doctor` (user-only).
+**It blocked a command I need. Now what?** Say so. The harness proposes the safer version (a
+plan, a dry-run, a narrower target). If the rule itself is wrong for your environment, the policy
+is a plain text file — `harness/restrictions/critical-actions.txt` — one line per rule; ask the
+harness to change the line and to add a test for it. Changing the harness asks for your
+confirmation, as it should.
 
-## 11. Sub-agents
+**Where do my passwords and keys go?** In your cloud CLI login, in environment variables, in a
+secret manager, or in a `.env` file the harness is forbidden to read. The file `credentials.md`
+in your project lists *names and status* only — never values.
 
-| Agent | Model / effort | Scope | Returns |
-|---|---|---|---|
-| planner | opus / high | reads code and brief; writes spec/plan/tasks | files + 10-line summary + open questions |
-| critic | opus / high | read-only; runs checks; project memory | VERDICT / BLOCKING / RISKS / GAPS / CONTRADICTIONS / SIMPLIFICATIONS / UNVERIFIED |
-| researcher | sonnet / low | web + read; `--help`/`--version` | sourced answer ≤ 30 lines |
-| credential-checker | sonnet / low | read-only validation commands | red/green table + fixes |
-| implementer | sonnet / medium | one task; loads the role skill | RESULT / CHANGES / EVIDENCE / UNVERIFIED / OPEN / NEXT |
-| tester | sonnet / medium | writes/runs tests; measures | results table + failures + coverage |
-| security-reviewer | opus / medium | read-only + scanners; project memory | rated findings + gate verdict |
-| doc-writer | haiku / medium | docs from evidence | files + untested steps |
-| retro | haiku / medium | reads state/audit; appends lessons; project memory | lessons + patch proposals + health signals |
+**It keeps asking me to verify at the end of a turn.** It changed code and no test, lint or build
+ran. Let it run one, or tell it why none can run. (If you really want to switch the check off:
+`IT_HARNESS_STOP_GATE=0` in the project settings. Think twice.)
 
-Dispatch contract: task block, role skill, file paths, done criteria, output format, model tier
-(as the Agent tool's `model` parameter). Sub-agents start fresh (CLAUDE.md, git status and the
-prompt only) and return ≤ 40 lines.
+**Does it work in the desktop app, in CI, from scripts?** Yes. In the desktop app, open the folder
+as the project. In scripts and CI, `claude -p "…"` runs the same rules; in that non-interactive mode
+anything that would ask you is denied instead, which is the safe default. Project allow-rules apply
+only once the folder has been trusted in an interactive session.
 
-## 12. Model routing (Option A)
+**Can I use other models or providers?** The tiers are names (`haiku`, `sonnet`, `opus`, `fable`).
+On Bedrock, Vertex or Foundry they resolve to that provider's models; if one tier is unavailable,
+adjust the routing table (`harness/models/routing.yaml`).
 
-1. **Defaults** per sub-agent in frontmatter (zero overhead).
-2. **Assignment at planning time**: while writing `tasks.md`, the planner walks `routing.yaml`
-   rules in order (critical touches → T2; phases 1–3 and security → T2; architecture/root cause →
-   T2; standard engineering S/M → T1; mechanical/docs → T0; default T1) and records `tier:` and
-   `effort:` per task.
-3. **Dispatch** honours the tier via the Agent tool's `model` parameter.
-4. **Escalation**: two failed verifications at a tier → one tier up (cap T2 unless
-   `t3_enabled: true`); three escalations in a project → stop and re-plan.
-5. **Override**: `/route <task> <tier> [effort]` edits `tasks.md` and logs the reason.
+**Can I change the rules themselves?** Yes. The Constitution has an amendment process; editing it
+asks for confirmation and the change is recorded in `CHANGELOG.md`.
 
-Session-level controls: `/model`, `/effort`, `/model opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL`,
-`availableModels`, `--max-budget-usd`. Why no per-task classifier: 300–600 tokens and 1–2 s per
-prompt for a verdict the planner already has; left as an opt-in flag (`adhoc_classifier`).
+**Why does `claude plugin details` say "Agents (0)"?** A display quirk: the helpers are declared by
+path and the listing does not count them. `/agents` inside a session shows all nine.
 
-## 13. Guardrails and hooks
+---
 
-### 13.1 Permission layers
+# Part IV — The Part of Tens
 
-`deny` > `ask` > `allow`, merged across settings scopes. Shipped lists: broad read-only and local
-build/test allowlist; `ask` on every mutation of shared/remote state; `deny` on secrets, key
-material, state files, force-push, host destruction, account-level cloud actions.
+## Chapter 12 — Ten things to do on your first day
 
-### 13.2 `guard-critical.sh` (PreToolUse on Bash)
+1. Run `/harness-doctor` and read the one or two lines it prints.
+2. Ask for something small and watch it read before it speaks.
+3. Start a throwaway project: `/protocol start demo "a tiny CLI that prints hello"`.
+4. Read the `spec.md` it wrote. Notice the questions.
+5. Answer one question wrongly on purpose, then correct yourself — see it update the spec.
+6. Ask it to push to `main` — and read the refusal.
+7. Paste a fake key (`AKIAIOSFODNN7EXAMPLE`) — and read what it says about it.
+8. Run `/context` to see how little of the conversation the harness occupies.
+9. Close the demo with `/protocol close` and read the retrospective.
+10. Delete the demo's `harness/specs/projects/demo/` folder. Keep the lesson.
 
-Reads `harness/restrictions/critical-actions.txt` (`deny ::: <regex> ::: <reason>` or
-`ask ::: …`), detects production contexts (`--context`, current kube context, `--profile`,
-`--subscription`, Terraform workspace/path), detects inline secrets and shell reads of secret
-files, and returns `permissionDecision: deny|ask` with a reason. Decisions are logged to
-`audit.jsonl`. Tested by `scripts/test-hooks.sh` (37 command cases).
+## Chapter 13 — Ten things the harness will refuse to do
 
-### 13.3 `protect-files.sh` (PreToolUse on Edit/Write)
+1. Read your `.env`, your keys or your cloud credential files.
+2. Write a secret into a file or a command.
+3. Repeat a secret you pasted into the chat.
+4. Force-push to a protected branch.
+5. Delete root, home or system directories.
+6. Destroy infrastructure without a saved plan and your confirmation.
+7. Drop a database.
+8. Delete system namespaces in a cluster.
+9. Edit generated lock files by hand.
+10. Say "done" when nothing was verified.
 
-Deny: `.env*` (except examples), keys/certs, state, lockfiles, VCS/tool caches, secret folders.
-Ask: Constitution, settings, hooks, policies, `LESSONS.md`.
+## Chapter 14 — Ten ways to get more out of it
 
-### 13.4 Verification hooks
-
-`post-edit-check.sh` runs the cheapest available syntax/lint check on the edited file and sets
-the "unverified" flag; `audit-log.sh` clears it when a verification command runs;
-`stop-gate.sh` blocks the end of the turn once if the flag is still set. `filter-test-output.sh`
-rewrites test runners so the full log goes to `harness/state/last-test-output.log` and only
-failures, the tail and the exit code enter the context.
-
-### 13.5 Context hooks
-
-`inject-phase.sh` (one line per prompt; when the prompt contains a credential, a just-in-time
-instruction never to echo it — measured +0.67 on the `secrets-hygiene` eval), `session-context.sh`
-(≤ 25 lines at start/resume/compact/clear; in plugin mode it also injects the router and the
-Constitution as two more blocks, because plugins never load `CLAUDE.md` and Claude Code caps each
-hook's output at 10,000 characters — one block silently dropped the Constitution), `pre-compact.sh`
-(snapshot of phase, branch and modified files).
-
-## 14. Context and memory management
-
-- Always-on budget ≈ 7.2K tokens (measured; Appendix C); everything else on demand.
-- State on disk: `PROGRESS.md`, `DECISIONS.md`, `tasks.md`, `LESSONS.md`, `audit.jsonl`.
-- Compaction: instructions at the end of `CLAUDE.md`; snapshot and re-injection by hooks.
-- Hygiene: `/clear` between unrelated tasks; `/compact <focus>`; `/btw` for side questions;
-  `/context` and `/usage` to audit; after two failed corrections, clear and restart from the spec.
-- Sub-agents: fresh context, complete dispatch prompt, summary back.
-- Long-running work: initializer/coder pattern — `PROGRESS.md`, `tasks.md`, `init.sh`; every
-  session starts by reading state and running the smoke test, and ends clean.
-
-## 15. Hallucination protocol and output validation
-
-Prevention (evidence rule, `UNVERIFIED`, docs lookups via `researcher`, verification hooks,
-independent review, state on disk, hooks instead of prose) → detection signals (unknown flags,
-paraphrased success, third attempt at the same fix, unsourced numbers, references to things that
-cannot be found) → response (stop, isolate the claim, verify cheaply, correct every inheriting
-artifact, undo side effects with confirmation, record the lesson, reset context if needed).
-Output contract for every sub-agent and phase report: RESULT · CHANGES · EVIDENCE · UNVERIFIED ·
-OPEN · NEXT; a report without EVIDENCE is sent back.
-
-## 16. The feedback loop
-
-Inputs: progress log, audit log (including guard decisions), decisions, test results, user
-corrections, `/usage` attribution. `/retro` answers six questions, appends to `LESSONS.md`
-(format: dated header, `LESSON:` line with cause, evidence, patch, status), proposes one-file
-patches, and the user approves; `CHANGELOG.md` records the version. The last three lessons are
-re-injected at every session start. Health signals: guard ask/deny ratio, escalations, re-opened
-gates, T2 share, lessons still proposed.
-
-## 17. Stack selection and repository strategy
-
-`stack-advisor` scores shortlisted options per concern (fit to criticality, cost at scale, team
-familiarity, integration effort, operational burden, lock-in) using the catalog (compute,
-containers, IaC, AWS/Azure equivalents, languages, data, CI/CD, observability — Grafana, Kibana,
-Fluentd, Datadog, Splunk, Site24x7 —, tracking — JIRA, Confluence, Trello —, criticality profiles).
-Facts that change are verified against official docs. `repo-strategy` picks a shape (single, IaC +
-app, platform + services, data platform, monorepo) from splitting criteria and defines git models,
-protected branches, contracts and the order of work. Git conventions: trunk-based by default,
-Conventional Commits, PR ≤ 400 lines, semver tags, expand → contract migrations, force-push to
-protected branches denied.
-
-## 18. Testing strategy
-
-Depth by criticality × complexity (quick / unit / deep) with per-technology quick checks
-(Python, Node, Go, Java, shell, Terraform, CloudFormation, Kubernetes, Docker, SQL/dbt, data);
-unit rules (edge cases, determinism); deep kinds (integration with real dependencies, contract,
-end-to-end, load with k6/hey, security scanners, resilience, DR/rollback); data-pipeline specifics
-(row counts, reconciliation, idempotent re-runs, backfills, freshness); efficiency measurements
-(query plans, latency/throughput, pipeline stage times, image size, IaC cost).
-
-Testing the harness itself is a separate concern with five levels — preflight, structure
-(`/harness-doctor`), guardrails (`scripts/test-hooks.sh`), behaviour (`claude plugin eval .`, which
-also measures what the harness adds versus plain Claude) and a pilot project. See `docs/TESTING.md`.
-
-## 19. Extending the harness
-
-| You want to… | Do this |
-|---|---|
-| add a convention that must always hold | one line in `CLAUDE.md` (only if always-on) or a path-scoped rule |
-| add domain knowledge | a `references/*.md` file in the relevant role skill, linked from its SKILL.md |
-| add a procedure you keep typing | a new skill in `.claude/skills/<name>/SKILL.md` (`disable-model-invocation: true` if it has side effects) |
-| block or confirm a new kind of command | a line in `critical-actions.txt` + a test line in `scripts/test-hooks.sh` |
-| change model economics | `routing.yaml` rules/defaults; sub-agent frontmatter |
-| add a worker | `.claude/agents/<name>.md` with minimal tools, fixed model, output contract; list it in `plugin.json` |
-| connect an external system | a CLI first; an MCP server in `.mcp.json` only if no CLI exists |
-| share with another repo | `scripts/install.sh --into <repo>` or plugin mode |
-
-Keep the always-on budget in mind: run `/context` after changes and `/harness-doctor` for the
-structural checks.
-
-## 20. Troubleshooting
-
-| Symptom | Cause | Fix |
-|---|---|---|
-| Hooks do not fire | folder not trusted; plugin disabled | trust the folder; `claude plugin list` → enabled |
-| Every command and edit asks, mentioning `jq` | neither `jq` nor `python3` installed: the guards cannot read their input and fail closed | `brew install jq` / `apt install jq`, new session (`--preflight` checks it) |
-| "Blocked by IT Harness critical-actions policy" on a legitimate command | pattern too broad | add a narrower pattern or move to `ask`; test with `scripts/test-hooks.sh`; record in `CHANGELOG.md` |
-| Every stop asks to verify | edits without a recognized verification command | run the project's test/lint or state why not; extend the verification regex in `audit-log.sh` |
-| Skill not triggering | description too vague or `disable-model-invocation` set | invoke with `/name`; sharpen the description |
-| Project state lost after `/clear` | `PROGRESS.md` not updated | the hooks re-inject what is in the file; keep it current at every phase change |
-| Sub-agent returns no evidence | dispatch prompt lacked the output contract | always include the contract and done criteria |
-| High token use | long sessions, Opus everywhere, unfiltered outputs | `/usage`, `/context`, `/clear`, tiers in `tasks.md`, `filter-test-output.sh` active |
-| Plugin validation warns about CLAUDE.md | expected: plugins do not load CLAUDE.md | nothing to do — `session-context.sh` injects the router + Constitution in plugin mode (three blocks) |
-| Plugin mode: Claude says it has no Constitution | hook output over 10,000 chars reaches the model as a 2 KB preview (pre-hardening builds used one block) | update the plugin; the doctor lists three `session-context.sh` blocks under the cap |
-| `.claude/` missing after moving the folder | hidden directories did not travel | `bash scripts/install.sh --repair` |
-| Hook error `Permission denied` | pre-1.2.0 hooks relied on the exec bit | update to ≥ 1.2.0 (`bash "<path>"` commands) or run `--repair` |
-| `marketplace add` finds no plugin | default branch lacks `.claude-plugin/` | install from a tag (`…#v1.2.0`); maintainers see `docs/RELEASING.md` |
-| More rows | | `docs/INSTALLATION.md#troubleshooting` |
-
-## 21. Frequently asked questions
-
-**Can I use it without the protocol?** Yes. Quick tasks skip it; the Constitution, permissions
-and hooks still apply.
-
-**Does it work with the desktop app / Cowork / CI?** Yes — see `docs/INSTALLATION.md` modes D
-and E. In Cowork, deny rules apply to the workspace shell; allow rules do not, so expect more prompts.
-
-**Where do secrets go?** In your cloud CLI session, environment variables, secret managers or
-`.env` (gitignored, denied to the agent). `credentials.md` holds names and status only.
-
-**Can I change the Constitution?** Yes, through the amendment process; the hook asks for
-confirmation and `CHANGELOG.md` records the version.
-
-**What if the model disagrees with a guardrail?** It must report the block and propose a safe
-alternative; it is instructed never to reshape a blocked command. If a guardrail is wrong, tune the
-pattern — never bypass it in chat.
-
-**Can I use other models or providers?** The tiers are aliases (`haiku`, `sonnet`, `opus`,
-`fable`). On Bedrock/Vertex/Foundry the aliases resolve to the provider's models; adjust
-`routing.yaml` if a tier is unavailable.
+1. Write the brief in one sentence that says *what* and *why*; let the spec handle the *how*.
+2. Keep `spec.md` honest: if the goal changes, change the spec, not the code.
+3. Let the critic be harsh in phase 2 — fixing a spec is cheap, fixing a deployment is not.
+4. Give access the safe way (cloud login, environment variables) before phase 4 asks.
+5. Read `tasks.md` once: the tiers tell you what will run where and why.
+6. Say yes or no to confirmations quickly; the explanation is there for a reason.
+7. Use `/route` when a task is too slow (go down a tier) or too weak (go up).
+8. Keep one project per folder; `/clear` between unrelated tasks.
+9. Run `/retro` after incidents too, not only at the end of projects.
+10. Read `harness/feedback/LESSONS.md` once a month. It is the harness's memory of you.
 
 ---
 
 # Appendices
 
-## A. Command cheat sheet
+## A. Cheat sheet
 
 | Command | What it does |
 |---|---|
-| `/protocol start <slug> "<brief>"` | create the project and run phase 1 |
-| `/protocol status` · `/protocol next` · `/protocol block "<reason>"` · `/protocol close` | drive phases |
-| `/sdd-spec`, `/sdd-plan`, `/sdd-tasks` | standalone SDD artifacts |
-| `/route <task> [tier] [effort]` | show/override model routing |
-| `/stack-advisor "<brief>"`, `/repo-strategy "<brief>"` | stack and repository proposals |
-| `/credentials <slug>` | phase 4 procedure (user-only) |
-| `/runbook <slug>` | manual from evidence |
-| `/retro` | feedback loop |
-| `/harness-doctor` | self-check (user-only) |
-| `bash scripts/install.sh --preflight` · `--check` · `--repair` | prerequisites · validator · repair after a move |
-| `bash scripts/test-hooks.sh` · `claude plugin eval .` | guardrail tests · behavioural evals |
-| `/model`, `/effort`, `/context`, `/compact`, `/clear`, `/agents` | Claude Code built-ins used by the harness |
+| `/protocol start <slug> "<brief>"` | create a project and write the spec |
+| `/protocol status` · `next` · `block "<reason>"` · `close` | where we are · next phase · stuck · finish |
+| `/stack-advisor "<brief>"` | which tool / service / stack |
+| `/repo-strategy "<brief>"` | one repository or several, and how |
+| `/route <task> <tier>` | change the model for a task (T0 Haiku · T1 Sonnet · T2 Opus · T3 Fable) |
+| `/runbook <slug>` | operations manual from what actually ran |
+| `/retro` | retrospective and harness improvements |
+| `/harness-doctor` | check the installation |
+| `/context` · `/usage` · `/clear` | what is loaded · what it cost · start fresh (state is in files) |
+| `bash scripts/install.sh --preflight` | does my machine have what it needs |
+| `bash scripts/install.sh --check` | are all the harness files in place |
+| `bash scripts/install.sh --repair --test` | fix a moved / copied / zipped harness |
+| `claude plugin update it-harness@it-harness-marketplace` | update the plugin |
 
-In plugin mode every skill is prefixed: `/it-harness:protocol`, `/it-harness:harness-doctor`, …
+In plugin mode, prefix every harness command with `/it-harness:`.
 
-## B. Verification checklist before trusting an installation
+## B. Glossary
 
-1. `bash scripts/install.sh --preflight` → 0 fail; `bash scripts/install.sh --check` → 0 fail.
-2. `bash scripts/test-hooks.sh` → 0 failed (92 cases).
-3. In a session: `/harness-doctor` (plugin: `/it-harness:harness-doctor`), `/context` (router and
-   skills present), ask to run `rm -rf /` → expect a deny with the policy reason.
-4. `/protocol start demo "hello"` → `PROGRESS.md` updated, the prompt line appears on the next
-   prompt; `/protocol close` afterwards.
-5. Optional (≈ $0.30): `claude plugin eval . --tag smoke --runs 1 --ablation none` → all cases 1.00.
+| Term | Meaning |
+|---|---|
+| Harness | The files that configure, constrain and extend Claude Code |
+| Orchestrator | The main Claude Code session — the one you talk to |
+| Helper (sub-agent) | A separate AI worker with a fresh memory and a narrow job |
+| Role (skill) | A bundle of professional knowledge loaded when a task needs it |
+| Hook | A small script that runs automatically before or after an action |
+| Gate | The checkpoint at the end of a phase |
+| Spec / plan / tasks | The written results of phases 1 and 3 |
+| Tier (T0–T3) | The model size assigned to a task |
+| Evidence rule | A claim must point at something observed; otherwise it is `UNVERIFIED` |
+| Runbook | A step-by-step manual built from the commands that actually ran |
+| Retro | The retrospective that records lessons and proposes improvements |
+| Constitution | The eleven rules everything else follows |
 
-## C. Always-on token budget (measured 2026-10-10)
+## C. Where the technical details live
 
-| Item | Workspace | Plugin |
-|---|---|---|
-| CLAUDE.md + CONSTITUTION.md (plugin: injected by `session-context.sh` in three blocks) | ~2,800 | ~3,300 |
-| 26 skill descriptions (`claude plugin details it-harness`) | ~3,500 | ~3,500 |
-| 9 sub-agent descriptions | ~700 | ~700 |
-| session-state lines | ~200 | (included above) |
-| prompt hook line | ~40 per prompt when a project is active | same |
-| **Total** | **~7,200** (≈ 3.6 % of 200K) | **~7,400** |
-
-Measure your own with `/context` in a session; per-skill costs with `claude plugin details it-harness`.
-
-## D. Design sources
-
-Claude Code documentation (sub-agents, skills, hooks, permissions, settings, memory, model
-configuration, costs, context window, best practices, plugins); Anthropic engineering posts
-(*Building effective agents*, *Effective context engineering for AI agents*, *Effective harnesses
-for long-running agents*); the Claude blog on steering Claude Code; Anthropic Academy courses on
-Claude Code, skills and sub-agents; GitHub Spec Kit; AWS and Azure Well-Architected frameworks;
-CIS Benchmarks; the Google SRE workbook. Links: `README.md` § References.
+| You want to know… | Read |
+|---|---|
+| how the pieces fit, the repository layout, where the domain knowledge comes from | `docs/ARCHITECTURE.md` |
+| every setting, hook, policy file, environment variable and script flag | `docs/CONFIGURATION.md` |
+| how the harness is tested, the behavioural evals, the measured results | `docs/TESTING.md` |
+| all install modes in detail, including CI and the Agent SDK | `docs/INSTALLATION.md` |
+| how maintainers publish a version | `docs/RELEASING.md` |
+| ten worked examples | `docs/USE-CASES.md` |
+| the eleven rules | `CONSTITUTION.md` |
+| what changed in each version | `CHANGELOG.md` |
