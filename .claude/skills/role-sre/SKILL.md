@@ -53,4 +53,5 @@ hpa -w`; restore/rollback drill timed; dashboards show the test traffic.
 
 ## Hand-offs
 Pipelines/IaC → `role-devops`; hosts → `role-sysadmin`; day-2 cloud ops → `role-sysops`;
-security incidents → `role-devsecops`.
+security incidents → `role-devsecops`; release strategy, promotion/abort gates and rollback
+targets → `deploy-advisor`.

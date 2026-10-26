@@ -48,4 +48,5 @@ run before go-live; monitoring dashboards live before the model takes decisions.
 
 ## Hand-offs
 Data pipelines/features at scale → `role-data-engineer`; serving infrastructure → `role-devops`;
-dashboards → `role-data-analyst`.
+dashboards → `role-data-analyst`; how a model version is released (shadow, canary, champion/challenger)
+→ `deploy-advisor`.

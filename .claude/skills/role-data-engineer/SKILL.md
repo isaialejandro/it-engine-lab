@@ -49,4 +49,5 @@ idempotent re-run proven; freshness and volume checks wired; `EXPLAIN`/job metri
 
 ## Hand-offs
 Analytics consumption → `role-data-analyst`; ML features → `role-data-scientist`;
-infrastructure for the platform → `role-devops` / `role-solutions-architect`.
+infrastructure for the platform → `role-devops` / `role-solutions-architect`; how pipelines and models
+are released → `deploy-advisor`.

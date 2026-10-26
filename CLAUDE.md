@@ -60,7 +60,7 @@ Quick tasks (one-sentence diff, no risk) skip the protocol but keep the always-o
 | scope, planning, risks, stakeholders, status, DoR/DoD | `role-project-manager` |
 | UI, UX flows, accessibility, frontend conventions | `role-ux-ui` |
 
-Cross-cutting skills: `stack-advisor`, `repo-strategy`, `git-workflow`, `testing-strategy`,
+Cross-cutting skills: `deploy-advisor`, `stack-advisor`, `repo-strategy`, `git-workflow`, `testing-strategy`,
 `sdd-spec`/`sdd-plan`/`sdd-tasks`, `route`, `credentials`, `runbook`, `retro`.
 
 ## Sub-agents (delegate; they return summaries)

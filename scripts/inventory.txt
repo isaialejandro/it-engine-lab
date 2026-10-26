@@ -45,12 +45,34 @@ CONSTITUTION.md
 .claude/skills/role-project-manager/SKILL.md
 .claude/skills/role-ux-ui/SKILL.md
 
-# Process skills (13)
+# Process skills (14)
 .claude/skills/protocol/SKILL.md
 .claude/skills/sdd-spec/SKILL.md
 .claude/skills/sdd-plan/SKILL.md
 .claude/skills/sdd-tasks/SKILL.md
 .claude/skills/route/SKILL.md
+.claude/skills/deploy-advisor/SKILL.md
+.claude/skills/deploy-advisor/references/discovery.md
+.claude/skills/deploy-advisor/references/decision-matrix.md
+.claude/skills/deploy-advisor/references/workloads.md
+.claude/skills/deploy-advisor/references/mechanisms.md
+.claude/skills/deploy-advisor/references/data-and-state.md
+.claude/skills/deploy-advisor/references/strategies/recreate.md
+.claude/skills/deploy-advisor/references/strategies/rolling.md
+.claude/skills/deploy-advisor/references/strategies/blue-green.md
+.claude/skills/deploy-advisor/references/strategies/canary.md
+.claude/skills/deploy-advisor/references/strategies/rings-waves.md
+.claude/skills/deploy-advisor/references/strategies/ab-testing.md
+.claude/skills/deploy-advisor/references/strategies/shadow.md
+.claude/skills/deploy-advisor/references/strategies/feature-flags.md
+.claude/skills/deploy-advisor/references/platforms/INDEX.md
+.claude/skills/deploy-advisor/references/platforms/kubernetes.md
+.claude/skills/deploy-advisor/references/platforms/aws.md
+.claude/skills/deploy-advisor/references/platforms/azure.md
+.claude/skills/deploy-advisor/references/platforms/gcp.md
+.claude/skills/deploy-advisor/references/platforms/paas-edge.md
+.claude/skills/deploy-advisor/references/platforms/vms-onprem.md
+.claude/skills/deploy-advisor/references/platforms/SOURCES.md
 .claude/skills/stack-advisor/SKILL.md
 .claude/skills/stack-advisor/references/catalog.md
 .claude/skills/repo-strategy/SKILL.md
@@ -118,6 +140,7 @@ harness/specs/TEMPLATE-credentials.md
 harness/specs/TEMPLATE-test-plan.md
 harness/specs/TEMPLATE-runbook.md
 harness/specs/TEMPLATE-decision-record.md
+harness/specs/TEMPLATE-deployment.md
 harness/state/PROGRESS.md
 
 # Scripts and templates (workspace/plugin only)
@@ -126,3 +149,34 @@ harness/state/PROGRESS.md
 [ws] scripts/repair.sh
 [ws] templates/project-scaffold/CLAUDE.md
 [ws] templates/project-scaffold/README.md
+
+# Skill documentation (one page per skill is enforced by the doctor)
+[ws] docs/skills/README.md
+[ws] docs/skills/TEMPLATE.md
+[ws] docs/skills/credentials.md
+[ws] docs/skills/deploy-advisor.md
+[ws] docs/skills/git-workflow.md
+[ws] docs/skills/harness-doctor.md
+[ws] docs/skills/protocol.md
+[ws] docs/skills/repo-strategy.md
+[ws] docs/skills/retro.md
+[ws] docs/skills/role-data-analyst.md
+[ws] docs/skills/role-data-engineer.md
+[ws] docs/skills/role-data-scientist.md
+[ws] docs/skills/role-developer.md
+[ws] docs/skills/role-devops.md
+[ws] docs/skills/role-devsecops.md
+[ws] docs/skills/role-project-manager.md
+[ws] docs/skills/role-software-engineer.md
+[ws] docs/skills/role-solutions-architect.md
+[ws] docs/skills/role-sre.md
+[ws] docs/skills/role-sysadmin.md
+[ws] docs/skills/role-sysops.md
+[ws] docs/skills/role-ux-ui.md
+[ws] docs/skills/route.md
+[ws] docs/skills/runbook.md
+[ws] docs/skills/sdd-plan.md
+[ws] docs/skills/sdd-spec.md
+[ws] docs/skills/sdd-tasks.md
+[ws] docs/skills/stack-advisor.md
+[ws] docs/skills/testing-strategy.md

@@ -10,16 +10,16 @@ matrices lives in the `stack-advisor` skill (`.claude/skills/stack-advisor/refer
 | Input | Where it comes from | Effect on the choice |
 |---|---|---|
 | Criticality (low → critical) | spec header | managed services, HA, IaC maturity, test depth |
-| Cost ceiling | NFR table | serverless vs. always-on, managed vs. self-hosted, region |
+| Cost ceiling | NFR table | managed vs. self-hosted services, region (serverless vs. always-on compute: `deploy-advisor`) |
 | Team skills and existing stack | context section | prefer what the team runs today unless a hard requirement says otherwise |
 | Integration constraints | actors/systems table | SDK availability, auth model, event vs. API, data gravity |
 | Compliance / data residency | NFR table | cloud, region, encryption, audit trail |
-| Scale and shape of load | NFR table | compute model, autoscaling, data store family |
+| Scale and shape of load | NFR table | autoscaling, data store family (the compute model comes from `deploy-advisor`) |
 | Time to first value | deadlines | fewer moving parts, boring technology |
 
 ## Decision procedure (phase 3, `stack-advisor`)
 
-1. List the concerns the project actually has (compute, containers, IaC, data, CI/CD,
+1. List the concerns the project actually has (containers, IaC, data, CI/CD,
    observability, tracking). Skip concerns the spec does not raise — no tool "for later" (Art. VIII).
 2. For each concern, shortlist 2–3 options from the catalog that satisfy the hard constraints.
 3. Score each option 1–5 on: fit to criticality, cost at the stated scale, team familiarity,
@@ -36,9 +36,8 @@ matrices lives in the `stack-advisor` skill (`.claude/skills/stack-advisor/refer
   shops that reject Terraform. State remote and locked; never in git.
 - **Containers**: Docker for build; Podman where rootless/daemonless is required (RHEL shops).
   Multi-stage, non-root, pinned base images, SBOM + scan in CI.
-- **Orchestration**: Kubernetes (EKS/AKS, or MicroK8s/k3s for labs and edge) only when the spec
-  needs its features (multi-service, autoscaling, rollout control); otherwise ECS/Fargate, App
-  Service/Container Apps, Lambda/Functions, or a single VM with systemd for low criticality.
+- **Compute and orchestration**: decided by `deploy-advisor` together with the delivery mechanism
+  and the release strategy (`.claude/skills/deploy-advisor/references/platforms/INDEX.md`).
 - **Languages**: Python for data, automation and APIs with modest latency needs; Go for CLIs,
   operators, high-throughput services; Java/Kotlin where the org's platform is JVM; TypeScript for
   web frontends and Node services. Never introduce a second language for one component without an ADR.

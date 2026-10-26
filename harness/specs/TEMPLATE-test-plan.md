@@ -17,6 +17,8 @@ Slug: `<slug>` · Phase 6 · Depth matrix from `testing-strategy` (criticality �
 | 4 | k8s | quick | `kubectl apply --dry-run=server -f k8s/` | accepted | | |
 | 5 | security | deep | `trivy fs . && checkov -d infra/` | no critical/high | | |
 | 6 | load | deep | `k6 run load-tests/ramp.js` (non-prod) | p95 < NNN ms, 0 errors | | |
+| 7 | release | deep | staging: deploy with the production strategy, trigger an abort | traffic back on the old version within the target | | |
+| 8 | release | deep | staging: rollback drill (`deployment.md` §8) | service restored within the target, timestamps recorded | | |
 
 ## Findings and fixes
 

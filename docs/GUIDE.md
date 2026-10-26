@@ -1,7 +1,7 @@
 ---
 title: "IT Harness — The Beginner's Guide"
 subtitle: "A plain-English guide to installing and using the harness, for people who have never looked inside it"
-date: "Version 1.0.0 · October 2026"
+date: "Version 1.1.0 · October 2026"
 ---
 
 # Introduction
@@ -153,7 +153,7 @@ healthy (`0 fail`) and whether **this project** has the harness's safety rules y
 it will say the project is *not set up yet* and print one command, something like:
 
 ```bash
-bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.0.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
+bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.1.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
 ```
 
 *What it does:* copies into your project the permission rules (what is allowed, what asks, what is
@@ -302,6 +302,7 @@ and come back days later; `/protocol status` tells you where it is.
 
 | Command | When to use it |
 |---|---|
+| `/deploy-advisor "<brief>"` | "Where should this run and how do we release it safely?" — it asks a few questions, checks the facts and recommends a platform, a delivery method and a release strategy per component |
 | `/stack-advisor "<brief>"` | "Which database / cloud service / tool should we use?" — it scores the options by criticality, cost, your team's skills, integration effort and lock-in |
 | `/repo-strategy "<brief>"` | "One repository or several?" — it proposes a layout and a branching model |
 | `/route <task> <tier>` | change which model a task runs on (see Chapter 7) |
@@ -335,6 +336,20 @@ a `.env` file from the `.env.example` it prepares.
 > **Warning:** Never paste a password, a key or a token into the chat. If you do by accident, the
 > harness will tell you to rotate it and will not repeat it — but the safest secret is the one that
 > never entered the conversation.
+
+### How it decides the way your project goes live
+
+In phase 3 the `deploy-advisor` helper works out, for every part of your project, three things: where it
+runs (for example a managed container service, Kubernetes, serverless functions or a simple server),
+how each new version gets there (from the pipeline, or from a configuration repository) and how users
+receive it (all at once, a few servers at a time, a small percentage first, or a second copy you switch
+to). It first reads what already exists, then asks you only the questions whose answers change the
+decision — usually six to twelve, a few at a time, each with a recommended answer and an "I don't know"
+that picks a safe default. It writes the result in `deployment.md`, including how to undo a bad release
+and how fast.
+
+> **Remember:** Switching traffic, promoting a release and rolling back in production always ask for
+> your confirmation first.
 
 ### Going back
 
@@ -445,7 +460,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 92 automatic checks run before every release.
+> answer — and they are tested: 150 automatic checks run before every release.
 
 ---
 
@@ -588,6 +603,7 @@ path and the listing does not count them. `/agents` inside a session shows all n
 |---|---|
 | `/protocol start <slug> "<brief>"` | create a project and write the spec |
 | `/protocol status` · `next` · `block "<reason>"` · `close` | where we are · next phase · stuck · finish |
+| `/deploy-advisor "<brief>"` | where it runs and how it is released |
 | `/stack-advisor "<brief>"` | which tool / service / stack |
 | `/repo-strategy "<brief>"` | one repository or several, and how |
 | `/route <task> <tier>` | change the model for a task (T0 Haiku · T1 Sonnet · T2 Opus · T3 Fable) |

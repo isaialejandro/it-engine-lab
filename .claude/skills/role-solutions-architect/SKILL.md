@@ -51,4 +51,5 @@ Design reviewed by `critic`; cost and limits verified against docs; IaC plan mat
 
 ## Hand-offs
 IaC implementation → `role-devops`; operations → `role-sysops`/`role-sre`; security controls
-→ `role-devsecops`; application design → `role-software-engineer`.
+→ `role-devsecops`; application design → `role-software-engineer`; hosting platform and release strategy per component →
+`deploy-advisor`.

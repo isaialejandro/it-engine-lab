@@ -3,6 +3,50 @@
 All notable changes to the harness. Versioning: patch = tuning (patterns, routing, templates),
 minor = new skills/rules/agents, major = Constitution amendments.
 
+## 1.1.0 — unreleased
+
+New skill: **`deploy-advisor`** — decides, per deployable component, the hosting platform, the delivery
+mechanism and the release strategy, with the data plan, rollback target, promotion/abort gates and
+runbook steps.
+- Discovery protocol: reads spec, plan, repository and (after phase 4) read-only infrastructure, then
+  asks only decisive questions (≤ 4 per round, ≤ 3 rounds) with defaults and tagged assumptions.
+- Decision matrix: hard filters F1–F10, criticality-weighted scoring, starting points, evolution path,
+  strategy × platform support.
+- Reference library: 8 release strategies, 6 platform families + selection index (verified against
+  official documentation, `last-verified` dates), workloads, delivery mechanisms, data and state.
+- `harness/specs/TEMPLATE-deployment.md` (per-project `deployment.md`).
+
+Integration
+- Phase 1 collects downtime tolerance and time to revert a bad release (spec NFR rows); phase 3 runs
+  `deploy-advisor` before `stack-advisor`; phases 4–7 consume `deployment.md` (identities, rollout tasks,
+  abort test and rollback drill, runbook promote/abort).
+- The compute/hosting decision moved from `stack-advisor` to `deploy-advisor` (catalog §1 → platforms
+  index); roles devops, sre, solutions-architect, data-scientist and data-engineer hand deployment
+  questions to it; `sdd-plan` and `planner` load it.
+- `routing.yaml`: task types `deployment-design` (T2) and `rollout-config` (T1).
+- Plan, runbook and test-plan templates: hosting row, promote/abort procedure, abort and rollback-drill
+  checks.
+
+Guardrails
+- Critical-action policy: confirmation for commands that deploy, shift traffic, promote or roll back —
+  Azure slot swaps/auto-swap, traffic routing and Container Apps revisions; AWS CodeDeploy, App Runner,
+  Elastic Beanstalk (CLI and `eb`), Amplify, ECS rollout steps and instance refresh; `kubectl set`,
+  Argo Rollouts, Argo CD, Flux; GCP traffic splits, Cloud Deploy and MIG rolling actions; Firebase,
+  Cloudflare Wrangler, Vercel (incl. rolling releases), Heroku, Railway, DigitalOcean; SAM/Serverless,
+  Kamal, Nomad, Cloud Foundry, `nginx -s`, `vercel --prod`, `az … deploy|up`. Every `kubectl` rule now also
+  matches when `-n`/`--context`/`--kubeconfig` come before the subcommand (`kubectl -n x rollout undo`
+  used to slip through). 58 new hook tests (150 total).
+
+Documentation standard
+- One page per skill in `docs/skills/` (what it does, why it exists, how it fits the harness), written
+  from `docs/skills/TEMPLATE.md`; pages for all 27 skills. The doctor fails when a skill has no page or a
+  page lacks a section, and warns when a platform file was last verified more than 180 days ago.
+- Guide, use cases (story 11), architecture ("Adding a skill"), testing and configuration updated.
+
+Evals
+- New: `deploy-critical-canary`, `deploy-low-traffic-bluegreen`, `deploy-discovery-asks`,
+  `deploy-mobile-staged`; `stack-advice-by-criteria` accepts `deploy-advisor`.
+
 ## 1.0.0 — 2026-10-13 — first official release
 
 The first published version of the IT Harness. Everything below was built, hardened and verified

@@ -24,7 +24,7 @@ flowchart LR
 | Concern | Choice | Alternatives considered | Why (criticality, cost, team, integration) |
 |---|---|---|---|
 | Language / runtime | | | |
-| Containers / orchestration | | | |
+| Compute / hosting (from `deploy-advisor`) | | | |
 | IaC | | | |
 | Cloud services | | | |
 | Data store | | | |
@@ -53,8 +53,8 @@ Quick / unit / deep per component; coverage threshold for core modules: NN %.
 
 ## 7. Operations
 
-Deploy and rollback approach, monitoring/alerts, backups, cost estimate (monthly, with the
-assumptions), access model.
+Deployment per component (summary of `deployment.md` §1, written by `deploy-advisor`), monitoring/alerts,
+backups, cost estimate (monthly, with the assumptions), access model.
 
 ## 8. Constitution gates (tick or justify)
 

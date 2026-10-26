@@ -19,7 +19,9 @@ shown) → verification → rollback.
 
 ### 2.1 Deploy
 
-### 2.2 Rollback
+### 2.1a Promote / abort (progressive releases: canary, blue/green, rings — from `deployment.md`)
+
+### 2.2 Rollback (method and target time from `deployment.md` §8; roll forward when data cannot go back)
 
 ### 2.3 Scale / resize
 

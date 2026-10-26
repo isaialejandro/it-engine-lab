@@ -45,7 +45,7 @@ see `Successfully installed plugin: it-harness`.
 Older Claude Code, or to pin a specific release:
 
 ```bash
-claude plugin marketplace add isaialejandro/IT-Harness-Doctor        # add "#v1.0.0" at the end to pin a release
+claude plugin marketplace add isaialejandro/IT-Harness-Doctor        # add "#v1.1.0" at the end to pin a release
 claude plugin install it-harness@it-harness-marketplace              # add --scope project to share it with your team
 ```
 
@@ -69,7 +69,7 @@ claude
 set up yet** and the exact command to fix that, like:
 
 ```bash
-bash "$HOME/.claude/plugins/cache/it-harness-marketplace/it-harness/1.0.0/scripts/install.sh" --settings-into "/path/to/my-project"
+bash "$HOME/.claude/plugins/cache/it-harness-marketplace/it-harness/1.1.0/scripts/install.sh" --settings-into "/path/to/my-project"
 ```
 
 **Step 3 — run that command once per project.** The doctor offers to run it for you and waits for

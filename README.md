@@ -3,7 +3,7 @@
 **Turn Claude Code into a careful IT team — one that writes down what you asked, checks it with a
 second opinion, plans before it builds, proves every step, and asks before doing anything risky.**
 
-Version 1.0.0 — first official release · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
+Version 1.1.0 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
 
 ## What it is, in plain words
 
@@ -87,11 +87,12 @@ Measured, repeatable versions of these checks live in [`docs/TESTING.md`](docs/T
 - [`docs/TESTING.md`](docs/TESTING.md) — the five test levels, the behavioural eval suite and the
   measured results, including the final end-to-end test of every install mode.
 - [`docs/RELEASING.md`](docs/RELEASING.md) — how maintainers publish a version.
-- [`docs/USE-CASES.md`](docs/USE-CASES.md) — ten short stories of the harness at work.
+- [`docs/USE-CASES.md`](docs/USE-CASES.md) — eleven short stories of the harness at work.
+- [`docs/skills/`](docs/skills/README.md) — one page per skill: what it does, why it exists and how it fits.
 - [`CONSTITUTION.md`](CONSTITUTION.md) — the eleven rules everything else follows.
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed in each version.
 
-Always-on cost: about 7,200 tokens per session (the rules, plus the names and one-line descriptions
+Always-on cost: about 7,400 tokens per session (the rules, plus the names and one-line descriptions
 of the skills and helpers). Everything else loads only when a task needs it.
 
 ## References

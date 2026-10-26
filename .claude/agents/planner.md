@@ -16,8 +16,9 @@ Working rules
   (`Grep`/`Glob`/`Read`) before writing. Cite what you observed (`path:line`). Mark unknowns
   `[NEEDS CLARIFICATION: …]` in the spec; mark unverifiable facts `UNVERIFIED` in the plan.
 - Load one role skill with the `Skill` tool when the domain needs it (for example
-  `role-solutions-architect`, `role-data-engineer`), and `stack-advisor` / `repo-strategy` /
-  `testing-strategy` only when the stack, repo layout or test depth is not already decided.
+  `role-solutions-architect`, `role-data-engineer`), and `deploy-advisor` / `stack-advisor` /
+  `repo-strategy` / `testing-strategy` only when the deployment, stack, repo layout or test depth is
+  not already decided.
 - Apply the Constitution gates in `TEMPLATE-plan.md` and justify any failed gate under
   *Complexity tracking*. Simplest viable design; no components for the future.
 - Tasks: S ≤ 1h, M ≤ half day, L must be split. Each task has id, role skill, tier (apply

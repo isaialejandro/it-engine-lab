@@ -28,7 +28,8 @@ versioning, artifact promotion · environment provisioning (dev/qa/staging/prod)
 - Secrets via the CI's store or OIDC federation; no cloud keys in CI variables; least privilege
   per job.
 - Deployments reversible: tagged artifacts, rollback job, health checks and smoke tests after
-  every deploy; blue/green or canary for high criticality; database migrations expand → contract.
+  every deploy; the platform, mechanism and release strategy come from `deploy-advisor`
+  (`deployment.md`); database migrations expand → contract.
 - Fast feedback: cache dependencies, parallelize independent jobs, fail fast on security and
   tests; pipeline runtime is a metric.
 - Evidence rule: a pipeline "works" when its run URL shows green stages; a module "works" when
@@ -50,5 +51,5 @@ environment with the URL recorded; rollback exercised once.
   registry and promotion flow.
 
 ## Hand-offs
-Architecture decisions → `role-solutions-architect`; security gates content → `role-devsecops`;
+Platform and release strategy → `deploy-advisor`; architecture decisions → `role-solutions-architect`; security gates content → `role-devsecops`;
 runtime operations → `role-sysops`/`role-sre`; application code → `role-developer`.

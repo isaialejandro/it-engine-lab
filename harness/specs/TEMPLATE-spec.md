@@ -40,6 +40,8 @@ Numbered, testable, one behaviour each. Use Given/When/Then for anything with lo
 | Area | Requirement | How it will be verified |
 |---|---|---|
 | Availability / SLO | | |
+| Downtime tolerance (maintenance window allowed? how long?) | | |
+| Max time to revert a bad release | | |
 | Performance / scale | | |
 | Security / compliance | | |
 | Cost ceiling | | |

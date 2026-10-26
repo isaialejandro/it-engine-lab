@@ -14,7 +14,8 @@ Argument: `$ARGUMENTS` (slug).
 1. Read `harness/specs/projects/<slug>/spec.md` (and its validation report). Stop if the spec has
    unresolved `[NEEDS CLARIFICATION]` markers — planning on an ambiguous spec is wasted work.
 2. Decide what is already fixed (existing codebase, mandated stack) with `Grep`/`Read`. Load
-   `stack-advisor` only for open stack concerns and `repo-strategy` for the repository layout.
+   `deploy-advisor` when where it runs or how it is released is open, `stack-advisor` only for the
+   other open stack concerns, and `repo-strategy` for the repository layout.
    Load the dominant role skill for the architecture (`role-solutions-architect` for cloud,
    `role-data-engineer` for pipelines, `role-software-engineer` for applications).
 3. Dispatch `planner` for projects of medium criticality or above (it writes the file and

@@ -1,6 +1,6 @@
 ---
 name: stack-advisor
-description: "Recommend the best technology stack for a project or component (languages, containers, Kubernetes vs serverless vs VMs, Terraform vs CloudFormation vs Bicep, AWS vs Azure services, databases, CI/CD, observability like Grafana/Kibana/Datadog/Splunk/Site24x7, tracking like JIRA/Confluence/Trello) scored by criticality, cost, team skills, integration and lock-in. Use whenever the user asks \"which tool/stack/service should we use\" or picks between named options (e.g. \"AKS, Container Apps or App Service?\", \"ECS or EKS?\", \"Postgres or DynamoDB?\"), compares technologies, or a plan needs a stack decision — even when the answer seems obvious."
+description: "Recommend the best technology stack for a project or component (languages, container tooling, Terraform vs CloudFormation vs Bicep, AWS vs Azure services, databases, CI/CD, observability like Grafana/Kibana/Datadog/Splunk/Site24x7, tracking like JIRA/Confluence/Trello) scored by criticality, cost, team skills, integration and lock-in. Use whenever the user asks \"which tool/stack/service should we use\" or picks between named options (e.g. \"Terraform or Bicep?\", \"Postgres or DynamoDB?\", \"Datadog or Grafana?\"), compares technologies, or a plan needs a stack decision — even when the answer seems obvious. Not for where it runs or how it is released: deploy-advisor."
 argument-hint: "<project or component brief>"
 ---
 
@@ -14,7 +14,8 @@ Input: `$ARGUMENTS` plus the active spec if one exists. Method: `harness/stack/S
 1. Extract the inputs: criticality, cost ceiling, team skills and current stack, integrations,
    compliance/residency, load shape, deadline. Missing inputs → ask (max 3 questions) or state
    the assumption.
-2. List only the concerns the spec raises. For each, shortlist 2–3 options from
+2. List only the concerns the spec raises. Compute/hosting is not one of them: it comes from
+   `deploy-advisor` (platform + mechanism + release strategy); choose the rest consistently with it. For each, shortlist 2–3 options from
    `references/catalog.md` (read the relevant section only) that satisfy the hard constraints.
 3. Score 1–5 on: fit to criticality · cost at stated scale · team familiarity · integration
    effort with the other choices · operational burden · lock-in/exit cost. Show the table.

@@ -15,7 +15,7 @@ A 10-stage pipeline proven on GitLab CI, generalized to any CI system.
 | security-validation | DAST (ZAP), smoke + auth checks against the deployed environment | yes for staging |
 | deploy-staging | same artifact, production-like config; load test optional | — |
 | production-gate | **manual approval** by a human (environment protection rule / `when: manual`) | yes |
-| deploy-production | canary/blue-green where available; migrations before code | — |
+| deploy-production | the release strategy from `deployment.md` (`deploy-advisor`); migrations before code | — |
 | post-deployment | smoke tests, dashboards checked, release notes, notifications | — |
 
 ## Rules

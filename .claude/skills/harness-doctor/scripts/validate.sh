@@ -148,6 +148,67 @@ for s in .claude/skills/*/SKILL.md; do
   fi
 done
 
+# ---------------------------------------------------------------- skill documentation (docs/skills/)
+# Every skill has a human page (what it does, why it exists, how it fits). Claude never loads these pages.
+# docs/ is not copied into embedded installs, so the check runs in workspace and plugin mode only.
+if [ "$MODE" != embedded ]; then
+  SKILL_DOC_SECTIONS="What it does|Why it exists|When it runs|How it works|What it produces|How it fits the harness|Cost|Files|How to check it works|Maintenance"
+  doc_ok=0; doc_total=0
+  for s in .claude/skills/*/SKILL.md; do
+    [ -f "$s" ] || continue
+    name=$(basename "$(dirname "$s")"); doc_total=$((doc_total+1)); f="docs/skills/$name.md"
+    if [ ! -s "$f" ]; then bad "skill $name has no documentation page ($f) — write it from docs/skills/TEMPLATE.md"; continue; fi
+    missing=""
+    IFS='|'; for sec in $SKILL_DOC_SECTIONS; do grep -qx "## $sec" "$f" || missing="$missing, $sec"; done; unset IFS
+    if [ -n "$missing" ]; then bad "$f lacks section(s):${missing#,}"; else doc_ok=$((doc_ok+1)); fi
+    grep -q "($name.md)" docs/skills/README.md 2>/dev/null || warn "docs/skills/README.md does not list $name"
+  done
+  [ "$doc_total" -gt 0 ] && [ "$doc_ok" -eq "$doc_total" ] && ok "skill documentation: $doc_ok/$doc_total pages complete (docs/skills/)"
+  for f in docs/skills/*.md; do
+    [ -f "$f" ] || continue; n=$(basename "$f" .md)
+    case "$n" in README|TEMPLATE) continue ;; esac
+    [ -d ".claude/skills/$n" ] || warn "docs/skills/$n.md has no matching skill"
+  done
+fi
+
+# ---------------------------------------------------------------- freshness of facts that change
+# Reference files that hold vendor facts (tiers, limits, commands) carry "last-verified: YYYY-MM-DD".
+# Older than 180 days -> WARN (never FAIL): re-verify against official docs (workspace) or update the plugin.
+if [ "$(uname -s 2>/dev/null)" = Darwin ]; then epoch_of() { date -u -j -f %Y-%m-%d "$1" +%s 2>/dev/null; }
+else epoch_of() { date -u -d "$1" +%s 2>/dev/null; }; fi
+now_s=$(date -u +%s); fresh_checked=0; fresh_stale=0
+for f in .claude/skills/*/references/*.md .claude/skills/*/references/*/*.md; do
+  [ -f "$f" ] || continue
+  d=$(grep -m1 -oE 'last-verified: [0-9]{4}-[0-9]{2}-[0-9]{2}' "$f" | cut -d' ' -f2)
+  [ -n "$d" ] || continue
+  e=$(epoch_of "$d"); [ -n "$e" ] || continue
+  fresh_checked=$((fresh_checked+1)); age=$(( (now_s - e) / 86400 ))
+  if [ "$age" -gt 180 ]; then
+    fresh_stale=$((fresh_stale+1))
+    if [ "$MODE" = plugin ]; then warn "$f was last verified $age days ago — run: claude plugin update it-harness@it-harness-marketplace"
+    elif [ "$MODE" = embedded ]; then warn "$f was last verified $age days ago — re-run install.sh --into from an updated copy of the harness"
+    else warn "$f was last verified on $d ($age days) — re-check it against the official docs and update last-verified"; fi
+  fi
+done
+for f in .claude/skills/deploy-advisor/references/platforms/*.md; do
+  [ -f "$f" ] || continue; case "$f" in */INDEX.md) continue ;; esac
+  grep -qE 'last-verified: [0-9]{4}-[0-9]{2}-[0-9]{2}' "$f" || warn "$f has no last-verified date"
+done
+[ "$fresh_checked" -gt 0 ] && [ "$fresh_stale" -eq 0 ] && ok "reference freshness: $fresh_checked file(s) verified within 180 days"
+
+# ---------------------------------------------------------------- skill size budgets (Art. VI / X)
+# SKILL.md loads every time the skill fires; references load only when read. Keep both small.
+size_over=0
+for f in .claude/skills/*/SKILL.md; do
+  [ -f "$f" ] || continue; b=$(wc -c < "$f" | tr -d ' ')
+  [ "$b" -le 4096 ] || { warn "$f is $b bytes (budget 4,096) — move detail into references/"; size_over=$((size_over+1)); }
+done
+for f in .claude/skills/*/references/*.md .claude/skills/*/references/*/*.md; do
+  [ -f "$f" ] || continue; b=$(wc -c < "$f" | tr -d ' ')
+  [ "$b" -le 10240 ] || { warn "$f is $b bytes (budget 10,240) — split it by topic"; size_over=$((size_over+1)); }
+done
+[ "$size_over" -eq 0 ] && ok "skill size budgets: every SKILL.md <= 4 KB, every reference <= 10 KB"
+
 # ---------------------------------------------------------------- agents
 for a in .claude/agents/*.md; do
   [ -f "$a" ] || continue

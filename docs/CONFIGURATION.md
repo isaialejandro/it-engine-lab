@@ -7,7 +7,7 @@ If you only want to use it, the Beginner's Guide (`docs/GUIDE.md`) is enough.
 
 | Component | Plugin mode | Notes |
 |---|---|---|
-| 26 skills | `/it-harness:<name>` (`/it-harness:protocol`, `/it-harness:harness-doctor`, …) | namespaced by Claude Code |
+| 27 skills | `/it-harness:<name>` (`/it-harness:protocol`, `/it-harness:harness-doctor`, …) | namespaced by Claude Code |
 | 9 sub-agents | `it-harness:<name>` (`it-harness:planner`, `it-harness:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
 | 9 hooks | run from the plugin (`hooks.json`) | the critical-action policy is read from the plugin's `harness/restrictions/critical-actions.txt`; a project may override it with its own copy |
 | Router + Constitution | injected by `session-context.sh` at `SessionStart` (startup, resume, compact, clear) in **three blocks**: `governance` (plugin mapping + router, ≈ 7.7K chars), `constitution` (≈ 5.2K), `state` (< 1K) | plugins never load `CLAUDE.md`; Claude Code caps each hook's output at 10,000 characters and shows the model only a 2 KB preview of anything longer — one block silently dropped the Constitution. Skipped when the project's own `CLAUDE.md` already carries the router. The governance block also reports `Status of this project: settings=… rules=…` |
@@ -169,7 +169,7 @@ Workspace/embedded: `/<name>`. Plugin: `/it-harness:<name>`.
 | `scripts/install.sh --settings-into <repo>` | plugin mode, once per project: permissions (incl. `defaultMode: acceptEdits`) + env, the 11 path-scoped rules (never overwriting yours) and the runtime `.gitignore` entries; leaves hooks to the plugin and model/effort to you; re-running is safe |
 | `scripts/install.sh --scaffold <dir> <slug>` | new project folder from the template |
 | `scripts/install.sh --plugin` | plugin install commands and notes |
-| `scripts/test-hooks.sh` | 92 guardrail tests (needs jq) |
+| `scripts/test-hooks.sh` | 150 guardrail tests (needs jq) |
 | `.claude/skills/harness-doctor/scripts/validate.sh [root] [--report]` | validator; `--report` = FAIL/WARN only, always exit 0 |
 | `claude plugin eval .` | behavioural suite — flags in `docs/TESTING.md` |
 

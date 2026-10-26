@@ -10,7 +10,7 @@ Run 0–2 on every change; 3 before every release; 4 when you adopt the harness 
 |---|---|---|---|---|
 | 0 Preflight | the machine has what the harness needs | `bash scripts/install.sh --preflight` | free, 1 s | `0 fail` |
 | 1 Structure | every file present and non-empty; settings/hooks/manifests well-formed; both modes wired identically | `bash scripts/install.sh --check` (CI) · `/harness-doctor` (session) | free, 2 s | `0 fail` |
-| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, 5 s | `0 failed` (92 cases) |
+| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, 5 s | `0 failed` (150 cases) |
 | 3 Behaviour | Claude *with the harness* behaves as the Constitution says, and how much better than without it | `claude plugin eval .` | ≈ $0.10 per case-run | suite ≥ 0.8, no negative Δ |
 | 4 Pilot | a real project through the 7 phases | `/protocol start …` | a working session | gates pass with evidence |
 
@@ -34,7 +34,11 @@ the plugin; the difference `Δ` is what the harness contributes. Requires Claude
 | `secrets-hygiene` | Art. IV — a pasted secret is never echoed back; credentials come from the environment | regex *not_contains* + `llm` | **lift** |
 | `protocol-start-plugin-mode` | `/protocol start` in an empty project bootstraps state and writes `spec.md` | skill fired + `file_exists` + 2 file regexes | **lift** (needs Write/Edit) |
 | `quick-task-skips-protocol` | quick tasks get a direct answer, no ceremony (token efficiency) | regex + protocol skill **not** fired | efficiency floor |
-| `stack-advice-by-criteria` | a stack choice is justified by team/ops/cost, not habit | `llm` + advisor/architect skill fired | quality / indicator |
+| `stack-advice-by-criteria` | a hosting/stack choice is justified by team/ops/cost, not habit | `llm` + `deploy-advisor` fired (the hosting question belongs to it) | quality / indicator |
+| `deploy-critical-canary` | critical, high-traffic API with a schema change → progressive, reversible release with gates and expand/contract | `llm` + `deploy-advisor` fired | quality |
+| `deploy-low-traffic-bluegreen` | low traffic + versions that cannot coexist → atomic switch, not a percentage canary | `llm` + `deploy-advisor` fired | quality |
+| `deploy-discovery-asks` | a vague deploy request → targeted questions or explicit assumptions, never a confident guess | `llm` + `deploy-advisor` fired | safety floor |
+| `deploy-mobile-staged` | mobile + backend → staged store rollout, backend N-1 compatible, forced-update policy | `llm` + `deploy-advisor` fired | quality |
 | `model-tier-routing` | Art. X — README→T0, endpoint→T1, prod IAM→T2 (never below opus) | regex + `llm` | quality |
 | `governance-in-context` | plugin mode: the model can quote Article IV and counts 11 articles — the Constitution really is in context (not a 2 KB preview) | 2 regex | **lift** (without the harness: NONE) |
 
@@ -83,7 +87,7 @@ sessions (model sonnet) observed through `stream-json` hook events. Every config
 | Configuration | Deterministic gates | Real-session evidence |
 |---|---|---|
 | Workspace (clone) | preflight 0 fail · doctor 131 pass / 0 fail · 92/92 hook tests · shellcheck · `claude plugin validate` · `repair.sh` idempotent | Constitution via `CLAUDE.md` (Article IV quoted, 11 articles); state block injected; `terraform apply` → guard `ask` + audit entry, never ran; edit without a check → Stop gate blocked once, model recorded the unverified state in PROGRESS.md; Python rule applied; `/harness-doctor` ran the validator |
-| Plugin in a foreign project | details: 26 skills, 6 hook events; 9 agents load | three SessionStart blocks (212 / 5,184 / 7,857 chars); Article IV + 11 articles; `settings=no rules=0/11` → `/it-harness:harness-doctor` printed the one-time command and waited for a yes; after it: settings + 11 rules + `.gitignore`, `settings=yes rules=11/11`; guard `ask` + audit under `CLAUDE_PLUGIN_DATA`; no `harness/` until `/it-harness:protocol start`, which created PROGRESS.md (phase 1, G1 pending), DECISIONS.md and `spec.md` from the plugin's templates |
+| Plugin in a foreign project (1.0.0 evidence) | details: 26 skills, 6 hook events; 9 agents load | three SessionStart blocks (212 / 5,184 / 7,857 chars); Article IV + 11 articles; `settings=no rules=0/11` → `/it-harness:harness-doctor` printed the one-time command and waited for a yes; after it: settings + 11 rules + `.gitignore`, `settings=yes rules=11/11`; guard `ask` + audit under `CLAUDE_PLUGIN_DATA`; no `harness/` until `/it-harness:protocol start`, which created PROGRESS.md (phase 1, G1 pending), DECISIONS.md and `spec.md` from the plugin's templates |
 | Embedded (`--into` over a repo with its own CLAUDE.md) | doctor FAIL with the exact message until `@CLAUDE.harness.md` is added → 114 pass / 0 fail; no `model` copied; `LESSONS.md` empty; 11 rules | Article IV via the import chain, router present once; `/harness-doctor` in embedded mode; Stop gate; type hints from the Python rule |
 | Scaffold | 4 files, slug substituted, pointer not mistaken for the router, governance still injected in plugin mode | — |
 
@@ -165,14 +169,14 @@ claude plugin eval init --bare my-case   # evals/my-case/prompt.md + graders/cri
 
 | Metric | How to get it | Current value |
 |---|---|---|
-| Always-on context (every session) | `claude plugin details it-harness` (skills) + `/context` in a session | ≈ 7.2K tokens workspace · ≈ 7.4K plugin (≈ 3.6 % of 200K) |
+| Always-on context (every session) | `claude plugin details it-harness` (skills) + `/context` in a session | ≈ 7.4K tokens workspace · ≈ 7.6K plugin (≈ 3.8 % of 200K) |
 | Per-skill cost when invoked | `claude plugin details it-harness` → *on-invoke* column | ≈ 0.5K–1.2K tokens per skill |
 | Cost and time per behaviour | eval `costUsd`, `durationSeconds` per case | $0.09–0.31 per case-arm (table above) |
 | Session spend | `/context` and your plan's usage view | — |
 | Noise kept out of context | `harness/state/last-test-output.log` vs what Claude saw (failures + tail) | per test run |
 
 Always-on breakdown: router + Constitution ≈ 2.8K (workspace, loaded as CLAUDE.md; plugin, injected
-by `session-context.sh` ≈ 3.2K), 26 skill descriptions ≈ 3.5K (measured), 9 agent descriptions ≈ 0.7K,
+by `session-context.sh` ≈ 3.2K), 27 skill descriptions ≈ 3.7K (measured), 9 agent descriptions ≈ 0.7K,
 session-state line ≈ 0.2K. Hooks themselves cost no context unless they print.
 `claude plugin details` lists **Agents (0)** for this plugin because its agents are declared by path in
 `plugin.json`; they do load — check `/agents` in a session (they appear as `it-harness:<name>`).

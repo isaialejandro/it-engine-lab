@@ -152,11 +152,23 @@ IT-Harness-Doctor/
 │   └── state/                 PROGRESS.md · DECISIONS.md · (audit.jsonl, logs — gitignored)
 ├── docs/                      GUIDE (beginner's guide → PDF on releases) · INSTALLATION · CONFIGURATION
 │                              TESTING · RELEASING · ARCHITECTURE · USE-CASES · build-guide.sh
-├── evals/                     9 behavioural cases for `claude plugin eval` (results/ gitignored)
+│                              skills/ — one page per skill (what it does, why, how it fits)
+├── evals/                     13 behavioural cases for `claude plugin eval` (results/ gitignored)
 ├── templates/project-scaffold/  CLAUDE.md pointer · README · .env.example · docs/adr
 └── scripts/                   install.sh (--preflight | --check | --repair | --into | --settings-into | --scaffold | --plugin)
-                               repair.sh · inventory.txt (required files) · test-hooks.sh (92 tests)
+                               repair.sh · inventory.txt (required files) · test-hooks.sh (150 tests)
 ```
+
+### Adding a skill
+
+1. Create `.claude/skills/<skill-name>/SKILL.md` (frontmatter `name`, `description`) and, only if the
+   skill needs them, `references/*.md` that `SKILL.md` points to. Keep `SKILL.md` short: the description
+   is always loaded, the body only when the skill fires, references only when read.
+2. Write its page `docs/skills/<skill-name>.md` from `docs/skills/TEMPLATE.md` (what it does, why it
+   exists, how it fits the harness) and add a line to `docs/skills/README.md`.
+3. Add the new files to `scripts/inventory.txt`, then run `/harness-doctor` (it fails when a skill has
+   no page or a page lacks a section) and `bash scripts/test-hooks.sh`.
+4. Record it in `CHANGELOG.md` (a new skill is a minor version).
 
 ## 7c. How a project runs (artifacts and gates)
 

@@ -37,12 +37,12 @@ ask ::: (^|[;&| ])(ansible-playbook|ansible)[ ]+[^;&|]*(prod|production) ::: Ans
 ask ::: (^|[;&| ])ansible-playbook[ ] ::: Ansible playbook run (use --check first)
 
 # ---- Kubernetes -------------------------------------------------------------------------------------
-deny ::: (^|[;&| ])kubectl[ ]+delete[ ]+(ns|namespace)[ ]+(kube-system|kube-public|default)([ ]|$) ::: deleting a system namespace
-deny ::: (^|[;&| ])kubectl[ ]+delete[^;&|]*--all[^;&|]*(-A|--all-namespaces) ::: cluster-wide delete
-ask ::: (^|[;&| ])kubectl[ ]+delete[ ]+(ns|namespace|pv|persistentvolume|pvc|persistentvolumeclaim|crd|customresourcedefinition|node) ::: deleting a high-impact Kubernetes resource
-ask ::: (^|[;&| ])kubectl[ ]+delete[^;&|]*--all ::: bulk Kubernetes delete
-ask ::: (^|[;&| ])kubectl[ ]+(drain|cordon|taint) ::: node availability change
-ask ::: (^|[;&| ])kubectl[ ]+(apply|create|replace|patch|edit|scale|rollout|exec|cp|port-forward|annotate|label) ::: cluster mutation or pod access
+deny ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[ ]+(ns|namespace)[ ]+(kube-system|kube-public|default)([ ]|$) ::: deleting a system namespace
+deny ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[^;&|]*--all[^;&|]*(-A|--all-namespaces) ::: cluster-wide delete
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[ ]+(ns|namespace|pv|persistentvolume|pvc|persistentvolumeclaim|crd|customresourcedefinition|node) ::: deleting a high-impact Kubernetes resource
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[^;&|]*--all ::: bulk Kubernetes delete
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+(drain|cordon|taint) ::: node availability change
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+(apply|create|replace|patch|edit|scale|rollout|exec|cp|port-forward|annotate|label) ::: cluster mutation or pod access
 ask ::: (^|[;&| ])helm[ ]+(install|upgrade|uninstall|rollback|delete) ::: Helm release mutation
 ask ::: (^|[;&| ])(microk8s|minikube|kind|k3d)[ ]+(reset|delete|stop) ::: local cluster teardown
 
@@ -84,6 +84,29 @@ ask ::: (^|[;&| ])crontab[ ]+(-r|-e|[^ ]+$) ::: cron modification
 ask ::: (^|[;&| ])(useradd|userdel|usermod|passwd|chpasswd|visudo|groupadd|groupdel) ::: user/group management
 ask ::: (^|[;&| ])(kill|pkill|killall)[ ]+-?(9|KILL|-signal[ ]+9) ::: SIGKILL to processes
 ask ::: (^|[;&| ])(nc|ncat|netcat|nmap|masscan|tcpdump)[ ] ::: network probing or capture
+
+# ---- Deployments and traffic shifting (release strategies: deploy-advisor) -----------------------------
+ask ::: (^|[;&| ])az[ ]+(webapp|functionapp)[ ]+deployment[ ]+slot[ ]+swap ::: deployment-slot swap moves production traffic
+ask ::: (^|[;&| ])aws[ ]+(deploy|apprunner|elasticbeanstalk|amplify)[ ]+(create|start|update|stop|delete|continue|swap|rebuild|restart|terminate|pause|resume) ::: AWS deployment-service change (deploy, traffic shift or rollback)
+ask ::: (^|[;&| ])(kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+argo[ ]+rollouts|kubectl-argo-rollouts)[ ]+(promote|abort|undo|retry|restart|set|pause|resume|create|delete|terminate) ::: Argo Rollouts promotion, abort or rollback
+ask ::: (^|[;&| ])argocd[ ]+app[ ]+(sync|rollback|set|delete|patch|create|edit|terminate-op|actions[ ]+run) ::: Argo CD sync or rollback changes the cluster
+ask ::: (^|[;&| ])flux[ ]+(reconcile|suspend|resume|delete|create) ::: Flux reconcile or suspend changes the cluster
+ask ::: (^|[;&| ])(vercel|heroku|railway)[ ]+(promote|rollback|releases:rollback|alias|redeploy|up|rolling-release|rr)([ ]|$) ::: PaaS promotion, rollback or deploy
+ask ::: (^|[;&| ])(sam|serverless|sls)[ ]+(deploy|delete|remove|rollback) ::: serverless framework deploy or removal
+ask ::: (^|[;&| ])kamal[ ]+(deploy|redeploy|rollback|remove|app[ ]+(boot|stop)) ::: Kamal deploy, rollback or app stop/boot
+ask ::: (^|[;&| ])nomad[ ]+(job[ ]+(run|stop|revert|promote|dispatch)|deployment[ ]+(promote|fail|pause|resume)) ::: Nomad job or deployment change
+ask ::: (^|[;&| ])cf[ ]+(push|delete|restart|restage|scale|rollback)([ ]|$) ::: Cloud Foundry deploy or change
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+set[ ]+(image|env|resources|serviceaccount) ::: changes a running workload in place
+ask ::: (^|[;&| ])aws[ ]+(ecs[ ]+continue-service-deployment|autoscaling[ ]+(start|cancel|rollback)-instance-refresh|elasticbeanstalk[ ]+abort-environment-update) ::: AWS rollout step, instance refresh or abort
+ask ::: (^|[;&| ])eb[ ]+(deploy|swap|terminate|scale|restore|abort|create|setenv)([ ]|$) ::: Elastic Beanstalk CLI deploy or change
+ask ::: (^|[;&| ])az[ ]+(webapp[ ]+traffic-routing[ ]+clear|webapp[ ]+deployment[ ]+slot[ ]+auto-swap|containerapp[ ]+revision[ ]+(activate|deactivate|restart)) ::: Azure traffic routing or revision change
+ask ::: (^|[;&| ])gcloud[ ]+(app[ ]+services[ ]+set-traffic|app[ ]+versions[ ]+migrate|deploy[ ]+(releases[ ]+promote|rollouts[ ]+(advance|approve|retry|cancel)|targets[ ]+rollback)|compute[ ]+instance-groups[ ]+managed[ ]+rolling-action) ::: GCP traffic split, Cloud Deploy promotion/rollback or MIG rolling action
+ask ::: (^|[;&| ])firebase[ ]+(deploy|hosting:clone|hosting:rollback|hosting:channel:deploy)([ ]|$) ::: Firebase deploy or hosting release change
+ask ::: (^|[;&| ])wrangler[ ]+(deploy|rollback|delete|versions[ ]+deploy|secret[ ]+put)([ ]|$) ::: Cloudflare Workers deploy, rollback or secret
+ask ::: (^|[;&| ])vercel[ ][^;&|]*--prod ::: Vercel production deploy
+ask ::: (^|[;&| ])az[ ]+((webapp|functionapp|containerapp|staticwebapp)[ ]+(deploy|up)([ ]|$)|(webapp|functionapp)[ ]+deployment[ ]+source[ ]+config-zip) ::: Azure deploy straight to an app
+ask ::: (^|[;&| ])doctl[ ]+apps[ ]+(create|update|delete) ::: DigitalOcean App Platform deploy or change
+ask ::: (^|[;&| ])nginx[ ]+-s[ ]+(reload|stop|quit) ::: reloading or stopping nginx changes live traffic
 
 # ---- CI/CD, observability and SaaS -------------------------------------------------------------------
 ask ::: (^|[;&| ])(gh|glab)[ ]+(workflow[ ]+run|pipeline[ ]+run|release[ ]+create|secret[ ]+set|variable[ ]+set) ::: triggering CI or setting CI secrets

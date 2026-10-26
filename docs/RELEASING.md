@@ -3,7 +3,7 @@
 *Who this is for:* whoever publishes a version. Users never need this page.
 
 Users install from the repository's **default branch** (`claude plugin marketplace add
-isaialejandro/IT-Harness-Doctor`) or from a tag (`…#v1.0.0`). A release is therefore a merge to the
+isaialejandro/IT-Harness-Doctor`) or from a tag (`…#v1.1.0`). A release is therefore a merge to the
 default branch plus a tag. Nothing reaches users until both exist.
 
 ## Testing in this repository before a release
@@ -44,16 +44,16 @@ gitignored since commit 76d120c (pre-release), which removed it from the index; 
 5. **Merge, tag, release** (the PDF guide is a build output, gitignored — it ships as a release asset):
    ```bash
    git switch main && git merge --ff-only develop     # or merge the release PR
-   git tag -a v1.0.0 -m "IT Harness 1.0.0"
-   git push origin main v1.0.0
+   git tag -a v1.1.0 -m "IT Harness 1.1.0"
+   git push origin main v1.1.0
    bash docs/build-guide.sh                           # pandoc + xelatex → docs/IT-Harness-Guide.pdf
-   gh release create v1.0.0 docs/IT-Harness-Guide.pdf --title "IT Harness 1.0.0" \
+   gh release create v1.1.0 docs/IT-Harness-Guide.pdf --title "IT Harness 1.1.0" \
      --notes "See CHANGELOG.md"                        # or paste the CHANGELOG entry
    ```
 6. **Smoke-test the published install** from a clean shell (not inside the repo):
    ```bash
    claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
-   claude plugin details it-harness          # version matches; 26 skills; 6 hook events
+   claude plugin details it-harness          # version matches; 27 skills; 6 hook events
    ```
    then `/it-harness:harness-doctor` in any folder → `0 fail`.
 

@@ -27,7 +27,8 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
 
 If the plan has several repositories (IaC, application, architecture), work repository by
 repository in the order the plan gives (infrastructure first when the app needs it, contracts
-before consumers, migrations before code that uses them: expand → contract). Each repository gets
+before consumers, migrations before code that uses them: expand → contract). Rollout configuration,
+pipeline stages, rollback jobs and release gates follow `deployment.md`. Each repository gets
 its own `CLAUDE.md` pointer (`templates/project-scaffold/`) so nested context loads on demand.
 
 ## Gate G5

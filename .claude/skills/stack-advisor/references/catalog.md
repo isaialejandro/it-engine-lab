@@ -19,17 +19,9 @@ official documentation before they go into a plan.
 
 ## 1. Compute and orchestration
 
-| Option | Best when | Avoid when | Ops burden | Cost shape |
-|---|---|---|---|---|
-| Serverless functions (Lambda, Azure Functions) | event-driven, bursty, short tasks, low ops team | long-running, steady high throughput, heavy cold-start sensitivity | very low | per invocation; cheap at low volume, pricey at constant load |
-| Managed containers without K8s (ECS/Fargate, Azure Container Apps, App Service) | a few services, steady traffic, small team | you need K8s ecosystem (operators, service mesh, custom schedulers) | low | per vCPU/GB-hour |
-| Kubernetes managed (EKS, AKS) | many services, autoscaling needs, platform team, portability | ≤ 3 services and no platform team | medium–high | control plane + nodes always on |
-| Kubernetes lightweight (MicroK8s, k3s, kind) | labs, edge, on-prem single node, learning | production multi-tenant | medium | hardware you own |
-| VMs with systemd (EC2, Azure VM) | legacy, licensing, single stateful app, low criticality | you need rollouts and scaling | medium | per instance-hour; cheap with reservations |
-
-Rules of thumb: use Kubernetes when the spec needs ≥ 2 of {many services, autoscaling, rollout
-control, multi-team platform}; otherwise managed containers or serverless. Autoscaling realities
-(HPA latency, memory scaling, KEDA) are in `role-sre/references/kubernetes-autoscaling.md`.
+Moved to `deploy-advisor` (`.claude/skills/deploy-advisor/references/platforms/INDEX.md`): the hosting
+platform is decided together with the delivery mechanism and the release strategy. Pick the remaining
+concerns here consistently with that choice.
 
 ## 2. Containers
 

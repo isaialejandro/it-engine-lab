@@ -28,11 +28,11 @@ rules:
     tier: T2
     effort: medium
   - id: design-and-diagnosis
-    when: { type: [architecture, root-cause, migration-design, cost-model, incident] }
+    when: { type: [architecture, root-cause, migration-design, cost-model, incident, deployment-design] }
     tier: T2
     effort: high
   - id: standard-engineering
-    when: { type: [implementation, test, iac-module, pipeline, script, refactor, config, query, dashboard], size: [S, M] }
+    when: { type: [implementation, test, iac-module, pipeline, script, refactor, config, query, dashboard, rollout-config], size: [S, M] }
     tier: T1
     effort: medium
   - id: large-engineering

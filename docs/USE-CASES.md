@@ -1,4 +1,4 @@
-# Use cases — ten short stories
+# Use cases — eleven short stories
 
 *Who this is for:* anyone wondering "what would I actually use this for?". Each story shows what
 you say, what happens, and what you end up with. Phase numbers refer to the seven phases explained
@@ -124,3 +124,20 @@ rule for a command that should have asked, a cheaper model for documentation tas
 in a template. You approve each one.
 
 **You get:** a harness that is a little better than it was yesterday.
+
+## 11. "How should we put this in production?"
+
+**You say:** `/deploy-advisor design orders-api`
+
+**What happens:** it reads the spec, the plan and the repository, sees that the API changes a database
+table and that the mobile app cannot update everyone at once, and asks four short questions: how much
+downtime is acceptable, how fast a bad release must be undone, how much traffic there is, and whether
+the team already runs Kubernetes. It checks the current limits of the chosen cloud service against the
+vendor's documentation, then recommends — per component — managed containers with a 5 % canary for the
+API, a staged store rollout for the app, and a database change split into "add first, remove later". It
+writes `deployment.md`, adds tasks for the rollout configuration and a rollback drill, and leaves every
+production switch waiting for your confirmation.
+
+**You get:** a deployment design you can explain to anyone, with the reason for each choice and the way
+back if something goes wrong.
+

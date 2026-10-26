@@ -18,10 +18,13 @@ and fix what is found before anything is handed over.
 4. Dispatch `critic` for the diff-vs-plan review: every requirement implemented, listed edge cases
    tested, nothing outside scope changed. Ask it to report gaps that affect correctness or the
    stated requirements only.
-5. Fix loop: for each failure or critical/high finding, open a fix task (same tier rules as phase
+5. Release checks (criticality high/critical): in staging, deploy with the production strategy,
+   trigger an abort, and run the rollback drill from `deployment.md` §8; record timings against the
+   target (rows 7–8 of `TEMPLATE-test-plan.md`).
+6. Fix loop: for each failure or critical/high finding, open a fix task (same tier rules as phase
    5), fix, re-run **the same check**, and record the before/after evidence. Medium/low findings
    go to `plan.md` → *Deferred* with the user's agreement.
-6. Efficiency pass for code that will run at scale (pipelines, hot paths, infra cost): measure
+7. Efficiency pass for code that will run at scale (pipelines, hot paths, infra cost): measure
    (profile, explain plan, cost estimate) before optimizing; record numbers in the test report.
 
 ## Gate G6

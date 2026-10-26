@@ -5,8 +5,11 @@ Goal: `plan.md` (architecture, stack, repositories, environments, phases) and `t
 
 ## Steps
 
-1. Load `stack-advisor` and `repo-strategy` only if the stack or repository layout is not fixed by
-   the spec or the existing codebase. Load the dominant role skill (for example
+1. Load `deploy-advisor` when the project has deployable components and their platform or release
+   strategy is not fixed by the spec or the existing system; it runs its discovery questions, writes
+   `deployment.md` and the "Compute / hosting" row of `plan.md` §3. Then load `stack-advisor` and
+   `repo-strategy` only if the rest of the stack or the repository layout is not fixed by the spec
+   or the existing codebase. Load the dominant role skill (for example
    `role-solutions-architect` for cloud work, `role-data-engineer` for pipelines).
 2. Dispatch `planner` with `spec.md`, the validation report and the templates
    `TEMPLATE-plan.md` / `TEMPLATE-tasks.md`. The planner returns both files written to the project

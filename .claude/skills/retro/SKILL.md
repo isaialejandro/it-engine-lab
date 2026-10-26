@@ -20,7 +20,9 @@ Argument: `$ARGUMENTS` (slug; defaults to the active project). Method:
    append) and returns patch proposals.
 3. Present the top lessons and the proposals as a numbered list; for each proposal show the
    exact file and the diff-sized change. Apply only the ones the user approves; governance files
-   (Constitution, settings, hooks, policies) always ask.
+   (Constitution, settings, hooks, policies) always ask. A proposal that adds or changes a skill
+   includes its page in `docs/skills/<skill-name>.md` (from `docs/skills/TEMPLATE.md`); the doctor
+   fails without it.
 4. Record applied patches in `CHANGELOG.md` with a version bump (patch for tuning, minor for new
    skills/rules, major for Constitution amendments).
 5. Health signals to report: guard ask/deny ratio, escalations, re-opened gates, T2 share of

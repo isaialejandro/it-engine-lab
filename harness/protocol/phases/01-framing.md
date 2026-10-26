@@ -8,7 +8,8 @@ Goal: turn the user's brief into a `spec.md` complete enough that phase 3 can pl
    and set `PROGRESS.md` to `phase: 1, phase_status: in_progress`.
 2. Read the brief and any attached material. Identify: objective, users/consumers, success
    criteria, constraints (budget, deadlines, compliance, existing systems), environments, data,
-   integrations, non-goals.
+   integrations, non-goals, downtime tolerance and how fast a bad release must be reverted (two NFR
+   rows that `deploy-advisor` reuses in phase 3).
 3. Select the role skills the project will need (see the role table in `CLAUDE.md`) and load only
    the one needed to frame correctly (usually `role-solutions-architect` or `role-project-manager`).
    For unfamiliar technology, dispatch `researcher` with a precise question instead of guessing.
