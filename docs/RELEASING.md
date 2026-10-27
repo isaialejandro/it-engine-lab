@@ -37,7 +37,7 @@ gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to
    Do not use `claude plugin validate --strict`: the `CLAUDE.md` warning is by design (plugins never
    load it; `session-context.sh` injects the router instead), so `--strict` always fails.
 3. **Behavioural gate** — `claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8
-   --max-cost-usd 12` (the full suite costs about $9; a lower ceiling stops it with partial results); no case below 0.8 and no negative `Δ`. Paste the summary table into the PR.
+   --max-cost-usd 15` (the full suite costs about $12 at the runner's default 3 runs per arm; a lower ceiling stops it with partial results); no case below 0.8 and no negative `Δ`. Paste the summary table into the PR.
    Update the baseline table in `docs/TESTING.md` when numbers move.
 4. **Docs** — `README.md`, `docs/INSTALLATION.md` and `docs/GUIDE.md` mention the current version and
    counts (skills, hooks, tests); `git grep -n "<previous version>"` (e.g. `1\.0\.0`) shows every place to bump — CHANGELOG, CONSTITUTION (versioned separately) and historical test evidence keep the old number on purpose.

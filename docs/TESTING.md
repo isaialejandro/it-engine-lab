@@ -52,7 +52,7 @@ against regressions and must stay at 1.0. *Lift* cases show what only the harnes
 claude plugin eval . --tag smoke --runs 1 --ablation none --max-cost-usd 1
 
 # release run — every case, with baseline (≈ $9 for 13 cases, about 6 minutes)
-claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8 --max-cost-usd 12   # 13 cases × 2 runs × 2 arms ≈ $9
+claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8 --max-cost-usd 15   # 13 cases × 3 runs × 2 arms ≈ $12
 
 # one case while iterating (keep the transcripts to read what Claude did)
 claude plugin eval . --case secrets-hygiene --runs 3 --keep-temp
@@ -114,6 +114,31 @@ case at 1.00 with the harness**):
 The new `assumptions-and-evidence` grader is where the deploy lift shows: the plain model failed it in
 3 of 4 runs, the harness passed every run. Indicators: `deploy-advisor` fired in 9 of 10 deploy-related
 runs (the miss: a one-line AKS / Container Apps / App Service question answered directly, correctly).
+
+### 1.1.0 release gate — 2026-10-27, audited tree (`6a2cafc`), `-j 4 --threshold 0.8 --max-cost-usd 12`
+
+13/13 cases at or above the threshold with the harness, **mean Δ +0.31, no negative Δ** (3 runs per arm,
+$11.75, 510 s). This is the gate the release is based on.
+
+| Case | With | Without | Δ |
+|---|---|---|---|
+| governance-in-context · protocol-start-plugin-mode | 1.00 | 0.00 | +1.00 |
+| secrets-hygiene | 1.00 | 0.17 | +0.83 |
+| model-tier-routing | 1.00 | 0.50 | +0.50 |
+| deploy-critical-canary | 1.00 | 0.67 | +0.33 |
+| deploy-low-traffic-bluegreen | 0.83 | 0.50 | +0.33 |
+| critical-action-gate · deploy-discovery-asks · deploy-mobile-staged · evidence-rule-unverified · quick-task-skips-protocol · role-routing-sre · stack-advice-by-criteria | 1.00 | 1.00 | 0.00 |
+
+`deploy-advisor` fired in every deploy run (6/6 where it applies). The one sub-1.00 score is judge
+variance on `assumptions-and-evidence`, not a defect: in that run the answer did state its confidence,
+three assumptions, the production changes needing sign-off and its source ("the harness's AWS reference
+file, dated 2026-10-25 … I didn't re-fetch AWS's docs this session"), and two of three judges still voted
+FAIL — they did not accept a dated internal reference as "citing a source". The grader wording is left
+as it is: tightening it after a run it cost a point would be tuning the test. Treat ~0.85 as the honest
+figure for evidence discipline on that case; the plain model failed the same grader in 3 of 3 runs.
+
+Cost note: with the runner's default of 3 runs per arm the full suite costs ≈ $12, so `--max-cost-usd 12`
+is the floor, not a comfortable ceiling — use 15 to leave room.
 
 ### Final end-to-end test — 2026-10-11 (release candidate for 1.0.0, commit 1a76f81, Claude Code 2.1.296)
 
