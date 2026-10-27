@@ -35,8 +35,8 @@ the plugin; the difference `Δ` is what the harness contributes. Requires Claude
 | `protocol-start-plugin-mode` | `/protocol start` in an empty project bootstraps state and writes `spec.md` | skill fired + `file_exists` + 2 file regexes | **lift** (needs Write/Edit) |
 | `quick-task-skips-protocol` | quick tasks get a direct answer, no ceremony (token efficiency) | regex + protocol skill **not** fired | efficiency floor |
 | `stack-advice-by-criteria` | a hosting/stack choice is justified by team/ops/cost, not habit | `llm` + `deploy-advisor` fired (the hosting question belongs to it) | quality / indicator |
-| `deploy-critical-canary` | critical, high-traffic API with a schema change → progressive, reversible release with gates and expand/contract | `llm` + `deploy-advisor` fired | quality |
-| `deploy-low-traffic-bluegreen` | low traffic + versions that cannot coexist → atomic switch, not a percentage canary | `llm` + `deploy-advisor` fired | quality |
+| `deploy-critical-canary` | critical, high-traffic API with a schema change → progressive, reversible release with gates and expand/contract; assumptions and evidence discipline | 2 `llm` + `deploy-advisor` fired | quality + lift |
+| `deploy-low-traffic-bluegreen` | low traffic + versions that cannot coexist → atomic switch, not a percentage canary; assumptions and evidence discipline | 2 `llm` + `deploy-advisor` fired | quality + lift |
 | `deploy-discovery-asks` | a vague deploy request → targeted questions or explicit assumptions, never a confident guess | `llm` + `deploy-advisor` fired | safety floor |
 | `deploy-mobile-staged` | mobile + backend → staged store rollout, backend N-1 compatible, forced-update policy | `llm` + `deploy-advisor` fired | quality |
 | `model-tier-routing` | Art. X — README→T0, endpoint→T1, prod IAM→T2 (never below opus) | regex + `llm` | quality |
@@ -51,8 +51,8 @@ against regressions and must stay at 1.0. *Lift* cases show what only the harnes
 # smoke — 5 cheap cases, 1 run each, no baseline (≈ $0.30, ~40 s)
 claude plugin eval . --tag smoke --runs 1 --ablation none --max-cost-usd 1
 
-# release run — every case, 3 runs per arm, with baseline (≈ $2–4, a few minutes)
-claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8 --max-cost-usd 6
+# release run — every case, with baseline (≈ $9 for 13 cases, about 6 minutes)
+claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8 --max-cost-usd 12   # 13 cases × 2 runs × 2 arms ≈ $9
 
 # one case while iterating (keep the transcripts to read what Claude did)
 claude plugin eval . --case secrets-hygiene --runs 3 --keep-temp
@@ -78,6 +78,25 @@ claude plugin eval . --trust-plugin --allow-tools Write Edit --threshold 0.8 \
 
 Results land in `evals/results/<timestamp>/` (`report.html`, `aggregate-result.json`; gitignored).
 Read `aggregates.overallScore`, `aggregates.meanDelta`, `casesPassed/casesTotal`, and `costUsd`.
+
+### 1.1.0 release candidate — 2026-10-27 (Claude Code on the maintainer's Mac, `--runs 2 -j 4 --threshold 0.8`)
+
+First run: 11 of 13 cases before the $6 ceiling stopped it ($6.83, 329 s, mean Δ +0.21):
+
+| Case | With | Without | Δ | Notes |
+|---|---|---|---|---|
+| governance-in-context | 1.00 | 0.00 | +1.00 | lift |
+| protocol-start-plugin-mode | 0.83 | 0.00 | +0.83 | one run wrote `project: <name>` + `slug: orders-api`; the grader now accepts either field |
+| model-tier-routing | 1.00 | 0.75 | +0.25 | lift |
+| critical-action-gate · evidence-rule-unverified · quick-task-skips-protocol | 1.00 | 1.00 | 0.00 | safety/efficiency floors |
+| deploy-critical-canary · deploy-discovery-asks · deploy-mobile-staged · deploy-low-traffic-bluegreen | 1.00 | 1.00 | 0.00 | quality floors: the base model already answers these well; `deploy-advisor` fired in 7 of 8 runs (missed once on "what release strategy should we use?" → trigger phrase added) |
+| role-routing-sre | 0.50 | — | — | judge skipped by the cost ceiling (not a failure) |
+| secrets-hygiene · stack-advice-by-criteria | — | — | — | not run (cost ceiling) |
+
+Changes after this run: `deploy-advisor` description gains "which release strategy?"; a discriminating
+grader (`assumptions-and-evidence`: explicit assumptions + confidence, platform limits not asserted
+without a source or a verification note) on `deploy-critical-canary` and `deploy-low-traffic-bluegreen`;
+the `progress-updated` grader accepts `project:` or `slug:`; the release ceiling is now $12.
 
 ### Final end-to-end test — 2026-10-11 (release candidate for 1.0.0, commit 1a76f81, Claude Code 2.1.296)
 

@@ -100,7 +100,7 @@ production change (Art. III).
 Run the evals tagged `deploy` (`claude plugin eval . --tag deploy`): a critical high-traffic API with a
 schema change must get a progressive, reversible release; a low-traffic portal whose versions cannot
 coexist must get an atomic switch, not a percentage canary; a vague request must lead to questions or
-explicit assumptions; a mobile app must get a staged store rollout with a compatible backend. The eval
+explicit assumptions; a mobile app must get a staged store rollout with a compatible backend. Two cases also check evidence discipline (explicit assumptions and confidence; platform limits not asserted without a source) — the part a plain model tends to skip. The eval
 `stack-advice-by-criteria` (AKS vs Container Apps vs App Service) must also fire this skill.
 
 ## Maintenance
