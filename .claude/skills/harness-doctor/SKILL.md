@@ -27,7 +27,8 @@ Then:
    re-measuring with ad-hoc shell commands, which need approval and clutter the session.
 4. If the report shows `missing` or `empty` inventory lines (typical after moving, copying or
    unzipping the folder without its hidden `.claude/` directory), do not recreate those files by
-   hand: run `bash scripts/repair.sh` (or `scripts/install.sh --repair --test`) — it restores
+   hand: run `bash scripts/repair.sh` (or `scripts/install.sh --repair --test`; in an embedded install, run
+   `bash <harness-copy>/scripts/repair.sh "<this repo>"` from a complete copy of the harness) — it restores
    executable bits and state and says exactly where to restore the missing files from
    (`docs/INSTALLATION.md`, "Moving, copying, cloning or unzipping the harness").
 5. For the full PASS listing or an exit code for CI: `bash scripts/install.sh --check` in the harness

@@ -26,7 +26,7 @@ Effort: low | medium | high | xhigh. Size: S (≤ 1 h) · M (≤ half day) · L 
 
 ```
 - [ ] T-001 [P] <imperative title>
-      role: role-devops · tier: T1 · effort: medium · size: S · depends: — · req: FR-1
+      role: role-devops · tier: T1 · effort: medium · size: S · depends: — · req: FR-1 · repo: <name>-iac
       files: infra/modules/vpc/*
       done: VPC module validates and plans cleanly with the dev tfvars
       verify: terraform -chdir=infra/environments/dev validate && terraform -chdir=infra/environments/dev plan -out=tfplan

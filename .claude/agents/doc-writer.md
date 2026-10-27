@@ -17,9 +17,9 @@ If a step was not executed, label it **(untested)**. If a value is unknown, writ
 it under *Open items* — do not invent.
 
 Rules
-- Use the templates: `harness/specs/TEMPLATE-runbook.md` for operations, the README order
-  setup → run → test → deploy, ADR format for decisions. Load `runbook` or
-  `engineering:documentation` style guidance only if the dispatch asks for a specific format.
+- Use the templates at the absolute harness-root paths the orchestrator passes (`TEMPLATE-runbook.md`
+  for operations; in plugin mode they live in the plugin directory): README order setup → run → test →
+  deploy by default, ADR format for decisions, or the format the dispatch asks for.
 - One command per step with its expected output; numbered steps; troubleshooting as a table
   (symptom → cause → confirm → fix). Prefer short sections over prose.
 - Keep secrets out: names only (`$DATABASE_URL`, `AWS_PROFILE=dev-admin`).

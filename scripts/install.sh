@@ -21,8 +21,9 @@ install_settings() {
   mkdir -p "$T/.claude"
   [ "$NOHOOKS" = "--no-hooks" ] && DROP="hooks,$DROP"
   TMP="$(mktemp)"
-  if command -v jq >/dev/null 2>&1; then jq --arg d "$DROP" 'delpaths($d | split(",") | map([.]))' "$SRC" > "$TMP"
-  elif command -v python3 >/dev/null 2>&1; then python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [d.pop(k,None) for k in sys.argv[3].split(",")]; json.dump(d,open(sys.argv[2],"w"),indent=2)' "$SRC" "$TMP" "$DROP"
+  # The harness's own permission mode (acceptEdits) is a workspace choice: a host repository keeps its own.
+  if command -v jq >/dev/null 2>&1; then jq --arg d "$DROP" 'delpaths($d | split(",") | map([.])) | del(.permissions.defaultMode)' "$SRC" > "$TMP"
+  elif command -v python3 >/dev/null 2>&1; then python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); [d.pop(k,None) for k in sys.argv[3].split(",")]; d.get("permissions",{}).pop("defaultMode",None); json.dump(d,open(sys.argv[2],"w"),indent=2)' "$SRC" "$TMP" "$DROP"
   else cp "$SRC" "$TMP"; echo "  (jq/python3 not found: remove the model/effortLevel${NOHOOKS:+ and hooks} keys from the copied settings by hand)"; fi
   SRC="$TMP"
   local BLOCKS='"permissions" (allow/ask/deny), "env" and "hooks"' WROTE="permissions, env, hooks; model/effort left to you"
@@ -131,43 +132,75 @@ case "$1" in
     TARGET="$(cd "$TARGET" && pwd)"
     echo "Embedding IT Harness into $TARGET"
     mkdir -p "$TARGET/.claude" "$TARGET/harness"
-    cp -R "$HERE/.claude/agents" "$HERE/.claude/skills" "$HERE/.claude/hooks" "$TARGET/.claude/"
+    # copy_tree <src-dir> <dst-dir>: harness-owned files are replaced; a differing existing file is kept as <file>.bak first,
+    # so nothing of the user's is lost silently. Files the harness does not ship are never touched.
+    BAK=0
+    copy_tree() {
+      local S="$1" D="$2" f rel
+      mkdir -p "$D"
+      while IFS= read -r f || [ -n "$f" ]; do
+        rel="${f#"$S"/}"; mkdir -p "$D/$(dirname "$rel")"
+        if [ -f "$D/$rel" ] && ! cmp -s "$f" "$D/$rel"; then cp "$D/$rel" "$D/$rel.bak"; BAK=$((BAK+1)); fi
+        cp "$f" "$D/$rel"
+      done <<EOF_FILES
+$(find "$S" -type f | grep -v '/\.DS_Store$')
+EOF_FILES
+    }
+    copy_tree "$HERE/.claude/agents" "$TARGET/.claude/agents"
+    copy_tree "$HERE/.claude/skills" "$TARGET/.claude/skills"
+    copy_tree "$HERE/.claude/hooks"  "$TARGET/.claude/hooks"
     install_rules "$TARGET"
     cp "$HERE/scripts/inventory.txt" "$TARGET/.claude/skills/harness-doctor/scripts/inventory.txt"   # the doctor reads it from here when scripts/ is absent
     install_settings "$TARGET"
-    HAD_LESSONS=0; [ -f "$TARGET/harness/feedback/LESSONS.md" ] && HAD_LESSONS=1
-    for d in protocol specs restrictions guardrails context models loop feedback stack repos; do
-      cp -R "$HERE/harness/$d" "$TARGET/harness/"
+    for d in protocol guardrails context loop stack repos; do copy_tree "$HERE/harness/$d" "$TARGET/harness/$d"; done
+    # Files a project customizes are never overwritten: a newer harness copy lands next to them as .harness.new
+    for f in restrictions/critical-actions.txt restrictions/RESTRICTIONS.md models/routing.yaml models/MODEL-ROUTING.md; do
+      mkdir -p "$TARGET/harness/$(dirname "$f")"
+      if [ -f "$TARGET/harness/$f" ] && ! cmp -s "$HERE/harness/$f" "$TARGET/harness/$f"; then
+        cp "$HERE/harness/$f" "$TARGET/harness/$f.harness.new"; echo "  kept your harness/$f — the new version is beside it as $f.harness.new (merge, then delete it)"
+      else cp "$HERE/harness/$f" "$TARGET/harness/$f"; fi
     done
-    # The lessons log belongs to the project: start it empty instead of copying the harness's own entries.
-    [ "$HAD_LESSONS" -eq 1 ] || sed -n '1,/^## /p' "$HERE/harness/feedback/LESSONS.md" | sed '$d' > "$TARGET/harness/feedback/LESSONS.md"
+    # Templates only (never the workspace's own project specs); the lessons log belongs to the project.
+    mkdir -p "$TARGET/harness/specs/projects" "$TARGET/harness/feedback"
+    cp "$HERE"/harness/specs/TEMPLATE-*.md "$TARGET/harness/specs/"
+    [ -f "$TARGET/harness/specs/projects/README.md" ] || cp "$HERE/harness/specs/projects/README.md" "$TARGET/harness/specs/projects/"
+    cp "$HERE/harness/feedback/RETRO-TEMPLATE.md" "$TARGET/harness/feedback/"
+    [ -f "$TARGET/harness/feedback/LESSONS.md" ] || sed -n '1,/^## /p' "$HERE/harness/feedback/LESSONS.md" | sed '$d' > "$TARGET/harness/feedback/LESSONS.md"
     mkdir -p "$TARGET/harness/state"
     echo embedded > "$TARGET/harness/.install-mode"   # read by hooks and the doctor (inventory scope)
     cp "$HERE/harness/README.md" "$TARGET/harness/README.md"
     [ -f "$TARGET/harness/state/PROGRESS.md" ] || cp "$HERE/harness/state/PROGRESS.md" "$TARGET/harness/state/"
     [ -f "$TARGET/harness/state/DECISIONS.md" ] || printf '# Decisions (ADR-lite log)\n' > "$TARGET/harness/state/DECISIONS.md"
+    if [ -f "$TARGET/CONSTITUTION.md" ] && ! cmp -s "$HERE/CONSTITUTION.md" "$TARGET/CONSTITUTION.md"; then
+      cp "$TARGET/CONSTITUTION.md" "$TARGET/CONSTITUTION.md.bak"; BAK=$((BAK+1)); fi
     cp "$HERE/CONSTITUTION.md" "$TARGET/CONSTITUTION.md"
-    if [ -f "$TARGET/CLAUDE.md" ]; then
-      echo "  CLAUDE.md exists — harness router written as CLAUDE.harness.md; add '@CLAUDE.harness.md' to your CLAUDE.md"
-      cp "$HERE/CLAUDE.md" "$TARGET/CLAUDE.harness.md"
+    # Router: a CLAUDE.md that already is the harness router (imports the Constitution) is updated in place — re-running
+    # --into is how embedded installs upgrade. Any other CLAUDE.md is the project's own: the router goes beside it.
+    backup_router() { [ -f "$1" ] && ! cmp -s "$HERE/CLAUDE.md" "$1" && { cp "$1" "$1.bak"; BAK=$((BAK+1)); }; cp "$HERE/CLAUDE.md" "$1"; }   # an edited router is kept as .bak
+    if [ -f "$TARGET/CLAUDE.md" ] && ! grep -q '^@CONSTITUTION.md' "$TARGET/CLAUDE.md"; then
+      backup_router "$TARGET/CLAUDE.harness.md"
+      grep -q '^@CLAUDE.harness.md' "$TARGET/CLAUDE.md" && echo "  CLAUDE.md exists and imports CLAUDE.harness.md — router updated" \
+        || echo "  CLAUDE.md exists — harness router written as CLAUDE.harness.md; add the line '@CLAUDE.harness.md' to your CLAUDE.md"
     else
-      cp "$HERE/CLAUDE.md" "$TARGET/CLAUDE.md"
+      if [ -f "$TARGET/CLAUDE.harness.md" ]; then backup_router "$TARGET/CLAUDE.harness.md"; else backup_router "$TARGET/CLAUDE.md"; fi
     fi
+    [ "$BAK" -gt 0 ] && echo "  $BAK file(s) you had changed were saved as *.bak before being updated (diff, merge, then delete the .bak files)"
     install_gitignore "$TARGET"
     chmod +x "$TARGET"/.claude/hooks/*.sh "$TARGET"/.claude/skills/harness-doctor/scripts/validate.sh
-    echo "Done. Open Claude Code in $TARGET and run /harness-doctor, then /protocol start <slug> \"<brief>\"."
+    echo "Done. Open Claude Code in $TARGET and run /harness-doctor, then /protocol start <slug> \"<brief>\". Your permission mode was left unchanged."
     ;;
   --scaffold)
     DIR="${2:-}"; SLUG="${3:-}"
     [ -n "$DIR" ] || { echo "--scaffold needs a target directory and a project slug: scripts/install.sh --scaffold <dir> <slug>"; exit 1; }
     [ -n "$SLUG" ] || { echo "--scaffold: project slug missing (e.g. orders-api): scripts/install.sh --scaffold \"$DIR\" <slug>"; exit 1; }
-    case "$SLUG" in *[!A-Za-z0-9._-]*) echo "--scaffold: slug '$SLUG' may only contain letters, digits, '.', '_' and '-'"; exit 1 ;; esac
+    case "$SLUG" in *[!A-Za-z0-9._-]*|.*) echo "--scaffold: slug '$SLUG' may only contain letters, digits, '.', '_' and '-' and must not start with '.'"; exit 1 ;; esac
     mkdir -p "$DIR"
+    [ -z "$(ls -A "$DIR" 2>/dev/null)" ] || { echo "--scaffold: $DIR is not empty — the scaffold only writes into a new or empty directory (it would overwrite README.md, CLAUDE.md, .gitignore)"; exit 1; }
     cp -R "$HERE/templates/project-scaffold/." "$DIR/"
-    sed -i.bak "s/<slug>/$SLUG/g; s/<project-name>/$SLUG/g" "$DIR/CLAUDE.md" "$DIR/README.md" && rm -f "$DIR"/*.bak
-    mkdir -p "$HERE/harness/specs/projects/$SLUG"
-    echo "Scaffolded $DIR (slug $SLUG): CLAUDE.md pointer, README.md, .env.example, docs/adr/."
-    echo "Specs: workspace mode writes them to $HERE/harness/specs/projects/$SLUG/ (created now);"
+    sed -i.bak "s/<slug>/$SLUG/g; s/<project-name>/$SLUG/g" "$DIR/CLAUDE.md" "$DIR/README.md" && rm -f "$DIR/CLAUDE.md.bak" "$DIR/README.md.bak"
+    [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] || mkdir -p "$HERE/harness/specs/projects/$SLUG"   # not inside a plugin cache
+    echo "Scaffolded $DIR (slug $SLUG): CLAUDE.md pointer, README.md, .env.example, .gitignore, docs/adr/."
+    echo "Specs: workspace mode writes them to $HERE/harness/specs/projects/$SLUG/;"
     echo "       plugin or embedded mode creates $DIR/harness/specs/projects/$SLUG/ on /protocol start."
     ;;
   --plugin)

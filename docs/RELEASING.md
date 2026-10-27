@@ -19,7 +19,7 @@ git checkout -- harness/state/PROGRESS.md harness/state/DECISIONS.md harness/fee
 Keep a lesson worth publishing? Re-add it to `LESSONS.md` deliberately, as its own commit.
 
 The rendered PDF guide is a build output (`docs/build-guide.sh` → `docs/IT-Harness-Guide.pdf`),
-gitignored since commit 76d120c (pre-release), which removed it from the index; it is attached to each release.
+gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to each release.
 
 ## Checklist
 
@@ -40,7 +40,7 @@ gitignored since commit 76d120c (pre-release), which removed it from the index; 
    --max-cost-usd 12` (the full suite costs about $9; a lower ceiling stops it with partial results); no case below 0.8 and no negative `Δ`. Paste the summary table into the PR.
    Update the baseline table in `docs/TESTING.md` when numbers move.
 4. **Docs** — `README.md`, `docs/INSTALLATION.md` and `docs/GUIDE.md` mention the current version and
-   counts (skills, hooks, tests); `git grep -n "1\.2\.0"` shows every place to bump.
+   counts (skills, hooks, tests); `git grep -n "<previous version>"` (e.g. `1\.0\.0`) shows every place to bump — CHANGELOG, CONSTITUTION (versioned separately) and historical test evidence keep the old number on purpose.
 5. **Merge, tag, release** (the PDF guide is a build output, gitignored — it ships as a release asset):
    ```bash
    git switch main && git merge --ff-only develop     # or merge the release PR

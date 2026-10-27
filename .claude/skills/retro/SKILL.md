@@ -6,10 +6,11 @@ argument-hint: [slug]
 
 # /retro — feedback loop
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
-Argument: `$ARGUMENTS` (slug; defaults to the active project). Method:
+Argument: `$ARGUMENTS` (slug; defaults to the active project; with no project at all, run the
+retro on the session itself: the user's corrections and the audit log). Method:
 `harness/loop/FEEDBACK-LOOP.md`.
 
 1. Collect the user corrections you remember from this project (the most valuable input) and

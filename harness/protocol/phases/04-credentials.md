@@ -5,7 +5,7 @@ least-privileged credentials **before** development starts, so phase 5 never sta
 
 ## Steps
 
-1. From `plan.md` and `deployment.md` §12 (deployment identities), list every external dependency: cloud accounts, clusters, registries, databases,
+1. From `plan.md` and `deployment.md` §12 (deployment identities — copy them in), list every external dependency: cloud accounts, clusters, registries, databases,
    SaaS APIs (JIRA/Confluence/Trello, Datadog, Grafana, Splunk, Site24x7…), git remotes, package
    registries, VPN/bastions. Write `credentials.md` from `TEMPLATE-credentials.md`: one row per
    dependency with purpose, required scope/permission, how it will be provided (env var name,

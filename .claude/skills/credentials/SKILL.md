@@ -7,14 +7,15 @@ argument-hint: <slug> | recheck
 
 # /credentials — permissions, credentials and connections
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
 Argument: `$ARGUMENTS` (slug, or `recheck` for the active project). Phase guide:
 `harness/protocol/phases/04-credentials.md`.
 
-1. Build the inventory from `plan.md` (cloud accounts, clusters, registries, databases, SaaS
-   APIs, git remotes, package registries, VPN/bastions). Write `credentials.md` from
+1. Build the inventory from `plan.md` and, when it exists, `deployment.md` §12 (deployment
+   identities: OIDC roles, service principals, kube contexts) — cloud accounts, clusters, registries,
+   databases, SaaS APIs, git remotes, package registries, VPN/bastions. Write `credentials.md` from
    `harness/specs/TEMPLATE-credentials.md`: purpose, minimum scope, provided-via (name only),
    owner, read-only check command, status.
 2. Tell the user how to provide each credential out of band (SSO login commands, env var

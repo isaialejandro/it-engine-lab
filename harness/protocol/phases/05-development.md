@@ -9,8 +9,10 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
    (in progress) and set `PROGRESS.md: next` to its id. WIP = 1.
 2. Dispatch `implementer` with: the task block (id, description, done criteria, verification
    command), the role skill to load (`Skill` tool), the files it may touch, the relevant
-   conventions (`.claude/rules/` load automatically by path), and the model tier from `tasks.md`
-   passed as `model`. Ask for the output format: files changed · commands run with results ·
+   conventions (`.claude/rules/` load automatically by path), the model tier from `tasks.md` passed
+   as `model`, and the task's `effort:` stated in the prompt (the Agent tool has no effort
+   parameter; the sub-agent's frontmatter default applies otherwise). With several repositories,
+   state the task's `repo:` as the working directory. Ask for the output format: files changed · commands run with results ·
    open questions · evidence for done criteria.
 3. Read the summary. If the done criteria have evidence, run (or have `tester` run) the task's
    verification command yourself when it is cheap; otherwise trust the sub-agent's evidence but

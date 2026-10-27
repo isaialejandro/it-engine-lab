@@ -8,26 +8,27 @@
 # This file covers what prefixes cannot express: flags, targets, compound forms, and context.
 
 # ---- Filesystem destruction -------------------------------------------------------------------
-deny ::: (^|[;&| ])rm[ ]+(-[a-z]*r[a-z]*f|-[a-z]*f[a-z]*r|--recursive[ ]+--force|-r[ ]+-f)[ ]+(/|~|\$HOME|\.|\*|/\*|~/\*)([ ]|$) ::: recursive delete of root, home or the current directory
+deny ::: (^|[;&| ])rm[ ]+[^;&|]*(-[a-z]*r[a-z]*|--recursive)[^;&|]*[ ]["']?(/|~|\$HOME|\.|\*|/\*|~/\*)["']?([ ]|$) ::: recursive delete of root, home or the current directory
 deny ::: (^|[;&| ])rm[ ]+-[a-z]*r[a-z]*[ ]+/(bin|boot|etc|lib|lib64|opt|proc|root|sbin|sys|usr|var)([ /]|$) ::: recursive delete inside a system directory
 deny ::: (^|[;&| ])chmod[ ]+(-R[ ]+)?[0-7]*777[ ]+/([ ]|$) ::: world-writable permissions on root
-deny ::: (^|[;&| ])(mkfs|wipefs|shred)([ .]|$) ::: disk formatting or wiping
+deny ::: (^|[;&| ])(mkfs|wipefs|shred|fdisk|parted|sfdisk)([ .]|$) ::: disk formatting, partitioning or wiping
+deny ::: (^|[;&| ])dd[ ]+[^;&|]*of=/dev/ ::: writing raw bytes to a device
 deny ::: :\(\)[ ]*\{[ ]*:[ ]*\|[ ]*:[ ]*&[ ]*\}[ ]*;[ ]*: ::: fork bomb
 ask ::: (^|[;&| ])rm[ ]+-[a-z]*r ::: recursive delete
 ask ::: (^|[;&| ])find[ ]+.*(-delete|-exec[ ]+rm) ::: bulk delete through find
 ask ::: (^|[;&| ])truncate[ ]+-s[ ]*0 ::: truncating files
 
 # ---- Git history and remotes --------------------------------------------------------------------
-deny ::: (^|[;&| ])git[ ]+push[^;&|]*(--force($|[ ])|-f($|[ ])|\+[a-z0-9._/-]+:)[^;&|]*(main|master|release|prod) ::: force-push to a protected branch
+deny ::: (^|[;&| ])git[ ]+push[^;&|]*((--force($|[ ])|-f($|[ ]))[^;&|]*(^|[ :+])(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)|[ ]\+([^ :]*:)?(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)|(^|[ :+])(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)[^;&|]*(--force($|[ ])|-f($|[ ]))) ::: force-push to a protected branch
 ask ::: (^|[;&| ])git[ ]+push[^;&|]*(--force|-f($|[ ])|--force-with-lease) ::: force-push rewrites remote history
-ask ::: (^|[;&| ])git[ ]+(reset[ ]+--hard|clean[ ]+-[a-z]*f|checkout[ ]+--[ ]+\.|restore[ ]+\.|branch[ ]+-D|tag[ ]+-d|push[^;&|]*--delete|push[^;&|]*:[a-z]) ::: destructive git operation
+ask ::: (^|[;&| ])git[ ]+(reset[ ]+--hard|clean[ ]+-[a-z]*f|checkout[ ]+(--[ ]+)?\.([ ]|$)|restore[ ]+\.([ ]|$)|branch[ ]+-D|tag[ ]+-d|push[^;&|]*--delete|push[^;&|]*:[a-z]|stash[ ]+(drop|clear)) ::: destructive git operation
 ask ::: (^|[;&| ])git[ ]+(filter-branch|filter-repo|reflog[ ]+expire|gc[ ]+--prune) ::: history rewrite or garbage collection
 ask ::: (^|[;&| ])gh[ ]+(repo[ ]+delete|release[ ]+delete|pr[ ]+merge|api[^;&|]*-X[ ]*(DELETE|PUT|PATCH|POST)) ::: GitHub mutation through gh
 
 # ---- Infrastructure as Code -----------------------------------------------------------------------
-ask ::: (^|[;&| ])terraform[ ]+(apply|destroy|import|taint|untaint) ::: terraform mutation
-ask ::: (^|[;&| ])terraform[ ]+apply[^;&|]*-auto-approve ::: terraform apply without reviewing the plan
-deny ::: (^|[;&| ])terraform[ ]+destroy[^;&|]*-auto-approve ::: unattended terraform destroy
+ask ::: (^|[;&| ])terraform([ ]+-[a-z-]+(=[^ ]+)?)*[ ]+(apply|destroy|import|taint|untaint) ::: terraform mutation
+ask ::: (^|[;&| ])terraform([ ]+-[a-z-]+(=[^ ]+)?)*[ ]+apply[^;&|]*-auto-approve ::: terraform apply without reviewing the plan
+deny ::: (^|[;&| ])terraform([ ]+-[a-z-]+(=[^ ]+)?)*[ ]+destroy[^;&|]*-auto-approve ::: unattended terraform destroy
 ask ::: (^|[;&| ])terraform[ ]+state[ ]+(rm|mv|push|replace-provider) ::: terraform state surgery
 ask ::: (^|[;&| ])(tofu|terragrunt)[ ]+(apply|destroy|run-all[ ]+(apply|destroy)) ::: IaC mutation
 ask ::: (^|[;&| ])pulumi[ ]+(up|destroy|refresh|import) ::: pulumi mutation
@@ -42,7 +43,7 @@ deny ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|
 ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[ ]+(ns|namespace|pv|persistentvolume|pvc|persistentvolumeclaim|crd|customresourcedefinition|node) ::: deleting a high-impact Kubernetes resource
 ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+delete[^;&|]*--all ::: bulk Kubernetes delete
 ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+(drain|cordon|taint) ::: node availability change
-ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+(apply|create|replace|patch|edit|scale|rollout|exec|cp|port-forward|annotate|label) ::: cluster mutation or pod access
+ask ::: (^|[;&| ])kubectl([ ]+(-n|--namespace|--context|--kubeconfig|--cluster|--user|-s|--server)([ =][^ ;&|]+))*[ ]+(apply|create|replace|patch|edit|scale|rollout[ ]+(undo|restart|pause|resume)|exec|cp|port-forward|annotate|label|delete) ::: cluster mutation or pod access
 ask ::: (^|[;&| ])helm[ ]+(install|upgrade|uninstall|rollback|delete) ::: Helm release mutation
 ask ::: (^|[;&| ])(microk8s|minikube|kind|k3d)[ ]+(reset|delete|stop) ::: local cluster teardown
 
@@ -107,6 +108,18 @@ ask ::: (^|[;&| ])vercel[ ][^;&|]*--prod ::: Vercel production deploy
 ask ::: (^|[;&| ])az[ ]+((webapp|functionapp|containerapp|staticwebapp)[ ]+(deploy|up)([ ]|$)|(webapp|functionapp)[ ]+deployment[ ]+source[ ]+config-zip) ::: Azure deploy straight to an app
 ask ::: (^|[;&| ])doctl[ ]+apps[ ]+(create|update|delete) ::: DigitalOcean App Platform deploy or change
 ask ::: (^|[;&| ])nginx[ ]+-s[ ]+(reload|stop|quit) ::: reloading or stopping nginx changes live traffic
+
+# ---- Interpreters and secret values -------------------------------------------------------------------
+ask ::: (^|[;&| ])(python[23]?[ ]+-c|node[ ]+-e|ruby[ ]+-e|perl[ ]+-e)[ ] ::: interpreter one-liner can hide a critical action — show the code as a file or a plain command
+deny ::: (^|[;&| ])kubectl[^;&|]*get[ ]+secrets?[^;&|]*(-o[ =]|--output[ =]|jsonpath|yaml|json) ::: reading Kubernetes secret values; use names only or let the user provide them
+deny ::: (^|[;&| ])aws[^;&|]*(ssm[ ]+get-parameters?[^;&|]*--with-decryption|secretsmanager[ ]+get-secret-value) ::: reading AWS secret values
+deny ::: (^|[;&| ])az[ ]+keyvault[ ]+secret[ ]+(show|download|list-versions) ::: reading Azure Key Vault secret values
+deny ::: (^|[;&| ])gcloud[ ]+secrets[ ]+versions[ ]+access ::: reading GCP secret values
+deny ::: (^|[;&| ])vault[ ]+(kv[ ]+get|read)[ ] ::: reading Vault secret values
+deny ::: (^|[;&| ])gcloud[ ]+projects[ ]+delete ::: deleting a GCP project
+
+# ---- Executing piped or here-string input --------------------------------------------------------
+ask ::: \|[ ]*(sudo[ ]+(-[A-Za-z]+[ ]+)*)?(ba|z|da|k)?sh([ ]|$)|\|[ ]*(sudo[ ]+)?(python3?|perl|ruby|node)([ ]|$)|<<<[ ]* ::: executing piped or here-string input (download-and-run pattern)
 
 # ---- CI/CD, observability and SaaS -------------------------------------------------------------------
 ask ::: (^|[;&| ])(gh|glab)[ ]+(workflow[ ]+run|pipeline[ ]+run|release[ ]+create|secret[ ]+set|variable[ ]+set) ::: triggering CI or setting CI secrets

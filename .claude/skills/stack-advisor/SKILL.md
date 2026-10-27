@@ -6,7 +6,7 @@ argument-hint: "<project or component brief>"
 
 # /stack-advisor — stack selection
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
 Input: `$ARGUMENTS` plus the active spec if one exists. Method: `harness/stack/STACK-SELECTION.md`.
@@ -21,8 +21,9 @@ Input: `$ARGUMENTS` plus the active spec if one exists. Method: `harness/stack/S
    effort with the other choices · operational burden · lock-in/exit cost. Show the table.
 4. Facts that depend on the world as it is now (service limits, regional availability, pricing,
    versions) are verified by `researcher` against official docs — never recalled.
-5. Choose; "boring wins" on ties (what the team already operates). Write the decision table into
-   `plan.md` §3 when a project is active, and an ADR for any contentious choice.
+5. Choose; "boring wins" on ties (what the team already operates). Return the decision table for
+   `plan.md` §3 — in phase 3 the `planner` writes it (sole writer of `plan.md`); when `plan.md`
+   already exists, update §3 directly — and an ADR for any contentious choice.
 
 Output
 ```

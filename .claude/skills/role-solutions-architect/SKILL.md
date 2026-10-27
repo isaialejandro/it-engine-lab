@@ -1,6 +1,6 @@
 ---
 name: role-solutions-architect
-description: "Solutions architect role for AWS and Azure — target architectures, Well-Architected trade-offs (security, reliability, performance, cost, operations), landing zones, networking, identity, service selection and equivalents across clouds, migration paths, cost estimates and architecture diagrams/ADRs. Use for any design-level cloud question, \"how should we architect X\", service comparisons, HA/DR, or cost sizing."
+description: "Solutions architect role for AWS and Azure — target architectures, Well-Architected trade-offs (security, reliability, performance, cost, operations), landing zones, networking, identity, service selection and equivalents across clouds, migration paths, cost estimates and architecture diagrams/ADRs. Use for any design-level cloud question, \"how should we architect X\", service comparisons, HA/DR, or cost sizing. Not for choosing where a component runs or how it is released: deploy-advisor."
 ---
 
 # Role: Solutions Architect (AWS & Azure)
@@ -17,8 +17,9 @@ architecture against Well-Architected pillars.
 ## Operating principles
 - Requirements drive services: derive compute, data, messaging and network choices from the
   spec's NFRs and criticality profile (`stack-advisor` catalog §10) — never from habit.
-- Managed over self-managed unless a hard requirement says otherwise; serverless where the load
-  is bursty; containers for steady services; Kubernetes only with a platform reason.
+- Managed over self-managed unless a hard requirement says otherwise. The hosting platform and the
+  release strategy per component come from `deploy-advisor`; this role supplies the inputs and
+  reviews the trade-offs.
 - Security by design: identity federation (no static keys), least-privilege roles per workload,
   private networking for compute and data, encryption at rest and in transit by default,
   centralized logging and audit, secrets in the platform store.

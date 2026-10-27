@@ -8,13 +8,13 @@ prompt and after compaction, so the protocol survives long sessions and context 
 
 | # | Phase | Produces | Gate | Who confirms |
 |---|---|---|---|---|
-| 1 | Framing | `spec.md` | G1 scope + open questions resolved | user |
-| 2 | Validation | critic report appended to `spec.md` | G2 critic PASS, or residual risks accepted | critic → user |
-| 3 | Structuring | `plan.md`, `tasks.md` (ordered, sized, tiered) | G3 plan accepted | user (default after statement) |
-| 4 | Credentials | `credentials.md` (names, scopes, validation status) | G4 every connection green | credential-checker |
-| 5 | Development | code, commits, `PROGRESS.md` log | G5 all tasks done and verified individually | orchestrator |
-| 6 | Test & validation | `test-plan.md` results, review findings fixed | G6 checks green, no open critical findings | tester + critic/security-reviewer |
-| 7 | Finalization | docs, `runbook.md`, release, `LESSONS.md` entry | G7 handover done, retro recorded | user |
+| 1 | Framing | `spec.md` | G1 `spec.md` complete, no `[NEEDS CLARIFICATION]`, scope confirmed | user |
+| 2 | Validation | critic report appended to `spec.md` | G2 critic PASS / PASS WITH RISKS appended to the spec, risks accepted or mitigated | critic → user |
+| 3 | Structuring | `deployment.md` (when deployable), `plan.md`, `tasks.md` (ordered, sized, tiered) | G3 plan gates ticked or justified, `tasks.md` with tiers and verify commands, accepted (or default stated) | user (default after statement) |
+| 4 | Credentials | `credentials.md` (names, scopes, validation status) | G4 every connection green, or deferred with the blocked tasks marked | credential-checker |
+| 5 | Development | code, commits, `PROGRESS.md` log | G5 all tasks `[x]` with evidence, tree clean, pushes only under the plan's push rule, log updated | orchestrator |
+| 6 | Test & validation | `test-plan.md` results, review findings fixed | G6 every test-plan row resulted, required checks green, coverage at the plan's threshold, no open critical/high findings | tester + critic/security-reviewer |
+| 7 | Finalization | docs, `runbook.md`, release, `LESSONS.md` entry | G7 docs and runbook from evidence, release artifacts, dated `LESSONS.md` entry, hand-over acknowledged | user |
 
 Phase files: `phases/01-framing.md` … `phases/07-finalization.md`. Read **only** the current
 phase's file (Constitution Art. VI). The `/protocol` skill drives transitions.
@@ -39,8 +39,8 @@ phase's file (Constitution Art. VI). The `/protocol` skill drives transitions.
 ---
 project: <human name>        # "none" when idle
 slug: <kebab-case>           # folder under harness/specs/projects/
-phase: 1..7
-phase_status: in_progress | blocked | gate_pending | done
+phase: 0..7                  # 0 = idle (no project)
+phase_status: idle | in_progress | blocked | gate_pending | done
 gates: {G1: pending|passed|waived, ...}
 next: <one line, imperative>
 updated: YYYY-MM-DD

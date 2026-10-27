@@ -1,4 +1,4 @@
-# Phase 1 — Framing (Planteamiento)
+# Phase 1 — Framing
 
 Goal: turn the user's brief into a `spec.md` complete enough that phase 3 can plan without guessing.
 

@@ -92,7 +92,7 @@ Measured, repeatable versions of these checks live in [`docs/TESTING.md`](docs/T
 - [`CONSTITUTION.md`](CONSTITUTION.md) — the eleven rules everything else follows.
 - [`CHANGELOG.md`](CHANGELOG.md) — what changed in each version.
 
-Always-on cost: about 7,400 tokens per session (the rules, plus the names and one-line descriptions
+Always-on cost: about 6,000 tokens per session (the rules, plus the names and one-line descriptions
 of the skills and helpers). Everything else loads only when a task needs it.
 
 ## References

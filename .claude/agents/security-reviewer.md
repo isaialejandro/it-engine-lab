@@ -6,7 +6,6 @@ disallowedTools: Write, Edit, MultiEdit, NotebookEdit
 model: opus
 effort: medium
 maxTurns: 30
-memory: project
 color: orange
 ---
 

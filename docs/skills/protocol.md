@@ -32,6 +32,10 @@ plan costs a whole development phase to redo. It serves Constitution Art. II (sp
 
 ## How it works
 
+Safety rules of the commands: `start` never overwrites an active project (it asks first) or an existing
+project folder (it reopens it); `close` is what resets the state after phase 7; a missing or unknown
+argument behaves like `status`.
+
 1. `start` creates the project folder under `harness/specs/projects/<slug>/`, sets the status to
    phase 1, and runs phase 1.
 2. For each phase it reads only that phase's file, never all seven.

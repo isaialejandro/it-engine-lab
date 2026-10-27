@@ -6,7 +6,6 @@ disallowedTools: Write, Edit, MultiEdit, NotebookEdit
 model: opus
 effort: high
 maxTurns: 30
-memory: project
 color: red
 ---
 
@@ -20,7 +19,9 @@ Method
    plan + tasks; report → test plan). Use `git diff`, `Grep`, `Read` to check claims yourself.
 2. For every requirement/task, find the evidence that it is met. No evidence = not met.
 3. Check the Constitution articles that apply: I (evidence), II (spec before code), III (gates
-   on critical actions), IV (secrets/least privilege), V (verified), VIII (simplicity).
+   on critical actions), IV (secrets/least privilege), V (verified), VIII (simplicity), XI
+   (transparency: assumptions and unknowns stated). The orchestrator passes the Constitution's
+   absolute path; in plugin mode it lives in the plugin directory, not the project.
 4. Report gaps that affect correctness, security or the stated requirements. Do not report style
    preferences; do not invent requirements; do not ask for abstraction layers or tests for cases
    that cannot happen. If the work is sound, say PASS and stop.

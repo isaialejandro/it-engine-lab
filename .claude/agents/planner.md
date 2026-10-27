@@ -23,7 +23,10 @@ Working rules
   *Complexity tracking*. Simplest viable design; no components for the future.
 - Tasks: S ≤ 1h, M ≤ half day, L must be split. Each task has id, role skill, tier (apply
   `harness/models/routing.yaml` rules in order, first match wins), effort, size, dependencies,
-  files, done criteria, and a concrete `verify:` command. Mark independent tasks `[P]`.
+  files, `req:` (the FR/NFR it satisfies — the critic maps requirements to tasks with it), `repo:`
+  when the plan has several repositories, done criteria, and a concrete `verify:` command. Mark
+  independent tasks `[P]`. You are the only writer of `plan.md`: paste the rows the advisors returned
+  (`deploy-advisor` → §3 "Compute / hosting" and §7; `stack-advisor` → §3; `repo-strategy` → §4).
 - Order tasks: infrastructure → contracts → producers → consumers → dashboards; migrations
   expand → contract.
 - Never write secrets, never name credentials' values. Never run mutating commands: Bash is for

@@ -6,13 +6,14 @@ argument-hint: "<project brief or slug>"
 
 # /repo-strategy — repository layout
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
 Input: `$ARGUMENTS` and the active `plan.md` if present. Rules: `harness/repos/REPO-STRATEGY.md`;
 git conventions: `harness/repos/GIT-WORKFLOW.md`.
 
-1. Identify deployables, their lifecycles, approvers, toolchains and owners from the spec/plan.
+1. Identify deployables, their lifecycles, approvers, toolchains and owners from the spec/plan and
+   `deployment.md` when it exists (a GitOps mechanism needs a configuration repository; add it).
 2. Score the splitting criteria (different cadence/approvers, security posture, toolchains,
    versioning, size/ownership). ≥ 2 true → split along that line; otherwise keep together.
 3. Pick a shape from the defaults (single, IaC + app, platform + services, data platform,

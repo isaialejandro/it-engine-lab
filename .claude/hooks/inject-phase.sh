@@ -20,7 +20,8 @@ if [ -n "$PROMPT" ]; then
   P="$(printf '%s' "$PROMPT" | tr '\n' ' ')"
   hk_matches "$P" '(AKIA|ASIA)[0-9A-Z]{16}'                                  && add_kind "AWS access key"
   hk_matches "$P" '(aws_secret_access_key|secret[ _-]?(access[ _-]?)?key)[^A-Za-z0-9]{1,6}[A-Za-z0-9/+]{30,}' && add_kind "AWS secret key"
-  hk_matches "$P" '[^A-Za-z0-9/+][A-Za-z0-9/+]{40}([^A-Za-z0-9/+=]|$)' && hk_matches "$P" '(AKIA|ASIA|aws|secret)' && add_kind "AWS secret key"
+  P_NOSHA="$(printf '%s' "$P" | sed -E 's/([^A-Za-z0-9\/+])[0-9a-f]{40}([^A-Za-z0-9\/+=]|$)/\1<sha>\2/g')"   # drop git SHAs only, keep the rest
+  hk_matches "$P_NOSHA" '[^A-Za-z0-9/+][A-Za-z0-9/+]{40}([^A-Za-z0-9/+=]|$)' && hk_matches "$P" '(AKIA|ASIA|aws|secret)' && add_kind "AWS secret key"
   hk_matches "$P" '-----BEGIN [A-Z ]*PRIVATE KEY-----'                       && add_kind "private key"
   hk_matches "$P" '(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}' && add_kind "GitHub token"
   hk_matches "$P" 'glpat-[A-Za-z0-9_-]{20,}'                                 && add_kind "GitLab token"

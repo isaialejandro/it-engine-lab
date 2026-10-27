@@ -9,7 +9,7 @@ what loads when, and how the harness survives compaction and new sessions.
 | Source | When | Approx. cost | Policy |
 |---|---|---|---|
 | `CLAUDE.md` + `@CONSTITUTION.md` | every session | ~3.5K tokens | keep CLAUDE.md < 200 lines; everything else is on demand |
-| Skill descriptions (25 skills) | every session | ~1.5K | descriptions ≤ 250 chars; `disable-model-invocation` for user-only skills |
+| Skill descriptions (27 skills) | every session | ~2.7K | descriptions ≤ 700 chars (the listing truncates at 1,536); `disable-model-invocation` for user-only skills |
 | Sub-agent descriptions | every session | ~0.6K | one line each |
 | Session hook output | start / resume / compact | ~0.2K | ≤ 25 lines |
 | Prompt hook line | each prompt | ~40 | one line, only when a project is active |

@@ -51,7 +51,7 @@ Default: Terraform. CloudFormation/CDK when the organization already standardize
 |---|---|---|---|
 | Identity | IAM (roles, OIDC federation, IRSA/Pod Identity) | Entra ID, managed identities, workload identity | never static keys in CI |
 | Network | VPC, subnets, SG, NACL, Transit Gateway, PrivateLink | VNet, NSG, Private Link, Virtual WAN | private subnets for compute/data |
-| Compute | EC2, Lambda, ECS/Fargate, EKS | VM, Functions, Container Apps/App Service, AKS | |
+| Compute | (decided by `deploy-advisor` — equivalents listed in `deploy-advisor/references/platforms/aws.md` and `azure.md`) | | |
 | Object storage | S3 (versioning, lifecycle, lock) | Blob Storage (versioning, immutability) | backups versioned |
 | Relational DB | RDS/Aurora (PostgreSQL/MySQL), Multi-AZ | Azure Database for PostgreSQL/MySQL Flexible, SQL Database | automated backups + snapshot before prod deploys |
 | NoSQL / cache | DynamoDB, ElastiCache, DocumentDB | Cosmos DB, Azure Cache for Redis | |

@@ -58,9 +58,11 @@ production change (Art. III).
   sheet with sources, assumptions, decisions per component, environments, gates, data plan, rollback,
   prerequisites, cost, critical actions, deployment identities and "re-evaluate when" triggers.
 - The "Compute / hosting" row of `plan.md` §3 and the deployment summary in §7.
-- Tasks with model tiers (rollout configuration, pipeline stages, rollback job, analysis, drills),
-  `test-plan.md` rows for an abort test and a rollback drill, and runbook steps (deploy, promote,
-  abort, rollback).
+- Everything downstream is written into `deployment.md` and imported by the phase that creates each
+  file: its prerequisite tasks into `tasks.md` (planner, phase 3), identities into `credentials.md`
+  (phase 4), the abort test and rollback drill into `test-plan.md` (phase 6), and the deploy /
+  promote / abort / rollback steps into the runbook (phase 7). With no active project it prints the
+  design instead of writing files.
 
 ## How it fits the harness
 

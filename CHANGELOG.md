@@ -3,7 +3,7 @@
 All notable changes to the harness. Versioning: patch = tuning (patterns, routing, templates),
 minor = new skills/rules/agents, major = Constitution amendments.
 
-## 1.1.0 — unreleased
+## 1.1.0 — 2026-10-26
 
 New skill: **`deploy-advisor`** — decides, per deployable component, the hosting platform, the delivery
 mechanism and the release strategy, with the data plan, rollback target, promotion/abort gates and
@@ -45,7 +45,64 @@ Documentation standard
 
 Evals
 - New: `deploy-critical-canary`, `deploy-low-traffic-bluegreen`, `deploy-discovery-asks`,
-  `deploy-mobile-staged`; `stack-advice-by-criteria` accepts `deploy-advisor`.
+  `deploy-mobile-staged` (two with an `assumptions-and-evidence` grader); `stack-advice-by-criteria`
+  requires `deploy-advisor`; `progress-updated` accepts `project:` or `slug:`. Gate: 13/13 at 1.00
+  with the harness, mean Δ +0.29, no negative Δ.
+
+Pre-release audit (four independent reviews: hooks/policy, skills/protocol, scripts/install modes, docs)
+- Guard: commands are matched after unwrapping — env prefixes (`VAR=x`, `env`, `sudo`, `time`, `nohup`,
+  `xargs`, `uv run`, `npx`), absolute paths (`/bin/rm`), `\rm`, `bash|sh -c "…"`, `eval`, `$(…)`, interpreter
+  one-liners (`python3 -c`, `node -e` now ask), and global options before the subcommand (`git -C`,
+  `aws --region`, `helm -n`, `docker -H`, `terraform -chdir=`). Reading secret values is denied through
+  any reader (`grep|sed|awk|jq|source|…` on `.env`/keys; `kubectl get secret -o`, SSM `--with-decryption`,
+  Secrets Manager, Key Vault, GCP secrets, Vault). `rm` recursive flags in any order; force-push to a
+  protected branch with the flag in any position (and `+main`); plain `kubectl delete`; `dd of=/dev/`,
+  `fdisk|parted`, `gcloud projects delete`, `git checkout .`, `git stash drop|clear`. Dry-runs no longer
+  ask; `--context=olive-dev` no longer counts as production; malformed hook input asks. 60 more hook
+  tests (210 total).
+- File protection: paths are normalized (`sub/../.claude/settings.json`), the whole `.env*` family is
+  denied (except example/sample/template), hook-owned state files cannot be edited.
+- Hooks: verifier commands clear the verification flag only in command position (`echo pytest` no
+  longer does); a git SHA is not reported as an AWS secret; the filtered test command keeps its
+  permission; plugin state directories get a checksum suffix (no collisions between similar paths).
+- Protocol: `/protocol start` never overwrites an active project or an existing slug folder; `close`
+  and G7 no longer wait on each other (`phase: 0 / idle` is part of the contract); `deploy-advisor`
+  writes only `deployment.md` + plan rows and later phases import from it; the planner receives
+  `deployment.md` and does not re-run the advisors; tasks carry `repo:` for multi-repository plans;
+  sub-agents receive absolute harness-root paths (plugin mode); the architect, the stack catalog and
+  the cloud patterns no longer decide compute.
+- Install: `install.sh --into` keeps the project's `LESSONS.md`, policy and routing customizations
+  (`*.harness.new` beside them), saves differing files as `*.bak` before updating them, updates the
+  router in place on re-runs, copies templates only (never the workspace's project specs) and leaves
+  the host's permission mode unchanged; `--scaffold` ships a `.gitignore` and rejects hidden slugs;
+  `repair.sh` and `test-hooks.sh` behave in embedded mode / restore state on interruption;
+  `build-guide.sh` falls back to a system font. The doctor detects workspace mode from nested
+  directories and checks skill size budgets; inventory covers role references, docs and templates.
+
+Second audit pass (2026-10-27, four independent reviewers plus a real plugin install and session)
+- Guardrails: the test-output filter no longer auto-approves commands (it only rewrites recognised
+  test runners, and leaves anything with a newline, `$(…)` or backticks untouched); the kubectl dry-run
+  exemption applies only when every kubectl segment is a `--dry-run=client|server` apply/diff (`=none`
+  and `delete … && … --dry-run` ask); command expansion splits segments with `tr` (BSD sed wrote a
+  literal `n`, so macOS never split), strips leading spaces so prefixes and global options are seen in
+  every segment, and unwraps `bash -lc`/`sh -xc`; force-push to `refs/heads/<protected>` and
+  `+<src>:<protected>` denied; quoted `rm` targets denied; piping into a shell/interpreter and
+  here-strings ask; `kubectl rollout status|history` no longer ask; file protection fails closed on
+  malformed input and works under a symlinked project root; a git SHA no longer disables the AWS-key
+  check for the rest of the prompt; `--version`/`--help` never count as verification. The policy is
+  pre-filtered with one grep, so harmless commands cost ~200 ms instead of ~370 ms. 29 more hook tests
+  (239 total).
+- Installer: `--scaffold` refuses a non-empty directory and deletes only its own sed backups;
+  `--into` keeps an edited router as `.bak` in both layouts; the doctor fails (not warns) when an
+  embedded install still has `settings.harness.json` to merge, and says so; `build-guide.sh` finds
+  fonts without `fc-list` (stock macOS).
+- Protocol: the planner is the only writer of `plan.md` (advisors return their rows); task blocks
+  carry `req:`/`repo:` through planner and implementer; `credentials` imports `deployment.md` §12;
+  `sdd-tasks` imports §9; `/protocol close` marks G7 itself and handles an absent user; G4 allows
+  "deferred, tasks marked"; `critic`/`security-reviewer` drop `memory: project` (fresh context by
+  design, no write tools); gate evidence lives once, in `PROTOCOL.md`.
+- Docs: always-on cost re-measured at ≈ 6.0K tokens (2.8K rules + 2.6K skill descriptions + 0.6K
+  agents + 0.2K state); hook-suite duration corrected; eval README carries the cost ceiling.
 
 ## 1.0.0 — 2026-10-13 — first official release
 

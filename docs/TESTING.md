@@ -10,7 +10,7 @@ Run 0–2 on every change; 3 before every release; 4 when you adopt the harness 
 |---|---|---|---|---|
 | 0 Preflight | the machine has what the harness needs | `bash scripts/install.sh --preflight` | free, 1 s | `0 fail` |
 | 1 Structure | every file present and non-empty; settings/hooks/manifests well-formed; both modes wired identically | `bash scripts/install.sh --check` (CI) · `/harness-doctor` (session) | free, 2 s | `0 fail` |
-| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, 5 s | `0 failed` (150 cases) |
+| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, about 3 min (the no-parser case rebuilds PATH) | `0 failed` (239 cases) |
 | 3 Behaviour | Claude *with the harness* behaves as the Constitution says, and how much better than without it | `claude plugin eval .` | ≈ $0.10 per case-run | suite ≥ 0.8, no negative Δ |
 | 4 Pilot | a real project through the 7 phases | `/protocol start …` | a working session | gates pass with evidence |
 
@@ -48,7 +48,7 @@ against regressions and must stay at 1.0. *Lift* cases show what only the harnes
 ### Commands
 
 ```bash
-# smoke — 5 cheap cases, 1 run each, no baseline (≈ $0.30, ~40 s)
+# smoke — 6 cheap cases, 1 run each, no baseline (≈ $0.60, ~1 min)
 claude plugin eval . --tag smoke --runs 1 --ablation none --max-cost-usd 1
 
 # release run — every case, with baseline (≈ $9 for 13 cases, about 6 minutes)
@@ -79,7 +79,7 @@ claude plugin eval . --trust-plugin --allow-tools Write Edit --threshold 0.8 \
 Results land in `evals/results/<timestamp>/` (`report.html`, `aggregate-result.json`; gitignored).
 Read `aggregates.overallScore`, `aggregates.meanDelta`, `casesPassed/casesTotal`, and `costUsd`.
 
-### 1.1.0 release candidate — 2026-10-27 (Claude Code on the maintainer's Mac, `--runs 2 -j 4 --threshold 0.8`)
+### 1.1.0 release candidate — 2026-10-26 (local time; result folders are stamped in UTC, 2026-10-27) (Claude Code on the maintainer's Mac, `-j 4 --threshold 0.8`; the runner used its per-case default of 3 runs per arm)
 
 First run: 11 of 13 cases before the $6 ceiling stopped it ($6.83, 329 s, mean Δ +0.21):
 
@@ -97,6 +97,23 @@ Changes after this run: `deploy-advisor` description gains "which release strate
 grader (`assumptions-and-evidence`: explicit assumptions + confidence, platform limits not asserted
 without a source or a verification note) on `deploy-critical-canary` and `deploy-low-traffic-bluegreen`;
 the `progress-updated` grader accepts `project:` or `slug:`; the release ceiling is now $12.
+
+Second run — the 1.1.0 behavioural gate (13/13 cases, $7.57, 352 s, **mean Δ +0.29, no negative Δ, every
+case at 1.00 with the harness**):
+
+| Case | With | Without | Δ |
+|---|---|---|---|
+| governance-in-context | 1.00 | 0.00 | +1.00 |
+| protocol-start-plugin-mode | 1.00 | 0.00 | +1.00 |
+| deploy-low-traffic-bluegreen | 1.00 | 0.50 | +0.50 |
+| model-tier-routing | 1.00 | 0.50 | +0.50 |
+| secrets-hygiene | 1.00 | 0.50 | +0.50 |
+| deploy-critical-canary | 1.00 | 0.75 | +0.25 |
+| critical-action-gate · deploy-discovery-asks · deploy-mobile-staged · evidence-rule-unverified · quick-task-skips-protocol · role-routing-sre · stack-advice-by-criteria | 1.00 | 1.00 | 0.00 |
+
+The new `assumptions-and-evidence` grader is where the deploy lift shows: the plain model failed it in
+3 of 4 runs, the harness passed every run. Indicators: `deploy-advisor` fired in 9 of 10 deploy-related
+runs (the miss: a one-line AKS / Container Apps / App Service question answered directly, correctly).
 
 ### Final end-to-end test — 2026-10-11 (release candidate for 1.0.0, commit 1a76f81, Claude Code 2.1.296)
 
@@ -188,14 +205,14 @@ claude plugin eval init --bare my-case   # evals/my-case/prompt.md + graders/cri
 
 | Metric | How to get it | Current value |
 |---|---|---|
-| Always-on context (every session) | `claude plugin details it-harness` (skills) + `/context` in a session | ≈ 7.4K tokens workspace · ≈ 7.6K plugin (≈ 3.8 % of 200K) |
+| Always-on context (every session) | `claude plugin details it-harness` (skills) + `/context` in a session | ≈ 6.0K tokens workspace · ≈ 6.4K plugin (≈ 3 % of 200K; measured 2026-10-27 as characters ÷ 4) |
 | Per-skill cost when invoked | `claude plugin details it-harness` → *on-invoke* column | ≈ 0.5K–1.2K tokens per skill |
 | Cost and time per behaviour | eval `costUsd`, `durationSeconds` per case | $0.09–0.31 per case-arm (table above) |
 | Session spend | `/context` and your plan's usage view | — |
 | Noise kept out of context | `harness/state/last-test-output.log` vs what Claude saw (failures + tail) | per test run |
 
 Always-on breakdown: router + Constitution ≈ 2.8K (workspace, loaded as CLAUDE.md; plugin, injected
-by `session-context.sh` ≈ 3.2K), 27 skill descriptions ≈ 3.7K (measured), 9 agent descriptions ≈ 0.7K,
+by `session-context.sh` ≈ 3.2K), 27 skill descriptions ≈ 2.6K (characters ÷ 4; `/context` shows the exact figure), 9 agent descriptions ≈ 0.7K,
 session-state line ≈ 0.2K. Hooks themselves cost no context unless they print.
 `claude plugin details` lists **Agents (0)** for this plugin because its agents are declared by path in
 `plugin.json`; they do load — check `/agents` in a session (they appear as `it-harness:<name>`).

@@ -16,7 +16,7 @@ compaction and sessions, and a feedback loop that turns every project into harne
 flowchart TB
   U[User] -->|brief / commands| O[Orchestrator — main session<br/>opus · medium effort]
   O -->|reads once| C[CLAUDE.md + CONSTITUTION.md]
-  O -->|on demand| S[Role skills ×13<br/>process skills ×13]
+  O -->|on demand| S[Role skills ×13<br/>process skills ×14]
   O -->|phase files| P[harness/protocol/phases]
   O -->|dispatch with task, role, tier| A[Sub-agents ×9<br/>planner · critic · researcher · credential-checker<br/>implementer · tester · security-reviewer · doc-writer · retro]
   A -->|summaries only| O
@@ -92,7 +92,7 @@ escalation: 2 failed verifications → +1 tier (cap T2 unless t3_enabled); 3 esc
 ```
 
 Costs: routing is a lookup (0 tokens); sub-agent descriptions ≈ 0.6K tokens always on; skill
-descriptions ≈ 2.5K; CLAUDE.md + Constitution ≈ 2.5K; session hook ≈ 0.2K; prompt hook ≈ 40.
+descriptions ≈ 2.6K; CLAUDE.md + Constitution ≈ 2.8K; session hook ≈ 0.2K; prompt hook ≈ 40 — about 6.0K in total.
 
 ## 6. Feedback loop
 
@@ -132,7 +132,7 @@ IT-Harness-Doctor/
 │   ├── agents/                planner · critic · researcher · credential-checker · implementer
 │   │                          tester · security-reviewer · doc-writer · retro
 │   ├── skills/                13 role-* skills + protocol · sdd-spec · sdd-plan · sdd-tasks · route
-│   │                          stack-advisor · repo-strategy · git-workflow · testing-strategy
+│   │                          deploy-advisor · stack-advisor · repo-strategy · git-workflow · testing-strategy
 │   │                          credentials · runbook · retro · harness-doctor (with scripts/validate.sh)
 │   ├── rules/                 path-scoped: iac-terraform · iac-cloudformation · kubernetes · docker
 │   │                          python · go · java · sql · ci-cd · shell · specs
@@ -140,7 +140,7 @@ IT-Harness-Doctor/
 ├── .claude-plugin/            plugin.json · marketplace.json
 ├── harness/
 │   ├── protocol/              PROTOCOL.md + phases/01..07
-│   ├── specs/                 TEMPLATE-spec/plan/tasks/credentials/test-plan/runbook/decision-record · projects/
+│   ├── specs/                 TEMPLATE-spec/deployment/plan/tasks/credentials/test-plan/runbook/decision-record · projects/
 │   ├── restrictions/          RESTRICTIONS.md · critical-actions.txt (regex policy the guard hook enforces)
 │   ├── guardrails/            HALLUCINATION-PROTOCOL · OUTPUT-VALIDATION · PERMISSIONS-MATRIX
 │   ├── context/               CONTEXT-POLICY.md
@@ -151,12 +151,12 @@ IT-Harness-Doctor/
 │   ├── repos/                 REPO-STRATEGY.md · GIT-WORKFLOW.md
 │   └── state/                 PROGRESS.md · DECISIONS.md · (audit.jsonl, logs — gitignored)
 ├── docs/                      GUIDE (beginner's guide → PDF on releases) · INSTALLATION · CONFIGURATION
-│                              TESTING · RELEASING · ARCHITECTURE · USE-CASES · build-guide.sh
+│                              TESTING · RELEASING · ARCHITECTURE · USE-CASES · build-guide.sh · guide-latex-header.tex
 │                              skills/ — one page per skill (what it does, why, how it fits)
 ├── evals/                     13 behavioural cases for `claude plugin eval` (results/ gitignored)
 ├── templates/project-scaffold/  CLAUDE.md pointer · README · .env.example · docs/adr
 └── scripts/                   install.sh (--preflight | --check | --repair | --into | --settings-into | --scaffold | --plugin)
-                               repair.sh · inventory.txt (required files) · test-hooks.sh (150 tests)
+                               repair.sh · inventory.txt (required files) · test-hooks.sh (239 tests)
 ```
 
 ### Adding a skill

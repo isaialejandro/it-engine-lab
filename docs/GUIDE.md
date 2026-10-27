@@ -126,7 +126,7 @@ asking for proof.
 
 > **Technical Stuff:** Without `jq`, the harness falls back to Python, which every Mac and most
 > Linux machines have. Without either, the safety scripts cannot read what the AI is about to do,
-> so they refuse everything until you install `jq`. Better safe than silent.
+> so they ask you to confirm everything until you install `jq`. Better safe than silent.
 
 ### Path A — the plugin (recommended)
 
@@ -383,7 +383,7 @@ what you ask:
 | scope, planning, risks, status | the project manager |
 | screens, flows, accessibility | UX/UI |
 
-> **Technical Stuff:** Each role costs about thirty tokens until it is used; its full knowledge
+> **Technical Stuff:** Each role costs about a hundred tokens (its one-line description) until it is used; its full knowledge
 > loads only on demand. That is how thirteen roles fit in a conversation without crowding it.
 
 ### Helpers
@@ -460,7 +460,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 150 automatic checks run before every release.
+> answer — and they are tested: 239 automatic checks run before every release.
 
 ---
 

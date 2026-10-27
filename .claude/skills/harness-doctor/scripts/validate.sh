@@ -27,7 +27,10 @@ MODE="$(head -1 harness/.install-mode 2>/dev/null || true)"; [ -n "$MODE" ] || M
 [ -n "${CLAUDE_PLUGIN_ROOT:-}" ] && MODE=plugin
 # The /harness-doctor skill (--report) runs in the session's cwd; when that is not the harness root, the
 # harness is loaded as a plugin into another project (skill shells do not receive CLAUDE_PLUGIN_ROOT).
-[ "$REPORT" -eq 1 ] && [ "$PROJ" != "$ROOT" ] && [ ! -f "$PROJ/harness/.install-mode" ] && MODE=plugin
+# A cwd nested inside the harness (workspace/<repo>, docs/) is still the workspace, not a plugin install.
+if [ "$REPORT" -eq 1 ] && [ "$PROJ" != "$ROOT" ] && [ ! -f "$PROJ/harness/.install-mode" ]; then
+  case "$PROJ" in "$ROOT"/*) ;; *) MODE=plugin ;; esac
+fi
 
 echo "== IT Harness doctor @ $ROOT (mode: $MODE) =="
 
@@ -47,7 +50,7 @@ if [ -s "$INV" ]; then
   done < "$INV"
   FAIL=$((FAIL+inv_missing+inv_empty))
   if [ "$inv_missing" -eq 0 ] && [ "$inv_empty" -eq 0 ]; then ok "inventory: $inv_total/$inv_total required files present and non-empty"
-  else echo "FAIL inventory: $inv_missing missing, $inv_empty empty of $inv_total — run: bash scripts/repair.sh (see its output for how to restore)"; fi
+  else echo "FAIL inventory: $inv_missing missing, $inv_empty empty of $inv_total — run: bash scripts/repair.sh (embedded install: bash <harness-copy>/scripts/repair.sh \"$ROOT\")"; fi
 else
   bad "inventory file missing ($INV) — cannot verify completeness; restore the harness from git or the release bundle"
 fi
@@ -94,7 +97,7 @@ if [ -s .claude/settings.json ]; then
         else
           bad "hooks block could not be inspected (jq error) — check .hooks is an object of event -> array"
         fi
-        for ev in $(jq -r '.hooks | keys[]' .claude/settings.json); do
+        for ev in $(jq -r '(.hooks // {}) | keys[]' .claude/settings.json); do
           case " $KNOWN_EVENTS " in *" $ev "*) ;; *) bad "hooks: \"$ev\" is not a hook event (would never fire); valid: $KNOWN_EVENTS" ;; esac
         done
         for h in $(hook_scripts .claude/settings.json); do
@@ -105,7 +108,8 @@ if [ -s .claude/settings.json ]; then
         [ "$nb" -eq 0 ] && ok "settings.json hook commands are 'bash \"\$CLAUDE_PROJECT_DIR/...\"' (no exec bit needed; spaces safe)" \
           || bad "settings.json: $nb hook command(s) not in the form bash \"\$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh\" — a lost exec bit or a path with spaces silently disables them"
       else
-        warn "settings.json has no hooks block"
+        if [ -f .claude/settings.harness.json ]; then bad "settings.json has no hooks block — the guardrails are NOT active: merge the \"hooks\", \"permissions\" and \"env\" blocks from .claude/settings.harness.json into .claude/settings.json (written by install.sh --into), then re-run"
+        else bad "settings.json has no hooks block — the guardrails are NOT active; restore it from the harness (.claude/settings.json) or re-run install.sh --into"; fi
       fi
     else
       bad "settings.json is not valid JSON"
@@ -277,8 +281,10 @@ fi
 if have jq && [ -s .claude/settings.json ] && [ -s .claude/hooks/hooks.json ]; then
   a=$(hook_scripts .claude/settings.json | tr '\n' ' ')
   b=$(hook_scripts .claude/hooks/hooks.json | tr '\n' ' ')
-  [ "$a" = "$b" ] && ok "settings.json and hooks.json wire the same hook scripts" || bad "hook wiring differs — settings.json: [$a] hooks.json: [$b]"
-  ea=$(jq -r '.hooks | keys | join(" ")' .claude/settings.json); eb=$(jq -r '.hooks | keys | join(" ")' .claude/hooks/hooks.json)
+  if [ "$a" = "$b" ]; then ok "settings.json and hooks.json wire the same hook scripts"
+  elif [ -z "$a" ] && [ -f .claude/settings.harness.json ]; then bad "hooks not wired in settings.json — merge .claude/settings.harness.json into .claude/settings.json (hooks, permissions, env), then re-run"
+  else bad "hook wiring differs — settings.json: [$a] hooks.json: [$b]"; fi
+  ea=$(jq -r '(.hooks // {}) | keys | join(" ")' .claude/settings.json); eb=$(jq -r '(.hooks // {}) | keys | join(" ")' .claude/hooks/hooks.json)
   [ "$ea" = "$eb" ] && ok "settings.json and hooks.json cover the same events" || warn "hook events differ — settings.json: [$ea] hooks.json: [$eb]"
   jq -r '.hooks | to_entries[] | .value[]? | .hooks[]? | .command' .claude/hooks/hooks.json | grep -vq '^bash "\${CLAUDE_PLUGIN_ROOT}/' \
     && bad "hooks.json: every command must be bash \"\${CLAUDE_PLUGIN_ROOT}/.claude/hooks/<name>.sh\" (no exec bit needed; spaces safe)" \

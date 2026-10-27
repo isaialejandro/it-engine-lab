@@ -53,7 +53,7 @@ Quick / unit / deep per component; coverage threshold for core modules: NN %.
 
 ## 7. Operations
 
-Deployment per component (summary of `deployment.md` §1, written by `deploy-advisor`), monitoring/alerts,
+Deployment per component (summary of `deployment.md` §1 from `deploy-advisor`, imported by the planner), monitoring/alerts,
 backups, cost estimate (monthly, with the assumptions), access model.
 
 ## 8. Constitution gates (tick or justify)
@@ -61,7 +61,7 @@ backups, cost estimate (monthly, with the assumptions), access model.
 - [ ] **Simplicity** — fewest projects/services/components that satisfy the spec (Art. VIII)
 - [ ] **Anti-abstraction** — frameworks and cloud services used directly, no wrapper layers
 - [ ] **Integration-first testing** — contracts defined, real environments preferred over mocks
-- [ ] **Least privilege** — every credential in `credentials.md` has a minimal scope (Art. IV)
+- [ ] **Least privilege** — every external system in §3/§4 states the minimum scope it needs (validated in phase 4, `credentials.md`) (Art. IV)
 - [ ] **Cost** — estimate within the spec's ceiling; model tiers assigned in `tasks.md` (Art. X)
 - [ ] **Reversibility** — every irreversible step has a confirmation point and a rollback (Art. III)
 

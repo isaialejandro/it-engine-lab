@@ -8,18 +8,26 @@ set -u
 . "$(dirname "$0")/lib.sh"
 
 INPUT="$(cat)"
+hk_json_valid "$INPUT" || { hk_pretool_decision ask "IT Harness: the hook received malformed input and cannot inspect the file path"; exit 0; }
 # Fail closed: without a JSON parser the path cannot be inspected, so the edit must not pass silently.
 hk_have_json_parser || { hk_pretool_decision ask "$HK_NO_PARSER_MSG"; exit 0; }
 FILE="$(hk_json_get "$INPUT" .tool_input.file_path)"
 [ -n "$FILE" ] || FILE="$(hk_json_get "$INPUT" .tool_input.notebook_path)"
 [ -n "$FILE" ] || exit 0
 FILE="${FILE//\\//}"
+# Normalize: relative paths resolve against the project root; "..", "./" and symlinked directories are resolved
+# so that "sub/../.claude/settings.json" is seen as ".claude/settings.json".
+case "$FILE" in /*) ;; *) FILE="$HK_ROOT/$FILE" ;; esac
+FILE="$(hk_normpath "$FILE")"
+_d="$(cd "$(dirname "$FILE")" 2>/dev/null && pwd -P)" && FILE="$_d/$(basename "$FILE")"
+HK_ROOT="$(cd "$HK_ROOT" 2>/dev/null && pwd -P || printf '%s' "$HK_ROOT")"   # same physical form as FILE (symlinked roots)
 LOWER="$(hk_lower "$FILE")"
 BASE="$(basename "$LOWER")"
 
 # ---- deny -----------------------------------------------------------------------------------
 case "$BASE" in
-  .env|.env.local|.env.development|.env.staging|.env.production|.env.prod|.env.test)
+  .env.example|.env.sample|.env.template|.env.dist) ;;
+  .env|.env.*|.envrc)
     hk_pretool_decision deny "Editing '$FILE' is not allowed: environment files hold secrets. Update .env.example and ask the user to set real values."; exit 0 ;;
   *.pem|*.key|*.p12|*.pfx|*.jks|*.keystore|id_rsa|id_rsa.pub|id_ed25519|id_ed25519.pub|credentials.json|kubeconfig|kubeconfig.yaml|.netrc|.npmrc|.pypirc)
     hk_pretool_decision deny "Editing '$FILE' is not allowed: key material / credential store."; exit 0 ;;
@@ -33,6 +41,8 @@ case "$LOWER" in
     hk_pretool_decision deny "Editing inside '$FILE' is not allowed (VCS internals, tool caches or credential directories)."; exit 0 ;;
   */secrets/*|*/secret/*|*service-account*.json)
     hk_pretool_decision deny "'$FILE' looks like secret material. Secrets never live in files the agent writes."; exit 0 ;;
+  */harness/state/.unverified|*/harness/state/audit.jsonl|*/harness/state/last-test-output.log)
+    hk_pretool_decision deny "'$FILE' is hook-owned state (verification flag / audit log); it is cleared by running a real check, not by editing."; exit 0 ;;
 esac
 
 # ---- ask (harness governance files) ------------------------------------------------------------

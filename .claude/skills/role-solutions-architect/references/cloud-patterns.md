@@ -23,13 +23,15 @@ Verify limits, availability and prices in official docs before committing them t
 - Break-glass accounts documented and monitored.
 
 ## Compute decision
-| Shape of work | AWS | Azure |
-|---|---|---|
-| event-driven, bursty | Lambda + EventBridge/SQS | Functions + Event Grid/Service Bus |
-| steady web/API, few services | ECS Fargate / App Runner | Container Apps / App Service |
-| many services, platform team | EKS | AKS |
-| batch/data | Glue, EMR, Batch | Data Factory, Synapse/Databricks, Batch |
-| legacy / licensing | EC2 with autoscaling groups | VM Scale Sets |
+Where each component runs, how it is delivered and how it is released is decided by `deploy-advisor`
+(`deploy-advisor/references/platforms/INDEX.md`, `aws.md`, `azure.md`) together with the data plan and rollback.
+The architect supplies the inputs (criticality, load shape, integrations, residency) and reviews the result.
+| Shape of work | Typical outcome (for orientation only) |
+|---|---|
+| event-driven, bursty | serverless functions + managed messaging |
+| steady web/API, few services | managed containers without Kubernetes |
+| many services, platform team | managed Kubernetes |
+| batch/data | the cloud's batch/data services (Glue, EMR, Batch · Data Factory, Synapse/Databricks, Batch) |
 
 ## Data decision
 | Need | AWS | Azure |

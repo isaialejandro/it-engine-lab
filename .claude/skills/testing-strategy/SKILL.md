@@ -5,7 +5,7 @@ description: "Decide test depth (quick, unit, deep) per component from criticali
 
 # testing-strategy
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
 Depth matrix and per-technology checks: `references/depth-matrix.md` (read the rows you need).
@@ -25,7 +25,7 @@ Procedure
    real service cannot be used); contract tests from the API/event schemas; regression test for
    every bug fixed.
 5. Efficiency for code at scale: measure before optimizing — timings, `EXPLAIN ANALYZE`, memory,
-   image size, cold start, plan resource counts; record numbers in the test report; optimize the
+   image size, cold start, plan resource counts; record numbers in `test-plan.md` (efficiency table); optimize the
    top item only.
 6. Evidence rule: a row is passed only with the command output (or CI URL). `not run — reason`
    is honest; "passed" without output is not acceptable.

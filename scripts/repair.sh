@@ -54,7 +54,7 @@ INV=scripts/inventory.txt; [ -s "$INV" ] || INV=.claude/skills/harness-doctor/sc
 if [ ! -s "$INV" ]; then
   bad "no inventory file (scripts/inventory.txt or .claude/skills/harness-doctor/scripts/inventory.txt): the harness tree is incomplete"
   [ -d .claude ] || say "     .claude/ is missing entirely — the hidden directories did not travel with the folder."
-  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts   |   or the release archive from github.com/isaialejandro/IT-Harness-Doctor/releases"
+  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts/inventory.txt   |   or the release archive from github.com/isaialejandro/IT-Harness-Doctor/releases"
   exit 2
 fi
 say "mode: $MODE · inventory: $INV"
@@ -63,7 +63,7 @@ say "mode: $MODE · inventory: $INV"
 chmod +x .claude/hooks/*.sh scripts/*.sh 2>/dev/null || true
 chmod +x .claude/skills/*/scripts/*.sh 2>/dev/null || true
 [ -f docs/build-guide.sh ] && chmod +x docs/build-guide.sh 2>/dev/null
-nx=0; for h in .claude/hooks/*.sh .claude/skills/harness-doctor/scripts/validate.sh scripts/*.sh; do [ -x "$h" ] || nx=$((nx+1)); done
+nx=0; for h in .claude/hooks/*.sh .claude/skills/harness-doctor/scripts/validate.sh scripts/*.sh; do [ -e "$h" ] || continue; [ -x "$h" ] || nx=$((nx+1)); done
 [ "$nx" -eq 0 ] && ok "executable bits set on hooks and scripts" || bad "$nx scripts still not executable (read-only file system?)"
 
 # ---------------------------------------------------------------- 2. macOS quarantine (zip downloads)
@@ -122,7 +122,7 @@ else
   if [ -n "$(echo $LEFT)" ]; then
     say ""
     say "These files cannot be regenerated here — restore them from a complete copy of the harness:"
-    say "  a) tracked in git:        git checkout HEAD -- .claude .claude-plugin scripts harness   (or: bash scripts/repair.sh --from-git)"
+    say "  a) tracked in git:        git checkout HEAD -- $(echo $LEFT)   (only the missing files; or: bash scripts/repair.sh --from-git)"
     say "  b) from another copy:     cp -R \"/path/to/complete/harness/.claude\" \"/path/to/complete/harness/.claude-plugin\" \"$ROOT/\""
     say "  c) from a release archive: https://github.com/isaialejandro/IT-Harness-Doctor/archive/refs/tags/v<version>.tar.gz"
     say "Then run again: bash scripts/repair.sh"
@@ -166,13 +166,14 @@ ok "runtime state present (harness/state/)"
 # ---------------------------------------------------------------- 6. validate (+ hook tests)
 say ""
 if [ -x .claude/skills/harness-doctor/scripts/validate.sh ]; then
-  bash .claude/skills/harness-doctor/scripts/validate.sh "$ROOT" | tail -n 12
+  bash .claude/skills/harness-doctor/scripts/validate.sh "$ROOT" | grep -E '^(FAIL|WARN)|^== '   # every FAIL/WARN, never cut
   vrc=${PIPESTATUS[0]}
 else
   bad "validator missing: .claude/skills/harness-doctor/scripts/validate.sh"; vrc=1
 fi
 trc=0
-if [ "$RUN_TESTS" -eq 1 ]; then
+if [ "$RUN_TESTS" -eq 1 ] && [ "$MODE" = embedded ]; then say "hook tests: not shipped in embedded installs (run them in the harness repository)"
+elif [ "$RUN_TESTS" -eq 1 ]; then
   say ""
   if have jq; then bash scripts/test-hooks.sh | tail -n 5; trc=${PIPESTATUS[0]}
   else warn "jq not installed: scripts/test-hooks.sh needs it (brew install jq / apt install jq)"; fi

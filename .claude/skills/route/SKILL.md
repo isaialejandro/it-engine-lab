@@ -6,13 +6,13 @@ argument-hint: <task-id | "description"> [T0|T1|T2|T3] [low|medium|high|xhigh]
 
 # /route — model tier lookup and override
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
 Arguments: `$ARGUMENTS`.
 
 1. Read `harness/models/routing.yaml`. If a task id is given, read its block from the active
-   project's `tasks.md`; otherwise classify the description by `type`, `size`, `criticality` and
+   project's `tasks.md` (unknown id → list the existing ids and write nothing); otherwise classify the description by `type`, `size`, `criticality` and
    `touches` (critical touches list).
 2. Walk the `rules` in order; the first match gives tier + effort. Show the matched rule id and
    the reason in one line.
@@ -20,9 +20,10 @@ Arguments: `$ARGUMENTS`.
    and append a line to `harness/state/DECISIONS.md` (`route override: <task> <from>→<to>:
    <reason>`). Respect `escalation.cap` and `t3_enabled`; T3 requires the user's explicit OK.
 4. Remind the escalation ladder when relevant: 2 failed verifications → +1 tier; 3 escalations in a
-   project → stop and re-plan.
+   project → stop and ask the user (re-plan if the failures point at the plan).
 5. Session-level controls (tell the user, do not run them silently): `/model <alias>`,
-   `/effort <level>`, `/model opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL`, `availableModels`.
+   `/effort <level>`, `/model opusplan`, `CLAUDE_CODE_SUBAGENT_MODEL` (warn: it also downgrades the
+   planner, critic and security reviewer), `availableModels`.
 
 Output format:
 ```

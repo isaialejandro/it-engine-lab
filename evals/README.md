@@ -6,7 +6,7 @@ the harness so the report shows what the harness adds (`Δ`).
 
 ```bash
 claude plugin eval . --tag smoke --runs 1 --ablation none --max-cost-usd 1     # quick
-claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8             # release
+claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8 --max-cost-usd 12   # release (≈ $9)
 ```
 
 What each case measures, the latest baseline, and how to write new cases: [`docs/TESTING.md`](../docs/TESTING.md).

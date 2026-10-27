@@ -151,7 +151,7 @@ load. If the repository already has `.claude/settings.json`, the installer write
 
 | You see | Why | Do this |
 |---|---|---|
-| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/IT-Harness-Doctor#v1.0.0`); if the repository is private, you need access to it |
+| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/IT-Harness-Doctor#v1.1.0`); if the repository is private, you need access to it |
 | `claude plugin validate` warns `CLAUDE.md at the plugin root is not loaded` | expected — plugins never load that file; the harness adds the rules itself at session start | nothing |
 | `claude plugin details it-harness` shows `Agents (0)` | a display quirk; the helpers are declared by path | `/agents` in a session lists all nine |
 | In plugin mode Claude says it has no Constitution | an old build added the rules as one big block, which Claude Code cuts to a 2 KB preview | `claude plugin update …`; the doctor must list three `session-context.sh` blocks |

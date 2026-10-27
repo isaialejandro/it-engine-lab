@@ -137,7 +137,7 @@ and `CLAUDE_PLUGIN_DATA`, which Claude Code sets.
 One rule per line: `deny ::: <extended regex> ::: <reason>` or `ask ::: <regex> ::: <reason>`
 (case-insensitive, matched against the whole Bash command; separator is space-three-colons-space).
 `deny` cancels and returns the reason to Claude; `ask` forces the confirmation prompt even when an
-allow rule matches. 67 rules ship (13 deny, 54 ask). A project can override the file by keeping its own copy at the
+allow rule matches. 96 rules ship (20 deny, 76 ask). A project can override the file by keeping its own copy at the
 same path (plugin mode reads the project copy first). Add a `guard` line to `scripts/test-hooks.sh`
 for every new rule.
 
@@ -169,7 +169,7 @@ Workspace/embedded: `/<name>`. Plugin: `/it-harness:<name>`.
 | `scripts/install.sh --settings-into <repo>` | plugin mode, once per project: permissions (incl. `defaultMode: acceptEdits`) + env, the 11 path-scoped rules (never overwriting yours) and the runtime `.gitignore` entries; leaves hooks to the plugin and model/effort to you; re-running is safe |
 | `scripts/install.sh --scaffold <dir> <slug>` | new project folder from the template |
 | `scripts/install.sh --plugin` | plugin install commands and notes |
-| `scripts/test-hooks.sh` | 150 guardrail tests (needs jq) |
+| `scripts/test-hooks.sh` | 239 guardrail tests (needs jq) |
 | `.claude/skills/harness-doctor/scripts/validate.sh [root] [--report]` | validator; `--report` = FAIL/WARN only, always exit 0 |
 | `claude plugin eval .` | behavioural suite — flags in `docs/TESTING.md` |
 

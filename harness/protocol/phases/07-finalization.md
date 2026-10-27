@@ -24,10 +24,11 @@ the next project (Constitution Art. IX).
    fired. Append to `harness/feedback/LESSONS.md`; propose
    concrete patches (CLAUDE.md line, skill reference, hook pattern, routing rule). Patches to the
    harness are applied only with the user's confirmation.
-7. Close `PROGRESS.md`: `phase: 7, phase_status: done`, final log entry, then reset
-   `project: none` once the user acknowledges the hand-over.
+7. Close `PROGRESS.md`: `phase: 7, phase_status: done`, final log entry, then `/protocol close`
+   once the user acknowledges the hand-over (absent user: state the default and close).
 
 ## Gate G7
 
 - Docs and runbook exist and were generated from evidence; release artifacts exist (tag, notes);
-  `LESSONS.md` has a dated entry for this project; `PROGRESS.md` closed.
+  `LESSONS.md` has a dated entry for this project; the final log line is in `PROGRESS.md` (`close`
+  then resets it to idle).

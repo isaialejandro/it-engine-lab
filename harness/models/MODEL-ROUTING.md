@@ -54,7 +54,9 @@ frontmatter, per skill with `effort:`, per session with `/effort`.
 
 - `/route <task-id> <tier>` edits the tier in `tasks.md` and records why.
 - `/model <alias>` changes the main session; `/effort <level>` the thinking budget.
-- `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` forces one model for all sub-agents (cost cap for a session);
+- `CLAUDE_CODE_SUBAGENT_MODEL=sonnet` forces one model for all sub-agents (cost cap for a session) —
+  it also pushes `planner`, `critic` and `security-reviewer` below opus, against Art. X; use it only
+  for sessions without planning, review or security work;
   `availableModels` in settings caps what can be selected at all.
 - `--max-budget-usd` on `claude -p` runs caps spend for unattended work.
 

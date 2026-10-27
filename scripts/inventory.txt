@@ -45,6 +45,30 @@ CONSTITUTION.md
 .claude/skills/role-project-manager/SKILL.md
 .claude/skills/role-ux-ui/SKILL.md
 
+
+# Role-skill references (loaded on demand)
+.claude/skills/role-data-analyst/references/analysis-workflow.md
+.claude/skills/role-data-engineer/references/data-quality.md
+.claude/skills/role-data-engineer/references/pipeline-architecture.md
+.claude/skills/role-data-scientist/references/ml-lifecycle.md
+.claude/skills/role-developer/references/go-and-jvm.md
+.claude/skills/role-developer/references/python-services.md
+.claude/skills/role-devops/references/ci-cd.md
+.claude/skills/role-devops/references/iac-and-containers.md
+.claude/skills/role-devsecops/references/secrets-and-supply-chain.md
+.claude/skills/role-devsecops/references/security-checklists.md
+.claude/skills/role-project-manager/references/delivery-framework.md
+.claude/skills/role-project-manager/references/risk-and-stakeholders.md
+.claude/skills/role-software-engineer/references/design-and-review.md
+.claude/skills/role-solutions-architect/references/cloud-patterns.md
+.claude/skills/role-solutions-architect/references/well-architected.md
+.claude/skills/role-sre/references/autoscaling-lab.md
+.claude/skills/role-sre/references/kubernetes-autoscaling.md
+.claude/skills/role-sre/references/slo-and-incidents.md
+.claude/skills/role-sysadmin/references/host-operations.md
+.claude/skills/role-sysadmin/references/linux-hardening.md
+.claude/skills/role-sysops/references/day2-operations.md
+
 # Process skills (14)
 .claude/skills/protocol/SKILL.md
 .claude/skills/sdd-spec/SKILL.md
@@ -142,6 +166,9 @@ harness/specs/TEMPLATE-runbook.md
 harness/specs/TEMPLATE-decision-record.md
 harness/specs/TEMPLATE-deployment.md
 harness/state/PROGRESS.md
+harness/state/DECISIONS.md
+harness/README.md
+harness/specs/projects/README.md
 
 # Scripts and templates (workspace/plugin only)
 [ws] scripts/install.sh
@@ -149,6 +176,18 @@ harness/state/PROGRESS.md
 [ws] scripts/repair.sh
 [ws] templates/project-scaffold/CLAUDE.md
 [ws] templates/project-scaffold/README.md
+[ws] templates/project-scaffold/.env.example
+[ws] templates/project-scaffold/.gitignore
+[ws] templates/project-scaffold/docs/adr/ADR-000-template.md
+[ws] docs/build-guide.sh
+[ws] docs/guide-latex-header.tex
+[ws] docs/GUIDE.md
+[ws] docs/INSTALLATION.md
+[ws] docs/CONFIGURATION.md
+[ws] docs/ARCHITECTURE.md
+[ws] docs/TESTING.md
+[ws] docs/RELEASING.md
+[ws] docs/USE-CASES.md
 
 # Skill documentation (one page per skill is enforced by the doctor)
 [ws] docs/skills/README.md

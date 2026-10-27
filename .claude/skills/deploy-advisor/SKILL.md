@@ -6,7 +6,7 @@ argument-hint: "[design|assess] <slug or component brief>"
 
 # /deploy-advisor — platform, mechanism and release strategy
 
-> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/`) always live in the project.
+> Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 Modes: **design** (phase 3, default) · **assess** (an existing system: risks and evolution). Input:
 `$ARGUMENTS` + the active spec/plan. Decide per deployable component.
@@ -26,10 +26,11 @@ Modes: **design** (phase 3, default) · **assess** (an existing system: risks an
    with a time target, promotion and abort gates with metrics, prerequisites, extra cost.
 7. **Present** recommendation + one alternative, a trade-off paragraph and the confidence level; get
    confirmation; write an ADR when contested or criticality ≥ high.
-8. **Write** `harness/specs/projects/<slug>/deployment.md` (from `TEMPLATE-deployment.md`), the
-   "Compute / hosting" row of `plan.md` §3 and §7, tasks with tiers (rollout config, pipeline stages,
-   rollback job, analysis, drills), `test-plan.md` rows (abort, rollback drill), runbook steps
-   (deploy/promote/abort/rollback), deployment identities for `credentials.md`.
+8. **Write** `harness/specs/projects/<slug>/deployment.md` (from `TEMPLATE-deployment.md`); return
+   the "Compute / hosting" row (`plan.md` §3) and the §7 summary — the `planner` writes `plan.md` in
+   phase 3 (sole writer); if `plan.md` already exists (`assess`), update those two places directly.
+   Later phases import from `deployment.md`: §9 → `tasks.md`, §12 → `credentials.md`, §8 →
+   `test-plan.md`, deploy/promote/abort/rollback → the runbook. No slug → print instead of writing.
 
 Output
 ```

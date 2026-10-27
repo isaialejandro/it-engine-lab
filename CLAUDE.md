@@ -34,10 +34,10 @@ and you follow the 7-phase protocol for any project. The Constitution below is b
 |---|---|---|---|
 | 1 | Framing | `spec.md` | user confirms scope and open questions |
 | 2 | Validation | critic review in `spec.md` | critic PASS or accepted residual risk |
-| 3 | Structuring | `plan.md` + `tasks.md` (tiered) | user confirms (or default after stating) |
-| 4 | Credentials | `credentials.md` (names + status) | every connection validated green |
+| 3 | Structuring | `plan.md` + `tasks.md` (tiered) (+ `deployment.md` when deployable) | user confirms (or default after stating) |
+| 4 | Credentials | `credentials.md` (names + status) | connections green (or deferred, tasks marked) |
 | 5 | Development | code + commits per task | all tasks done, PROGRESS updated |
-| 6 | Test & validation | test report + review findings | checks green, findings fixed |
+| 6 | Test & validation | `test-plan.md` results + review findings | checks green, findings fixed |
 | 7 | Finalization | docs/runbook, release, `/retro` | LESSONS appended, handover done |
 
 Phase details: `harness/protocol/phases/0N-*.md` (read only the current phase).
@@ -82,7 +82,7 @@ Critical/prod/IAM work never below T2. Override with `/route`.
 ## Where things live
 
 `harness/state/` PROGRESS.md · DECISIONS.md · audit.jsonl (gitignored)
-`harness/specs/projects/<slug>/` spec.md · plan.md · tasks.md · credentials.md · test-plan.md · runbook.md
+`harness/specs/projects/<slug>/` spec.md · deployment.md · plan.md · tasks.md · credentials.md · test-plan.md · runbook.md
 `harness/restrictions/` critical actions · `harness/guardrails/` hallucination & validation protocols
 `harness/models/` routing · `harness/context/` context policy · `harness/loop/` agent & feedback loops
 `harness/feedback/LESSONS.md` append-only lessons · `docs/` guide, architecture, installation

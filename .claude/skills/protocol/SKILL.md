@@ -21,20 +21,21 @@ project. If `harness/state/PROGRESS.md` does not exist yet (plugin mode, first p
 
 ## Commands
 
-- `start <slug> "<brief>"` — create `harness/specs/projects/<slug>/` from the templates
-  (`spec.md` first; others when their phase begins), set `project`, `slug`, `phase: 1`,
+- `start <slug> "<brief>"` — an active project in `PROGRESS.md`? ask before setting it aside (files
+  stay, log the switch). The slug folder exists? open it, never recreate. Else create it from the
+  templates (`spec.md` first; others when their phase begins), set `project`, `slug`, `phase: 1`,
   `phase_status: in_progress`, `next: draft spec`, log the start, then run phase 1.
-- `status` — print the frontmatter, the gate table, the open tasks (first 5 from `tasks.md`) and
-  the next action. No files are changed.
-- `next` — verify the current phase's gate (artifact exists + checks ran + confirmation if the
-  gate needs it). If passed: mark `gates.G<n>: passed`, increment `phase`, set `next`, log, and
-  run the new phase's file. If not: set `phase_status: gate_pending|blocked` and say exactly what
-  is missing.
+- `status` — frontmatter, gate table, first 5 open tasks, next action. Changes nothing.
+- `next` — verify the phase's gate (artifact + checks + confirmation when required). Passed: mark
+  `gates.G<n>: passed`, increment `phase`, set `next`, log, run the new phase file. Not passed: set
+  `phase_status: gate_pending|blocked` and say exactly what is missing.
 - `<phase-number>` — jump to a phase (only backwards, for amendments; record the reason in
   `DECISIONS.md`).
 - `block "<reason>"` — set `phase_status: blocked`, `next: <what unblocks>`, log; stop.
-- `close` — only from phase 7 with G7 passed: final log line, `project: none`, `phase: 0`,
-  `phase_status: idle`.
+- `close` — phase 7 only: checks G7 (docs + runbook from evidence, release artifacts, a dated
+  `LESSONS.md` entry) and marks `gates.G7: passed` itself, then — after the user acknowledges the
+  hand-over, or by default when the user is absent (state it) — final log line, `project: none`,
+  `slug: none`, `phase: 0`, `phase_status: idle`. `next` at phase 7 runs `close`. No or unknown argument → `status` + this list.
 
 ## Running a phase
 
@@ -49,12 +50,5 @@ project. If `harness/state/PROGRESS.md` does not exist yet (plugin mode, first p
 
 ## Gate checklist (apply at `next`)
 
-| Gate | Evidence required |
-|---|---|
-| G1 | `spec.md` complete, no `[NEEDS CLARIFICATION]`, user confirmed scope |
-| G2 | critic verdict PASS / PASS WITH RISKS (risks accepted or mitigated) appended to spec |
-| G3 | `plan.md` gates ticked/justified, `tasks.md` with tiers + verify commands, user confirmed or default stated |
-| G4 | every `credentials.md` row green or deferred with blocked tasks marked |
-| G5 | all tasks `[x]` with evidence, tree clean, log updated |
-| G6 | test-plan rows all resulted, required checks green, no open critical/high findings |
-| G7 | docs + runbook from evidence, release artifacts, `LESSONS.md` entry, `PROGRESS.md` closed |
+The evidence each gate needs is the Gate column of the phase table in `harness/protocol/PROTOCOL.md`
+(G1–G7); read the row for the gate you are closing and quote the evidence in `PROGRESS.md`.
