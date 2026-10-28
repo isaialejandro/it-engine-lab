@@ -86,8 +86,15 @@ you already have, and can be run again safely. Start a new session; the doctor n
 Step 3 in each project — it only copies what is missing) · `claude plugin uninstall
 it-harness@it-harness-marketplace`.
 
+> **An update applies when Claude Code restarts.** A session that is already open keeps the version
+> it loaded at startup, so the first line of `/it-harness:harness-doctor` is how you confirm the
+> update took effect — it names the version it is checking.
+
 > **Technical Stuff:** A plugin can carry skills, helpers and hooks, but Claude Code does not read
-> permission rules or rule files from a plugin — that is why Step 3 exists. The harness's rules and
+> permission rules or rule files from a plugin — that is why Step 3 exists. `claude plugin details`
+> reports `Agents (0)` for this plugin: it does not count agents declared as `.md` paths in
+> `plugin.json`, which is the only form the manifest accepts. The nine sub-agents do load, namespaced
+> as `it-harness:<name>`. The harness's rules and
 > Constitution are added to the conversation at session start, in three small blocks, because
 > Claude Code limits how much text one hook may add. What travels in the plugin and what does not:
 > `docs/CONFIGURATION.md`, "Plugin mode".

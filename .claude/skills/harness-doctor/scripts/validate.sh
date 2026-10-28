@@ -332,6 +332,7 @@ if [ "$MODE" != embedded ] && [ -s .claude-plugin/plugin.json ] && have jq; then
     fa=$(ls .claude/agents/*.md 2>/dev/null | sed 's/.*\///; s/\.md$//' | sort | tr '\n' ' ')
     [ "$ma" = "$fa" ] && ok "plugin.json lists every agent in .claude/agents/" || bad "plugin.json agents [$ma] differ from .claude/agents/ [$fa]"
     [ -f CLAUDE.md ] && ok "note: 'CLAUDE.md at the plugin root is not loaded' from claude plugin validate is expected — the router is injected by session-context.sh in plugin mode"
+    ok "note: 'Agents (0)' from claude plugin details is a reporting gap in the CLI, not a loading failure — it does not count agents declared as .md paths in plugin.json (the only form the manifest accepts); they load namespaced, e.g. it-harness:critic"
   else
     bad "plugin.json invalid JSON"
   fi
