@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="IT Harness mark">
+  <title>IT Harness</title>
+  <!-- guard ring, open at the lower right like a carabiner gate -->
+  <path d="M 52.0 36.0 A 20 24 0 1 0 41.0 52.6" fill="none" stroke="#D97757" stroke-width="6.5" stroke-linecap="round"/>
+  <!-- evidence check -->
+  <path d="M 21 32 L 28.5 39.5 L 43 23" fill="none" stroke="#D97757" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

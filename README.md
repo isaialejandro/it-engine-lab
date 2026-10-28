@@ -1,3 +1,21 @@
+<div align="center">
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/it-harness-banner-dark.svg">
+  <img alt="IT Harness - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/it-harness-banner-light.svg" width="880">
+</picture>
+
+[![Release](https://img.shields.io/github/v/release/isaialejandro/IT-Harness-Doctor?style=flat-square&color=D97757&label=release)](https://github.com/isaialejandro/IT-Harness-Doctor/releases)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Skills](https://img.shields.io/badge/skills-27-0B1220?style=flat-square)](docs/skills/)
+[![Sub-agents](https://img.shields.io/badge/sub--agents-9-0B1220?style=flat-square)](docs/ARCHITECTURE.md)
+[![Guardrail tests](https://img.shields.io/badge/guardrail%20tests-239%20passing-2E7D52?style=flat-square)](docs/TESTING.md)
+[![Doctor](https://img.shields.io/badge/harness--doctor-0%20fail-2E7D52?style=flat-square)](docs/TESTING.md)
+[![Evals](https://img.shields.io/badge/evals-13%2F13%20%C2%B7%20%CE%94%20%2B0.31-2E7D52?style=flat-square)](docs/TESTING.md)
+[![License](https://img.shields.io/badge/license-MIT-0B1220?style=flat-square)](LICENSE)
+
+</div>
+
 # IT Harness
 
 **Turn Claude Code into a careful IT team — one that writes down what you asked, checks it with a
