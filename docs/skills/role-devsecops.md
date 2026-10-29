@@ -2,7 +2,7 @@
 
 > Makes security part of the pipeline and the platform: gates, scans, secrets, identity and compliance evidence.
 
-Commands: `/role-devsecops` (workspace) · `/it-harness:role-devsecops` (plugin) · Type: role
+Commands: `/role-devsecops` (workspace) · `/engine-room:role-devsecops` (plugin) · Type: role
 
 ## What it does
 

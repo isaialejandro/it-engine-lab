@@ -1,4 +1,4 @@
-# IT Harness — model routing table (Constitution Art. X). Read by the planner in phase 3 and by /route.
+# Engine Room — model routing table (Constitution Art. X). Read by the planner in phase 3 and by /route.
 # Aliases resolve through Claude Code (/model): haiku, sonnet, opus, fable. Pin IDs only if your org requires it.
 version: 1
 t3_enabled: false          # set true to allow escalation/assignment to the fable tier

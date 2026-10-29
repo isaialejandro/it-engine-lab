@@ -2,7 +2,7 @@
 
 > Writes the spec: what will be built, for whom, why, and the questions still open.
 
-Commands: `/sdd-spec` (workspace) · `/it-harness:sdd-spec` (plugin) · Type: process
+Commands: `/sdd-spec` (workspace) · `/engine-room:sdd-spec` (plugin) · Type: process
 
 ## What it does
 

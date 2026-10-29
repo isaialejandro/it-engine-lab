@@ -1,7 +1,7 @@
 # <project-name> — Claude Code pointer
 
-> This repository is governed by the **IT Harness**. Harness context (Constitution, protocol,
-> role skills, guardrails) comes from the `it-harness` plugin (injected at session start), from the
+> This repository is governed by the **Engine Room**. Harness context (Constitution, protocol,
+> role skills, guardrails) comes from the `engine-room` plugin (injected at session start), from the
 > harness root in workspace mode, or from the embedded `.claude/` and `harness/` folders in
 > embedded mode (`scripts/install.sh --into <repo>`).
 > Keep this file under 60 lines: facts Claude cannot infer from the code.

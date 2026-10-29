@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — SessionStart(startup|resume|compact|clear): re-inject the minimum state a fresh or
+# Engine Room — SessionStart(startup|resume|compact|clear): re-inject the minimum state a fresh or
 # compacted context needs (Constitution Art. VI). Plain stdout is added to Claude's context.
 #
 #   session-context.sh [governance|constitution|state]      (default: state)
@@ -26,17 +26,17 @@ PART="${1:-state}"
 if [ "$PART" = governance ]; then
   { [ "$HK_MODE" = plugin ] && ! hk_project_loads_router; } || exit 0
   SETUP="$(hk_project_setup_status)"
-  echo "# IT Harness — governance (plugin mode)"
+  echo "# Engine Room — governance (plugin mode)"
   echo
-  echo "The IT Harness is enabled as the Claude Code plugin \`it-harness\`. Its router (below) and Constitution"
+  echo "The Engine Room is enabled as the Claude Code plugin \`engine-room\`. Its router (below) and Constitution"
   echo "(next session-start block) are binding exactly as in a workspace installation. Plugin-mode mapping:"
-  echo "- Skills are invoked as \`/it-harness:<name>\` (e.g. \`/it-harness:protocol start <slug> \"<brief>\"\`,"
-  echo "  \`/it-harness:harness-doctor\`); sub-agents are \`it-harness:<name>\` (e.g. \`it-harness:planner\`)."
+  echo "- Skills are invoked as \`/engine-room:<name>\` (e.g. \`/engine-room:protocol start <slug> \"<brief>\"\`,"
+  echo "  \`/engine-room:harness-doctor\`); sub-agents are \`engine-room:<name>\` (e.g. \`engine-room:planner\`)."
   echo "- Harness files (phase files, templates, routing.yaml, guardrail documents, policy) live at:"
   echo "  $HK_HARNESS"
   echo "  Paths written as \`harness/...\` in skills resolve there, EXCEPT project artifacts."
   echo "- Project artifacts live in this project ($HK_ROOT): \`harness/state/PROGRESS.md\`, \`harness/state/DECISIONS.md\`,"
-  echo "  \`harness/specs/projects/<slug>/\`, \`harness/feedback/LESSONS.md\`. \`/it-harness:protocol start\` creates them"
+  echo "  \`harness/specs/projects/<slug>/\`, \`harness/feedback/LESSONS.md\`. \`/engine-room:protocol start\` creates them"
   echo "  from the harness templates when they do not exist yet; until then hook state is kept in $HK_STATE."
   echo "- A plugin cannot carry permission rules (allow/ask/deny), env defaults or path-scoped rules"
   echo "  (.claude/rules/*.md for Python, Terraform, Kubernetes, SQL, ...); only the hooks enforce the Constitution"
@@ -57,7 +57,7 @@ if [ "$PART" = governance ]; then
       fi
     done < "$HK_ROUTER"
   else
-    echo "- WARNING: $HK_ROUTER not found — the harness plugin installation is incomplete; run /it-harness:harness-doctor."
+    echo "- WARNING: $HK_ROUTER not found — the harness plugin installation is incomplete; run /engine-room:harness-doctor."
   fi
   echo
   exit 0
@@ -67,13 +67,13 @@ fi
 if [ "$PART" = constitution ]; then
   { [ "$HK_MODE" = plugin ] && ! hk_project_loads_router; } || exit 0
   if [ -f "$HK_CONSTITUTION" ]; then cat "$HK_CONSTITUTION"; echo
-  else echo "- WARNING: $HK_CONSTITUTION not found — the harness plugin installation is incomplete; run /it-harness:harness-doctor."; fi
+  else echo "- WARNING: $HK_CONSTITUTION not found — the harness plugin installation is incomplete; run /engine-room:harness-doctor."; fi
   exit 0
 fi
 [ "$PART" = state ] || exit 0
 
 # ---------------------------------------------------------------- session state (all modes)
-echo "## IT Harness session context (${SOURCE:-startup})"
+echo "## Engine Room session context (${SOURCE:-startup})"
 hk_have_json_parser || echo "- WARNING: neither jq nor python3 is installed — the guardrail hooks run fail-closed (every command and edit asks). Install jq: brew install jq | apt install jq"
 if [ -f "$HK_PROGRESS" ]; then
   PROJECT="$(hk_progress_field project)"; PHASE="$(hk_progress_field phase)"

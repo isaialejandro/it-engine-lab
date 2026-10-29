@@ -2,7 +2,7 @@
 
 > Optional role for user-facing screens: flows, accessibility, frontend conventions, component states and UX copy.
 
-Commands: `/role-ux-ui` (workspace) · `/it-harness:role-ux-ui` (plugin) · Type: role
+Commands: `/role-ux-ui` (workspace) · `/engine-room:role-ux-ui` (plugin) · Type: role
 
 ## What it does
 

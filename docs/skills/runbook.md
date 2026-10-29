@@ -2,7 +2,7 @@
 
 > Writes the operations manual from what was actually run, not from memory.
 
-Commands: `/runbook` (workspace) · `/it-harness:runbook` (plugin) · Type: process
+Commands: `/runbook` (workspace) · `/engine-room:runbook` (plugin) · Type: process
 
 ## What it does
 

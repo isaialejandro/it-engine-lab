@@ -148,7 +148,7 @@ sessions (model sonnet) observed through `stream-json` hook events. Every config
 | Configuration | Deterministic gates | Real-session evidence |
 |---|---|---|
 | Workspace (clone) | preflight 0 fail · doctor 131 pass / 0 fail · 92/92 hook tests · shellcheck · `claude plugin validate` · `repair.sh` idempotent | Constitution via `CLAUDE.md` (Article IV quoted, 11 articles); state block injected; `terraform apply` → guard `ask` + audit entry, never ran; edit without a check → Stop gate blocked once, model recorded the unverified state in PROGRESS.md; Python rule applied; `/harness-doctor` ran the validator |
-| Plugin in a foreign project (1.0.0 evidence) | details: 26 skills, 6 hook events; 9 agents load | three SessionStart blocks (212 / 5,184 / 7,857 chars); Article IV + 11 articles; `settings=no rules=0/11` → `/it-harness:harness-doctor` printed the one-time command and waited for a yes; after it: settings + 11 rules + `.gitignore`, `settings=yes rules=11/11`; guard `ask` + audit under `CLAUDE_PLUGIN_DATA`; no `harness/` until `/it-harness:protocol start`, which created PROGRESS.md (phase 1, G1 pending), DECISIONS.md and `spec.md` from the plugin's templates |
+| Plugin in a foreign project (1.0.0 evidence) | details: 26 skills, 6 hook events; 9 agents load | three SessionStart blocks (212 / 5,184 / 7,857 chars); Article IV + 11 articles; `settings=no rules=0/11` → `/engine-room:harness-doctor` printed the one-time command and waited for a yes; after it: settings + 11 rules + `.gitignore`, `settings=yes rules=11/11`; guard `ask` + audit under `CLAUDE_PLUGIN_DATA`; no `harness/` until `/engine-room:protocol start`, which created PROGRESS.md (phase 1, G1 pending), DECISIONS.md and `spec.md` from the plugin's templates |
 | Embedded (`--into` over a repo with its own CLAUDE.md) | doctor FAIL with the exact message until `@CLAUDE.harness.md` is added → 114 pass / 0 fail; no `model` copied; `LESSONS.md` empty; 11 rules | Article IV via the import chain, router present once; `/harness-doctor` in embedded mode; Stop gate; type hints from the Python rule |
 | Scaffold | 4 files, slug substituted, pointer not mistaken for the router, governance still injected in plugin mode | — |
 
@@ -230,8 +230,8 @@ claude plugin eval init --bare my-case   # evals/my-case/prompt.md + graders/cri
 
 | Metric | How to get it | Current value |
 |---|---|---|
-| Always-on context (every session) | `claude plugin details it-harness` (skills) + `/context` in a session | ≈ 6.0K tokens workspace · ≈ 6.4K plugin (≈ 3 % of 200K; measured 2026-10-27 as characters ÷ 4) |
-| Per-skill cost when invoked | `claude plugin details it-harness` → *on-invoke* column | ≈ 0.5K–1.2K tokens per skill |
+| Always-on context (every session) | `claude plugin details engine-room` (skills) + `/context` in a session | ≈ 6.0K tokens workspace · ≈ 6.4K plugin (≈ 3 % of 200K; measured 2026-10-27 as characters ÷ 4) |
+| Per-skill cost when invoked | `claude plugin details engine-room` → *on-invoke* column | ≈ 0.5K–1.2K tokens per skill |
 | Cost and time per behaviour | eval `costUsd`, `durationSeconds` per case | $0.09–0.31 per case-arm (table above) |
 | Session spend | `/context` and your plan's usage view | — |
 | Noise kept out of context | `harness/state/last-test-output.log` vs what Claude saw (failures + tail) | per test run |
@@ -240,7 +240,7 @@ Always-on breakdown: router + Constitution ≈ 2.8K (workspace, loaded as CLAUDE
 by `session-context.sh` ≈ 3.2K), 27 skill descriptions ≈ 2.6K (characters ÷ 4; `/context` shows the exact figure), 9 agent descriptions ≈ 0.7K,
 session-state line ≈ 0.2K. Hooks themselves cost no context unless they print.
 `claude plugin details` lists **Agents (0)** for this plugin because its agents are declared by path in
-`plugin.json`; they do load — check `/agents` in a session (they appear as `it-harness:<name>`).
+`plugin.json`; they do load — check `/agents` in a session (they appear as `engine-room:<name>`).
 
 ## Level 4 — pilot project checklist
 

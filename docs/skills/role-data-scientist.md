@@ -2,7 +2,7 @@
 
 > Data scientist role: frames predictive and statistical problems, beats a simple baseline honestly, and prepares models and experiments to be monitored.
 
-Commands: `/role-data-scientist` (workspace) · `/it-harness:role-data-scientist` (plugin) · Type: role
+Commands: `/role-data-scientist` (workspace) · `/engine-room:role-data-scientist` (plugin) · Type: role
 
 ## What it does
 

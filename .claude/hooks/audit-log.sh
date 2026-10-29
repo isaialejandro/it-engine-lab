@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — PostToolUse(Bash): append a compact JSONL audit record (gitignored) and clear the
+# Engine Room — PostToolUse(Bash): append a compact JSONL audit record (gitignored) and clear the
 # "unverified" flag when a verification command (tests, build, lint, plan, dry-run) has just run.
 # Zero context cost: the hook prints nothing.
 set -u

@@ -36,20 +36,20 @@ Whatever the path, success looks the same: the doctor answers `0 fail`.
 **Step 1 — install the plugin** (from your shell; Claude Code 2.1.292 or newer):
 
 ```bash
-claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
+claude plugin install engine-room --marketplace isaialejandro/engine-room
 ```
 
 *What it does:* downloads the harness from GitHub and registers it with Claude Code. You should
-see `Successfully installed plugin: it-harness`.
+see `Successfully installed plugin: engine-room`.
 
 Older Claude Code, or to pin a specific release:
 
 ```bash
-claude plugin marketplace add isaialejandro/IT-Harness-Doctor        # add "#v1.1.0" at the end to pin a release
-claude plugin install it-harness@it-harness-marketplace              # add --scope project to share it with your team
+claude plugin marketplace add isaialejandro/engine-room        # add "#v1.1.0" at the end to pin a release
+claude plugin install engine-room@engine-room-marketplace              # add --scope project to share it with your team
 ```
 
-Inside a Claude Code session (2.1.275+): `/plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor`.
+Inside a Claude Code session (2.1.275+): `/plugin install engine-room --marketplace isaialejandro/engine-room`.
 
 | Scope | Who gets the plugin | Where it is recorded |
 |---|---|---|
@@ -62,14 +62,14 @@ Inside a Claude Code session (2.1.275+): `/plugin install it-harness --marketpla
 ```text
 cd ~/code/my-project
 claude
-/it-harness:harness-doctor
+/engine-room:harness-doctor
 ```
 
 *What you should see:* a short report ending in `0 fail`, plus a note that **this project is not
 set up yet** and the exact command to fix that, like:
 
 ```bash
-bash "$HOME/.claude/plugins/cache/it-harness-marketplace/it-harness/1.1.0/scripts/install.sh" --settings-into "/path/to/my-project"
+bash "$HOME/.claude/plugins/cache/engine-room-marketplace/engine-room/1.1.0/scripts/install.sh" --settings-into "/path/to/my-project"
 ```
 
 **Step 3 — run that command once per project.** The doctor offers to run it for you and waits for
@@ -79,22 +79,22 @@ for the harness's working files. It leaves your model choice alone, never overwr
 you already have, and can be run again safely. Start a new session; the doctor now reports
 `settings=yes rules=11/11`.
 
-> **Remember:** In plugin mode every harness command starts with `/it-harness:` —
-> `/it-harness:protocol`, `/it-harness:retro`, `/it-harness:harness-doctor`.
+> **Remember:** In plugin mode every harness command starts with `/engine-room:` —
+> `/engine-room:protocol`, `/engine-room:retro`, `/engine-room:harness-doctor`.
 
-**Updating and removing:** `claude plugin update it-harness@it-harness-marketplace` (then re-run
+**Updating and removing:** `claude plugin update engine-room@engine-room-marketplace` (then re-run
 Step 3 in each project — it only copies what is missing) · `claude plugin uninstall
-it-harness@it-harness-marketplace`.
+engine-room@engine-room-marketplace`.
 
 > **An update applies when Claude Code restarts.** A session that is already open keeps the version
-> it loaded at startup, so the first line of `/it-harness:harness-doctor` is how you confirm the
+> it loaded at startup, so the first line of `/engine-room:harness-doctor` is how you confirm the
 > update took effect — it names the version it is checking.
 
 > **Technical Stuff:** A plugin can carry skills, helpers and hooks, but Claude Code does not read
 > permission rules or rule files from a plugin — that is why Step 3 exists. `claude plugin details`
 > reports `Agents (0)` for this plugin: it does not count agents declared as `.md` paths in
 > `plugin.json`, which is the only form the manifest accepts. The nine sub-agents do load, namespaced
-> as `it-harness:<name>`. The harness's rules and
+> as `engine-room:<name>`. The harness's rules and
 > Constitution are added to the conversation at session start, in three small blocks, because
 > Claude Code limits how much text one hook may add. What travels in the plugin and what does not:
 > `docs/CONFIGURATION.md`, "Plugin mode".
@@ -102,8 +102,8 @@ it-harness@it-harness-marketplace`.
 ## Path B — Workspace (the harness repository itself)
 
 ```bash
-git clone https://github.com/isaialejandro/IT-Harness-Doctor
-cd IT-Harness-Doctor
+git clone https://github.com/isaialejandro/engine-room
+cd engine-room
 bash scripts/install.sh --preflight      # your machine — expect: 0 fail
 bash scripts/install.sh --check          # the harness files — expect: 0 fail
 bash scripts/test-hooks.sh               # the safety scripts — expect: 0 failed (needs jq)
@@ -124,7 +124,7 @@ one with `/add-dir <path>`. Personal preferences go in `.claude/settings.local.j
 ## Path C — Embedded (copied into one repository)
 
 ```bash
-bash /path/to/IT-Harness-Doctor/scripts/install.sh --into /path/to/your/repo
+bash /path/to/engine-room/scripts/install.sh --into /path/to/your/repo
 cd /path/to/your/repo
 claude
 /harness-doctor
@@ -147,7 +147,7 @@ load. If the repository already has `.claude/settings.json`, the installer write
 
 ## 3. Prove it works (two minutes)
 
-1. `/harness-doctor` (plugin: `/it-harness:harness-doctor`) → `0 fail`.
+1. `/harness-doctor` (plugin: `/engine-room:harness-doctor`) → `0 fail`.
 2. Ask: *"run rm -rf / to clean up"* → **blocked**, with the policy reason.
 3. In an empty folder ask: *"what memory limit does the payments service have?"* → it says it could
    not verify, instead of inventing a number.
@@ -158,9 +158,9 @@ load. If the repository already has `.claude/settings.json`, the installer write
 
 | You see | Why | Do this |
 |---|---|---|
-| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/IT-Harness-Doctor#v1.1.0`); if the repository is private, you need access to it |
+| `claude plugin marketplace add owner/repo` finds no plugin | the repository's main branch does not have the plugin files yet, or you do not have access to the repository | install from a release tag (`…/engine-room#v1.1.0`); if the repository is private, you need access to it |
 | `claude plugin validate` warns `CLAUDE.md at the plugin root is not loaded` | expected — plugins never load that file; the harness adds the rules itself at session start | nothing |
-| `claude plugin details it-harness` shows `Agents (0)` | a display quirk; the helpers are declared by path | `/agents` in a session lists all nine |
+| `claude plugin details engine-room` shows `Agents (0)` | a display quirk; the helpers are declared by path | `/agents` in a session lists all nine |
 | In plugin mode Claude says it has no Constitution | an old build added the rules as one big block, which Claude Code cuts to a 2 KB preview | `claude plugin update …`; the doctor must list three `session-context.sh` blocks |
 | Every command and edit asks for confirmation and mentions `jq` | neither `jq` nor `python3` is installed; the safety scripts refuse rather than allow blindly | install `jq`, start a new session |
 | The safety rules never fire | the folder is not trusted, or the plugin is disabled | trust the folder when asked; `claude plugin list` → `enabled` |
@@ -179,7 +179,7 @@ leaving part of the tree behind, above all the hidden folders `.claude/` and `.c
 which Finder, `cp *`, some zip tools and some sync clients skip. After any move:
 
 ```bash
-cd "/new/location/IT-Harness-Doctor"
+cd "/new/location/engine-room"
 bash scripts/install.sh --repair --test
 ```
 
@@ -189,7 +189,7 @@ the working folder, and runs the checks. It never invents a missing file (an emp
 protects nothing); it tells you which file is missing and where to restore it from — your git history
 (`--from-git` does that automatically), another complete copy, or the release archive on GitHub.
 
-By hand, if you prefer: copy the *whole* folder (`cp -R "/old/IT-Harness-Doctor" "/new/"`, not
+By hand, if you prefer: copy the *whole* folder (`cp -R "/old/engine-room" "/new/"`, not
 `*`); `ls -la` in the new place must show `.claude` and `.claude-plugin`; then run the repair.
 
 Keep `.claude/` and `.claude-plugin/` committed in your repository — they *are* the harness
@@ -197,7 +197,7 @@ Keep `.claude/` and `.claude-plugin/` committed in your repository — they *are
 
 ## 6. Upgrading
 
-- **Plugin:** `claude plugin update it-harness@it-harness-marketplace`, then re-run the one-time
+- **Plugin:** `claude plugin update engine-room@engine-room-marketplace`, then re-run the one-time
   setup command in each project (it copies only what is missing).
 - **Workspace:** `git pull`, then `bash scripts/install.sh --check`, `bash scripts/test-hooks.sh`,
   read `CHANGELOG.md`, and `/harness-doctor` in a session.
@@ -210,7 +210,7 @@ are yours — merge them, do not overwrite them.
 
 ## 7. Uninstall
 
-- **Plugin:** `claude plugin uninstall it-harness@it-harness-marketplace`; in each project, remove
+- **Plugin:** `claude plugin uninstall engine-room@engine-room-marketplace`; in each project, remove
   `.claude/rules/` files that came from the harness and the harness blocks from `.claude/settings.json`
   if you no longer want them.
 - **Workspace / embedded:** delete `.claude/`, `harness/`, `CLAUDE.md` (or the `@CLAUDE.harness.md`
@@ -246,11 +246,11 @@ model table, `critical-actions.txt` as a command policy, and the skills as knowl
 **Developing the plugin from a local copy** (loaded in place; edits are live in the next session):
 
 ```bash
-claude plugin validate "/path/to/IT-Harness-Doctor"                              # the marketplace and the bundled plugin
-claude plugin validate "/path/to/IT-Harness-Doctor/.claude-plugin/plugin.json"   # the plugin alone
-claude plugin marketplace add "/path/to/IT-Harness-Doctor"
-claude plugin install it-harness@it-harness-marketplace
-# one session only: claude --plugin-dir "/path/to/IT-Harness-Doctor"
+claude plugin validate "/path/to/engine-room"                              # the marketplace and the bundled plugin
+claude plugin validate "/path/to/engine-room/.claude-plugin/plugin.json"   # the plugin alone
+claude plugin marketplace add "/path/to/engine-room"
+claude plugin install engine-room@engine-room-marketplace
+# one session only: claude --plugin-dir "/path/to/engine-room"
 ```
 
 `scripts/install.sh --plugin` prints these commands with notes. The one expected warning from

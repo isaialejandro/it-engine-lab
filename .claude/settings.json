@@ -455,7 +455,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-context.sh\" state",
             "timeout": 15,
-            "statusMessage": "IT Harness: loading project state"
+            "statusMessage": "Engine Room: loading project state"
           }
         ]
       }
@@ -479,7 +479,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-critical.sh\"",
             "timeout": 20,
-            "statusMessage": "IT Harness: checking command against critical-actions policy"
+            "statusMessage": "Engine Room: checking command against critical-actions policy"
           },
           {
             "type": "command",
@@ -507,7 +507,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check.sh\"",
             "timeout": 60,
-            "statusMessage": "IT Harness: syntax/lint check on edited file"
+            "statusMessage": "Engine Room: syntax/lint check on edited file"
           }
         ]
       },

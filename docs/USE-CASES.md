@@ -3,7 +3,7 @@
 *Who this is for:* anyone wondering "what would I actually use this for?". Each story shows what
 you say, what happens, and what you end up with. Phase numbers refer to the seven phases explained
 in the Beginner's Guide (`docs/GUIDE.md`, Chapter 5). In plugin mode, prefix the commands with
-`/it-harness:`.
+`/engine-room:`.
 
 ## 1. A new cloud service, start to finish
 

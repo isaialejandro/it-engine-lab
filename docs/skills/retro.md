@@ -2,7 +2,7 @@
 
 > Turns each project's lessons into small, approved improvements to the harness.
 
-Commands: `/retro` (workspace) · `/it-harness:retro` (plugin) · Type: process
+Commands: `/retro` (workspace) · `/engine-room:retro` (plugin) · Type: process
 
 ## What it does
 

@@ -2,7 +2,7 @@
 
 > Hands-on developer role: writes and fixes application code, scripts and tests, test first, with the minimum change.
 
-Commands: `/role-developer` (workspace) · `/it-harness:role-developer` (plugin) · Type: role
+Commands: `/role-developer` (workspace) · `/engine-room:role-developer` (plugin) · Type: role
 
 ## What it does
 

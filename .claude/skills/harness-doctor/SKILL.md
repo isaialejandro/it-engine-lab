@@ -1,6 +1,6 @@
 ---
 name: harness-doctor
-description: "Self-check of the IT Harness installation — settings JSON, hook scripts (syntax, executable bit, simulated inputs), skill and agent frontmatter, CLAUDE.md size, routing.yaml, state files, and in plugin mode whether this project has the harness permissions and rules — with a report of what to fix. User-invoked only."
+description: "Self-check of the Engine Room installation — settings JSON, hook scripts (syntax, executable bit, simulated inputs), skill and agent frontmatter, CLAUDE.md size, routing.yaml, state files, and in plugin mode whether this project has the harness permissions and rules — with a report of what to fix. User-invoked only."
 disable-model-invocation: true
 argument-hint: [--fix]
 allowed-tools: 'Bash(bash "${CLAUDE_SKILL_DIR}/scripts/validate.sh" *), Bash(bash ${CLAUDE_SKILL_DIR}/scripts/validate.sh *)'

@@ -2,7 +2,7 @@
 
 > Breaks the plan into small tasks, each with a model tier and a check that proves it is done.
 
-Commands: `/sdd-tasks` (workspace) · `/it-harness:sdd-tasks` (plugin) · Type: process
+Commands: `/sdd-tasks` (workspace) · `/engine-room:sdd-tasks` (plugin) · Type: process
 
 ## What it does
 

@@ -2,7 +2,7 @@
 
 > Checks that the harness is installed, complete and working, and reports what to fix.
 
-Commands: `/harness-doctor` (workspace) · `/it-harness:harness-doctor` (plugin) · Type: process
+Commands: `/harness-doctor` (workspace) · `/engine-room:harness-doctor` (plugin) · Type: process
 
 ## What it does
 
@@ -75,7 +75,7 @@ missing rules and nobody notices. The doctor is the safety net for everything `C
 
 Run `bash .claude/skills/harness-doctor/scripts/validate.sh` in the repository root. The expected result
 is zero failures: no FAIL lines, and the last line reads `OK: no failures`. Warnings can appear; review
-each one. In plugin mode, run `/it-harness:harness-doctor` in the project.
+each one. In plugin mode, run `/engine-room:harness-doctor` in the project.
 
 ## Maintenance
 

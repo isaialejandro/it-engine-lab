@@ -2,7 +2,7 @@
 
 > Decides how many repositories a project needs and how they are organized.
 
-Commands: `/repo-strategy` (workspace) · `/it-harness:repo-strategy` (plugin) · Type: process
+Commands: `/repo-strategy` (workspace) · `/engine-room:repo-strategy` (plugin) · Type: process
 
 ## What it does
 

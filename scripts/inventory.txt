@@ -1,4 +1,4 @@
-# IT Harness — required file inventory (one path per line, relative to the harness root).
+# Engine Room — required file inventory (one path per line, relative to the harness root).
 # Read by scripts/repair.sh and .claude/skills/harness-doctor/scripts/validate.sh.
 # Every listed file must exist AND be non-empty. Add a line when you add a hook, skill, agent or rule.
 # A "[ws] " prefix marks files that exist only in the standalone harness repository (workspace and

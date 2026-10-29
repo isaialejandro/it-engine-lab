@@ -2,7 +2,7 @@
 
 > Runs a project through the seven phases, with a checkpoint after each one.
 
-Commands: `/protocol` (workspace) · `/it-harness:protocol` (plugin) · Type: process
+Commands: `/protocol` (workspace) · `/engine-room:protocol` (plugin) · Type: process
 
 ## What it does
 

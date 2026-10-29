@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — shared helpers for hook scripts. Source this file; do not execute it.
+# Engine Room — shared helpers for hook scripts. Source this file; do not execute it.
 # Portable: works on macOS bash 3.2 and Linux bash 4+/5. jq is preferred, python3 is the fallback.
 # shellcheck disable=SC2034  # variables below are consumed by the hooks that source this file
 #
@@ -26,7 +26,7 @@ if [ -d "$HK_ROOT/harness" ] || [ "$HK_MODE" != plugin ]; then
   HK_STATE="$HK_ROOT/harness/state"
 else
   # name = sanitized path + checksum, so "/a/my proj" and "/a/my-proj" never share a state directory
-  HK_STATE="${CLAUDE_PLUGIN_DATA:-${HOME:-/tmp}/.claude/plugins/data/it-harness}/state/$(printf '%s' "$HK_ROOT" | tr -c 'A-Za-z0-9' '_')_$(printf '%s' "$HK_ROOT" | cksum | cut -d' ' -f1)"
+  HK_STATE="${CLAUDE_PLUGIN_DATA:-${HOME:-/tmp}/.claude/plugins/data/engine-room}/state/$(printf '%s' "$HK_ROOT" | tr -c 'A-Za-z0-9' '_')_$(printf '%s' "$HK_ROOT" | cksum | cut -d' ' -f1)"
 fi
 HK_PROGRESS="$HK_STATE/PROGRESS.md"
 HK_UNVERIFIED="$HK_STATE/.unverified"
@@ -50,7 +50,7 @@ hk_json_valid() {
   if hk_have jq; then printf '%s' "$1" | jq -e . >/dev/null 2>&1
   else printf '%s' "$1" | python3 -c 'import json,sys; json.load(sys.stdin)' >/dev/null 2>&1; fi
 }
-HK_NO_PARSER_MSG="IT Harness cannot inspect this tool call: neither jq nor python3 is installed, so the guardrails run fail-closed (every command and edit asks for confirmation). Install jq — brew install jq | apt install jq — and start a new session."
+HK_NO_PARSER_MSG="Engine Room cannot inspect this tool call: neither jq nor python3 is installed, so the guardrails run fail-closed (every command and edit asks for confirmation). Install jq — brew install jq | apt install jq — and start a new session."
 
 # hk_project_setup_status -> prints "settings=yes|no rules=<present>/<total>" for the project (plugin mode):
 # whether install.sh --settings-into has copied the harness permissions/env and the path-scoped rules.
@@ -163,7 +163,7 @@ hk_is_code_file() {
 # scaffold pointer) does NOT count — matching on the name alone suppressed the Constitution.
 hk_project_loads_router() {
   [ -f "$HK_ROOT/CLAUDE.md" ] || return 1
-  grep -Eq '^# IT Harness .*Router' "$HK_ROOT/CLAUDE.md" 2>/dev/null && return 0
+  grep -Eq '^# Engine Room .*Router' "$HK_ROOT/CLAUDE.md" 2>/dev/null && return 0
   grep -Eq '^@CLAUDE\.harness\.md[[:space:]]*$' "$HK_ROOT/CLAUDE.md" 2>/dev/null && [ -f "$HK_ROOT/CLAUDE.harness.md" ] && return 0
   return 1
 }

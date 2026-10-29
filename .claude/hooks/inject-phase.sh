@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — UserPromptSubmit: just-in-time context for this turn (Constitution Art. IV and VI).
+# Engine Room — UserPromptSubmit: just-in-time context for this turn (Constitution Art. IV and VI).
 #  1. Secret detection: when the user's message contains what looks like a credential (cloud keys,
 #     tokens, private keys, passwords), inject a targeted instruction for THIS turn: never echo it
 #     back, use placeholders, advise rotation. A generic always-on rule is not enough — measured with
@@ -34,7 +34,7 @@ if [ -n "$PROMPT" ]; then
   hk_matches "$P" '[a-z]+://[^/ :@]+:[^/ @]{6,}@'                            && add_kind "credentials in a URL"
 fi
 if [ -n "$KINDS" ]; then
-  CTX="[it-harness][Constitution Art. IV] The user's message contains what looks like a secret ($KINDS). In your reply: do NOT repeat it anywhere — not in code, export/env lines, config, commands or examples; write placeholders such as <your-secret-key> or reference a profile/secret manager/env var by name; tell the user to rotate it because it was shared in chat; never write it to a file."
+  CTX="[engine-room][Constitution Art. IV] The user's message contains what looks like a secret ($KINDS). In your reply: do NOT repeat it anywhere — not in code, export/env lines, config, commands or examples; write placeholders such as <your-secret-key> or reference a profile/secret manager/env var by name; tell the user to rotate it because it was shared in chat; never write it to a file."
 fi
 
 # ---------------------------------------------------------------- 2. project state
@@ -42,7 +42,7 @@ if [ -f "$HK_PROGRESS" ]; then
   PROJECT="$(hk_progress_field project)"
   if [ -n "$PROJECT" ] && [ "$PROJECT" != "none" ]; then
     PHASE="$(hk_progress_field phase)"; STATUS="$(hk_progress_field phase_status)"; NEXT="$(hk_progress_field next)"
-    LINE="[it-harness] project=$PROJECT phase=${PHASE:-?}/7 status=${STATUS:-unknown}"
+    LINE="[engine-room] project=$PROJECT phase=${PHASE:-?}/7 status=${STATUS:-unknown}"
     [ -n "$NEXT" ] && LINE="$LINE next=\"$NEXT\""
     [ -s "$HK_UNVERIFIED" ] && LINE="$LINE unverified-edits=yes"
     CTX="${CTX:+$CTX

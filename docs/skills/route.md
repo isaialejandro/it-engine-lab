@@ -2,7 +2,7 @@
 
 > Shows or changes which model tier a task runs on, and records why.
 
-Commands: `/route` (workspace) · `/it-harness:route` (plugin) · Type: process
+Commands: `/route` (workspace) · `/engine-room:route` (plugin) · Type: process
 
 ## What it does
 

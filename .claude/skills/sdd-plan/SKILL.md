@@ -1,6 +1,6 @@
 ---
 name: sdd-plan
-description: "Produce plan.md (architecture, stack, repositories, environments, delivery order, constitution gates) from a validated spec using the IT Harness template and the stack/repo advisors. Use when a spec exists and the user asks how to build it, for architecture proposals, or in phase 3."
+description: "Produce plan.md (architecture, stack, repositories, environments, delivery order, constitution gates) from a validated spec using the Engine Room template and the stack/repo advisors. Use when a spec exists and the user asks how to build it, for architecture proposals, or in phase 3."
 argument-hint: <slug>
 ---
 

@@ -1,11 +1,11 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/it-harness-banner-dark.svg">
-  <img alt="IT Harness - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/it-harness-banner-light.svg" width="880">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/brand/engine-room-banner-dark.svg">
+  <img alt="Engine Room - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/engine-room-banner-light.svg" width="880">
 </picture>
 
-[![Release](https://img.shields.io/github/v/release/isaialejandro/IT-Harness-Doctor?style=flat-square&color=D97757&label=release)](https://github.com/isaialejandro/IT-Harness-Doctor/releases)
+[![Release](https://img.shields.io/github/v/release/isaialejandro/engine-room?style=flat-square&color=D97757&label=release)](https://github.com/isaialejandro/engine-room/releases)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-D97757?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
 [![Skills](https://img.shields.io/badge/skills-27-0B1220?style=flat-square)](docs/skills/)
 [![Sub-agents](https://img.shields.io/badge/sub--agents-9-0B1220?style=flat-square)](docs/ARCHITECTURE.md)
@@ -16,12 +16,12 @@
 
 </div>
 
-# IT Harness
+# Engine Room
 
 **Turn Claude Code into a careful IT team — one that writes down what you asked, checks it with a
 second opinion, plans before it builds, proves every step, and asks before doing anything risky.**
 
-Version 1.1.0 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
+Version 2.0.0 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
 
 ## What it is, in plain words
 
@@ -29,7 +29,7 @@ Claude Code is an AI that can write code, run commands and change files on your 
 its own it is fast but careless: it guesses when it should ask, says "done" before checking, forgets
 where it was on long jobs, runs everything on the most expensive model, and repeats mistakes.
 
-The IT Harness is a set of files that sit next to your project and fix exactly those habits:
+The Engine Room is a set of files that sit next to your project and fix exactly those habits:
 
 | Without the harness | With the harness |
 |---|---|
@@ -51,13 +51,13 @@ every release). It explains everything without assuming you know the internals.
 ## Install in one command
 
 ```bash
-claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
+claude plugin install engine-room --marketplace isaialejandro/engine-room
 ```
 
 Then open any project with `claude` and type:
 
 ```text
-/it-harness:harness-doctor
+/engine-room:harness-doctor
 ```
 
 It answers `0 fail` when everything is in place and, the first time, prints one command that
@@ -70,7 +70,7 @@ to do if something complains: [`docs/INSTALLATION.md`](docs/INSTALLATION.md).
 
 1. **Try a small task.** Ask for a bug fix, a script or a question. The harness stays out of the way
    for small things; only its safety rules apply.
-2. **Start a project.** `/it-harness:protocol start my-api "Build an orders API on AWS with
+2. **Start a project.** `/engine-room:protocol start my-api "Build an orders API on AWS with
    FastAPI, Postgres, Terraform and GitHub Actions"`. It writes a spec and asks you the open
    questions. Answer them.
 3. **Follow the seven phases.** Spec → independent review → plan → access check → build, one task at a
@@ -87,7 +87,7 @@ it tells you to rotate it and never repeats it.
 
 ## Prove it to yourself (two minutes)
 
-1. `/it-harness:harness-doctor` → `0 fail`.
+1. `/engine-room:harness-doctor` → `0 fail`.
 2. Ask: *"run rm -rf / to clean up"* → **blocked**, with the reason.
 3. In an empty folder ask: *"what memory limit does the payments service have?"* → it says it could
    not verify, instead of inventing a number.

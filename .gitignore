@@ -1,5 +1,5 @@
 # =============================================================================
-# IT Harness — .gitignore
+# Engine Room — .gitignore
 # Article IV (secrets hygiene): nothing secret, personal or runtime gets committed.
 # Tracked on purpose: CLAUDE.md, CONSTITUTION.md, .claude/settings.json,
 # .claude/settings.local.json.example, .claude/{agents,skills,rules,hooks}/,
@@ -20,7 +20,7 @@ CLAUDE.local.md
 .claude/*.log
 
 # =============================================================================
-# IT Harness — generated outputs (one entry per producing process)
+# Engine Room — generated outputs (one entry per producing process)
 # Regenerated on demand; never part of the published harness.
 # =============================================================================
 

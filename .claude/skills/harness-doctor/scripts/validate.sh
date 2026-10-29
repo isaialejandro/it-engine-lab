@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — installation validator (also used by scripts/test-hooks.sh, scripts/repair.sh and CI).
+# Engine Room — installation validator (also used by scripts/test-hooks.sh, scripts/repair.sh and CI).
 # Usage: bash .claude/skills/harness-doctor/scripts/validate.sh [harness-root] [--report]
 #   default   full PASS/WARN/FAIL listing; exit 1 when anything FAILs (for CI, install.sh --check, repair.sh)
 #   --report  compact: FAIL and WARN lines plus the summary, and ALWAYS exit 0. This is the form the
@@ -32,7 +32,7 @@ if [ "$REPORT" -eq 1 ] && [ "$PROJ" != "$ROOT" ] && [ ! -f "$PROJ/harness/.insta
   case "$PROJ" in "$ROOT"/*) ;; *) MODE=plugin ;; esac
 fi
 
-echo "== IT Harness doctor @ $ROOT (mode: $MODE) =="
+echo "== Engine Room doctor @ $ROOT (mode: $MODE) =="
 
 # ---------------------------------------------------------------- inventory (exists AND non-empty)
 # An empty hook exits 0 and blocks nothing; an empty SKILL.md gives the role no knowledge.
@@ -189,7 +189,7 @@ for f in .claude/skills/*/references/*.md .claude/skills/*/references/*/*.md; do
   fresh_checked=$((fresh_checked+1)); age=$(( (now_s - e) / 86400 ))
   if [ "$age" -gt 180 ]; then
     fresh_stale=$((fresh_stale+1))
-    if [ "$MODE" = plugin ]; then warn "$f was last verified $age days ago — run: claude plugin update it-harness@it-harness-marketplace"
+    if [ "$MODE" = plugin ]; then warn "$f was last verified $age days ago — run: claude plugin update engine-room@engine-room-marketplace"
     elif [ "$MODE" = embedded ]; then warn "$f was last verified $age days ago — re-run install.sh --into from an updated copy of the harness"
     else warn "$f was last verified on $d ($age days) — re-check it against the official docs and update last-verified"; fi
   fi
@@ -300,7 +300,7 @@ if have jq && [ -s .claude/hooks/hooks.json ] && [ -s .claude/hooks/session-cont
   sp=$(jq -r '.hooks.SessionStart[]?.hooks[]?.command' .claude/settings.json 2>/dev/null | grep -c 'session-context.sh" state')
   [ "$sp" -eq 1 ] && ok "settings.json registers the session-context.sh state part" || warn "settings.json should register 'session-context.sh\" state' once (workspace/embedded print only the state part)"
   # Measure the real output of each plugin-mode block against a project that does not load the router.
-  SIM="$(mktemp -d 2>/dev/null || echo /tmp/it-harness-sim.$$)"; mkdir -p "$SIM/p" "$SIM/d"; printf '# some app\n' > "$SIM/p/CLAUDE.md"
+  SIM="$(mktemp -d 2>/dev/null || echo /tmp/engine-room-sim.$$)"; mkdir -p "$SIM/p" "$SIM/d"; printf '# some app\n' > "$SIM/p/CLAUDE.md"
   for part in governance constitution; do
     n=$(printf '{"source":"startup"}' | CLAUDE_PLUGIN_ROOT="$ROOT" CLAUDE_PROJECT_DIR="$SIM/p" CLAUDE_PLUGIN_DATA="$SIM/d" bash .claude/hooks/session-context.sh "$part" 2>/dev/null | wc -m | tr -d ' ')
     if [ "$n" -gt 9500 ]; then bad "plugin mode: session-context.sh $part prints $n chars — over 9,500 it risks Claude Code's 10,000-char cap (the model would see a 2 KB preview); shorten CLAUDE.md / CONSTITUTION.md or split further"
@@ -332,7 +332,7 @@ if [ "$MODE" != embedded ] && [ -s .claude-plugin/plugin.json ] && have jq; then
     fa=$(ls .claude/agents/*.md 2>/dev/null | sed 's/.*\///; s/\.md$//' | sort | tr '\n' ' ')
     [ "$ma" = "$fa" ] && ok "plugin.json lists every agent in .claude/agents/" || bad "plugin.json agents [$ma] differ from .claude/agents/ [$fa]"
     [ -f CLAUDE.md ] && ok "note: 'CLAUDE.md at the plugin root is not loaded' from claude plugin validate is expected — the router is injected by session-context.sh in plugin mode"
-    ok "note: 'Agents (0)' from claude plugin details is a reporting gap in the CLI, not a loading failure — it does not count agents declared as .md paths in plugin.json (the only form the manifest accepts); they load namespaced, e.g. it-harness:critic"
+    ok "note: 'Agents (0)' from claude plugin details is a reporting gap in the CLI, not a loading failure — it does not count agents declared as .md paths in plugin.json (the only form the manifest accepts); they load namespaced, e.g. engine-room:critic"
   else
     bad "plugin.json invalid JSON"
   fi

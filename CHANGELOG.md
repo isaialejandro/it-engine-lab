@@ -1,7 +1,54 @@
 # Changelog
 
 All notable changes to the harness. Versioning: patch = tuning (patterns, routing, templates),
-minor = new skills/rules/agents, major = Constitution amendments.
+minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
+plugin id, the marketplace id or the command prefix.
+
+## 2.0.0 — unreleased
+
+**The project is now called Engine Room.** Same harness, a name that says what it is: a room full of
+engineers who build, configure, deploy and watch the thing run. Every release before this one shipped
+as "IT Harness"; the entries below keep that name because that is what they were.
+
+### Breaking
+
+| What | Before | Now |
+|---|---|---|
+| Plugin id | `it-harness` | `engine-room` |
+| Marketplace id | `it-harness-marketplace` | `engine-room-marketplace` |
+| Skill commands | `/it-harness:<name>` | `/engine-room:<name>` |
+| Sub-agents | `it-harness:<name>` | `engine-room:<name>` |
+| Repository | `isaialejandro/IT-Harness-Doctor` | `isaialejandro/engine-room` |
+| Guide PDF | `docs/IT-Harness-Guide.pdf` | `docs/Engine-Room-Guide.pdf` |
+
+Migration for an existing plugin install — the old marketplace id and the old commands stop resolving,
+so removing and re-adding is required:
+
+```bash
+claude plugin uninstall it-harness@it-harness-marketplace
+claude plugin marketplace remove it-harness-marketplace
+claude plugin marketplace add isaialejandro/engine-room
+claude plugin install engine-room@engine-room-marketplace
+# restart Claude Code; the update applies on restart
+```
+
+Projects already set up with `install.sh --settings-into` keep working: their `.claude/settings.json`
+and `.claude/rules/` do not name the plugin. Only the command prefix changes. Per-project protocol
+state in `harness/state/` is untouched; state kept under `CLAUDE_PLUGIN_DATA` starts fresh, because
+that directory is keyed by plugin name.
+
+### Unchanged on purpose
+
+`harness/` and the files named `*.harness.*` keep their names, and so do the skills — including
+`harness-doctor`. "Harness" is what this kind of thing is called; "Engine Room" is what this one is.
+Renaming the internals would break every existing install for a cosmetic gain.
+
+### Added
+
+- Brand: `docs/assets/brand/` — a mark of two meshing gears (separate disciplines, one motion) and
+  light/dark README banners that follow the viewer's GitHub theme, plus a badge row.
+
+Verified on this tree: doctor 126 pass / 0 warn / 0 fail, `scripts/test-hooks.sh` 239 passed / 0 failed.
 
 ## 1.1.0 — 2026-10-26
 

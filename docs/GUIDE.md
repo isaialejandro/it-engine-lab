@@ -1,5 +1,5 @@
 ---
-title: "IT Harness — The Beginner's Guide"
+title: "Engine Room — The Beginner's Guide"
 subtitle: "A plain-English guide to installing and using the harness, for people who have never looked inside it"
 date: "Version 1.1.0 · October 2026"
 ---
@@ -9,7 +9,7 @@ date: "Version 1.1.0 · October 2026"
 ## About this guide
 
 Claude Code is an AI assistant that can write code, run commands and change files on your
-computer. The IT Harness is a set of files that make it behave like a careful, experienced IT team
+computer. The Engine Room is a set of files that make it behave like a careful, experienced IT team
 instead of an enthusiastic intern. This guide shows you how to install the harness, how to work
 with it every day, what to do when it stops and asks you something, and how to fix it when
 something goes wrong.
@@ -134,7 +134,7 @@ This is the plug-and-play option: one command, and the harness is available in e
 your computer.
 
 ```bash
-claude plugin install it-harness --marketplace isaialejandro/IT-Harness-Doctor
+claude plugin install engine-room --marketplace isaialejandro/engine-room
 ```
 
 *What it does:* downloads the harness from GitHub and registers it with Claude Code. Nothing is
@@ -145,7 +145,7 @@ Then open any project and run the doctor:
 ```text
 cd ~/code/my-project
 claude
-/it-harness:harness-doctor
+/engine-room:harness-doctor
 ```
 
 *What it does:* checks the installation and tells you two things — whether the harness itself is
@@ -153,7 +153,7 @@ healthy (`0 fail`) and whether **this project** has the harness's safety rules y
 it will say the project is *not set up yet* and print one command, something like:
 
 ```bash
-bash "/Users/you/.claude/plugins/cache/it-harness-marketplace/it-harness/1.1.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
+bash "/Users/you/.claude/plugins/cache/engine-room-marketplace/engine-room/1.1.0/scripts/install.sh" --settings-into "/Users/you/code/my-project"
 ```
 
 *What it does:* copies into your project the permission rules (what is allowed, what asks, what is
@@ -175,15 +175,15 @@ session afterwards; the doctor then reports the project as set up.
 Clone the repository and open Claude Code inside it. Everything is already wired.
 
 ```bash
-git clone https://github.com/isaialejandro/IT-Harness-Doctor
-cd IT-Harness-Doctor
+git clone https://github.com/isaialejandro/engine-room
+cd engine-room
 bash scripts/install.sh --preflight      # checks your machine — expect "0 fail"
 bash scripts/install.sh --check          # checks the harness files — expect "0 fail"
 claude                                   # say "yes" when asked to trust the folder
 /harness-doctor
 ```
 
-In this mode the commands have no `it-harness:` prefix: `/harness-doctor`, `/protocol`, `/retro`.
+In this mode the commands have no `engine-room:` prefix: `/harness-doctor`, `/protocol`, `/retro`.
 Put the projects you work on under `workspace/` inside the folder, or attach them with
 `/add-dir`.
 
@@ -196,7 +196,7 @@ If you want one repository to carry the whole harness with it — for a team, or
 the code — copy it in:
 
 ```bash
-bash /path/to/IT-Harness-Doctor/scripts/install.sh --into /path/to/your/repo
+bash /path/to/engine-room/scripts/install.sh --into /path/to/your/repo
 ```
 
 *What it does:* copies the rules, skills, helpers, hooks and templates into `.claude/` and
@@ -242,7 +242,7 @@ runs the test, and refuses to say "done" until a check has actually run.
 For anything bigger than a few lines, start a project:
 
 ```text
-/it-harness:protocol start my-api "Build an orders API on AWS with FastAPI, Postgres, Terraform and GitHub Actions"
+/engine-room:protocol start my-api "Build an orders API on AWS with FastAPI, Postgres, Terraform and GitHub Actions"
 ```
 
 (In the workspace or an embedded install: `/protocol start …`.)
@@ -295,8 +295,8 @@ and come back days later; `/protocol status` tells you where it is.
 | `/protocol block "<reason>"` | record that the project is stuck and why |
 | `/protocol close` | finish: documentation, cleanup, retrospective |
 
-> **Remember:** In plugin mode, every harness command starts with `/it-harness:` — for example
-> `/it-harness:protocol status`. In a workspace or embedded install, drop the prefix.
+> **Remember:** In plugin mode, every harness command starts with `/engine-room:` — for example
+> `/engine-room:protocol status`. In a workspace or embedded install, drop the prefix.
 
 ### Other things you can ask for by name
 
@@ -472,9 +472,9 @@ money.
 
 | You see | It means | What to do |
 |---|---|---|
-| `BLOCKED by IT Harness critical-actions policy: …` | the command is on the blocked list | read the reason; take the safer path it proposes |
-| `IT Harness: critical action requires explicit confirmation — …` | the command is risky; it is waiting for you | read the reason; say yes or no |
-| `IT Harness verify-before-done gate: files were edited …` | it tried to finish without running a check after changing code | let it run the test or lint; if nothing can run, it says so and why |
+| `BLOCKED by Engine Room critical-actions policy: …` | the command is on the blocked list | read the reason; take the safer path it proposes |
+| `Engine Room: critical action requires explicit confirmation — …` | the command is risky; it is waiting for you | read the reason; say yes or no |
+| `Engine Room verify-before-done gate: files were edited …` | it tried to finish without running a check after changing code | let it run the test or lint; if nothing can run, it says so and why |
 | `Editing '…' is not allowed: environment files hold secrets` | it tried to write to a secret file | it will update the `.env.example` instead and ask you to set the real values |
 | `[Constitution Art. IV] The user's message contains what looks like a secret` | you pasted a credential into the chat | rotate it; the harness will use a placeholder and will not repeat it |
 | `UNVERIFIED` next to a statement | it could not prove that statement | ask it to verify, or treat the statement as a guess |
@@ -487,7 +487,7 @@ money.
 
 ### The doctor
 
-`/harness-doctor` (plugin: `/it-harness:harness-doctor`) checks every file the harness needs,
+`/harness-doctor` (plugin: `/engine-room:harness-doctor`) checks every file the harness needs,
 every setting and every safety script, and prints only what is wrong. `0 fail` means you are fine.
 For a complete list, or to use it in automation, run `bash scripts/install.sh --check` in the
 harness folder.
@@ -511,7 +511,7 @@ protect nothing — but it tells you exactly which file is missing and where to 
 
 ### Upgrading
 
-Plugin: `claude plugin update it-harness@it-harness-marketplace`, then re-run the one-time setup
+Plugin: `claude plugin update engine-room@engine-room-marketplace`, then re-run the one-time setup
 command in each project (it reports what is already there and copies only what is missing).
 Workspace: `git pull`, then `/harness-doctor`. Embedded: run the installer's `--into` again from a
 fresh copy of the harness.
@@ -614,9 +614,9 @@ path and the listing does not count them. `/agents` inside a session shows all n
 | `bash scripts/install.sh --preflight` | does my machine have what it needs |
 | `bash scripts/install.sh --check` | are all the harness files in place |
 | `bash scripts/install.sh --repair --test` | fix a moved / copied / zipped harness |
-| `claude plugin update it-harness@it-harness-marketplace` | update the plugin |
+| `claude plugin update engine-room@engine-room-marketplace` | update the plugin |
 
-In plugin mode, prefix every harness command with `/it-harness:`.
+In plugin mode, prefix every harness command with `/engine-room:`.
 
 ## B. Glossary
 

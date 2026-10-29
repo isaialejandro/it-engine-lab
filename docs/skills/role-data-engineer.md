@@ -2,7 +2,7 @@
 
 > Data engineer role: production-grade batch and streaming pipelines that are safe to re-run and checked against the source.
 
-Commands: `/role-data-engineer` (workspace) · `/it-harness:role-data-engineer` (plugin) · Type: role
+Commands: `/role-data-engineer` (workspace) · `/engine-room:role-data-engineer` (plugin) · Type: role
 
 ## What it does
 

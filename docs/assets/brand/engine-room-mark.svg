@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Engine Room mark">
+  <title>Engine Room</title>
+<!-- two meshing gears: separate disciplines, one motion -->
+  <g fill="none" stroke="#D97757">
+    <circle cx="26" cy="28" r="10.5" stroke-width="7"/>
+    <circle cx="26" cy="28" r="15" stroke-width="7" stroke-dasharray="6 7.46"/>
+  </g>
+  <g fill="none" stroke="#D97757" opacity="0.62">
+    <circle cx="48" cy="48" r="6" stroke-width="6"/>
+    <circle cx="48" cy="48" r="9" stroke-width="6" stroke-dasharray="5 6.3"/>
+  </g>
+</svg>

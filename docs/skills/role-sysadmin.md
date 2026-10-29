@@ -2,7 +2,7 @@
 
 > Keeps hosts correct, secure and recoverable, and leaves a manual for every change: Linux, Windows Server, macOS, networking, backups and MicroK8s on a host.
 
-Commands: `/role-sysadmin` (workspace) · `/it-harness:role-sysadmin` (plugin) · Type: role
+Commands: `/role-sysadmin` (workspace) · `/engine-room:role-sysadmin` (plugin) · Type: role
 
 ## What it does
 

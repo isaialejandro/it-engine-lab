@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# IT Harness — PreToolUse(Edit|Write|MultiEdit|NotebookEdit) file protection (Constitution Art. IV, IX).
+# Engine Room — PreToolUse(Edit|Write|MultiEdit|NotebookEdit) file protection (Constitution Art. IV, IX).
 # deny: secrets, key material, state files, generated lockfiles, VCS internals.
 # ask : Constitution, settings, hooks, policy files and the lessons log (changes to the harness itself).
 # Permission rules cover Read/Edit paths; this hook also covers Write, which path rules do not consult.
@@ -8,7 +8,7 @@ set -u
 . "$(dirname "$0")/lib.sh"
 
 INPUT="$(cat)"
-hk_json_valid "$INPUT" || { hk_pretool_decision ask "IT Harness: the hook received malformed input and cannot inspect the file path"; exit 0; }
+hk_json_valid "$INPUT" || { hk_pretool_decision ask "Engine Room: the hook received malformed input and cannot inspect the file path"; exit 0; }
 # Fail closed: without a JSON parser the path cannot be inspected, so the edit must not pass silently.
 hk_have_json_parser || { hk_pretool_decision ask "$HK_NO_PARSER_MSG"; exit 0; }
 FILE="$(hk_json_get "$INPUT" .tool_input.file_path)"

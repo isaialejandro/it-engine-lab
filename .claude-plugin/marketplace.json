@@ -1,16 +1,16 @@
 {
-  "name": "it-harness-marketplace",
+  "name": "engine-room-marketplace",
   "owner": {
     "name": "Isai Alejandro",
     "url": "https://github.com/isaialejandro"
   },
-  "description": "IT Harness — a Claude Code harness for IT work (software, data, cloud, infrastructure, operations) with roles, protocol, guardrails and model routing.",
-  "version": "1.1.0",
+  "description": "Engine Room — a Claude Code harness for IT work (software, data, cloud, infrastructure, operations) with roles, protocol, guardrails and model routing.",
+  "version": "2.0.0",
   "plugins": [
     {
-      "name": "it-harness",
+      "name": "engine-room",
       "source": "./",
-      "description": "IT Harness: role skills, sub-agents, 7-phase protocol, guardrail hooks and model routing for IT work. Skills: /it-harness:<name>.",
+      "description": "Engine Room: role skills, sub-agents, 7-phase protocol, guardrail hooks and model routing for IT work. Skills: /engine-room:<name>.",
       "category": "engineering",
       "tags": [
         "harness",
