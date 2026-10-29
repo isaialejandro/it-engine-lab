@@ -4,7 +4,7 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
-## 2.0.0 — unreleased
+## 2.0.0 — 2026-10-29
 
 **The project is now called IT Engine Lab.** Same harness, a name that says what it gives you: a
 workshop of IT specialists who design, build, configure, ship and watch a system run — and who show
