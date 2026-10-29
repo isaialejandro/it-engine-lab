@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — PostToolUse(Edit|Write|MultiEdit): cheap deterministic checks on the edited file
+# IT Engine Lab — PostToolUse(Edit|Write|MultiEdit): cheap deterministic checks on the edited file
 # (syntax / format) using whatever tool is installed, and mark the session as "unverified" so the
 # Stop gate asks for a real verification run before the turn ends (Constitution Art. V).
 # Only errors are returned to Claude (exit 2 + stderr); clean edits cost zero context.
@@ -68,7 +68,7 @@ tomllib.load(open(sys.argv[1], "rb"))' "$FILE" ;;
 esac
 
 if [ -n "$ERR" ]; then
-  printf 'Engine Room post-edit check found problems in %s:\n%s' "$FILE" "$ERR" >&2
+  printf 'IT Engine Lab post-edit check found problems in %s:\n%s' "$FILE" "$ERR" >&2
   exit 2
 fi
 exit 0

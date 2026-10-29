@@ -2,7 +2,7 @@
 
 > Data analyst role: answers business questions with SQL, metric definitions, dashboards and reports, and shows the query behind every number.
 
-Commands: `/role-data-analyst` (workspace) · `/engine-room:role-data-analyst` (plugin) · Type: role
+Commands: `/role-data-analyst` (workspace) · `/it-engine-lab:role-data-analyst` (plugin) · Type: role
 
 ## What it does
 

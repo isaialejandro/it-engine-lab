@@ -455,7 +455,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/session-context.sh\" state",
             "timeout": 15,
-            "statusMessage": "Engine Room: loading project state"
+            "statusMessage": "IT Engine Lab: loading project state"
           }
         ]
       }
@@ -479,7 +479,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-critical.sh\"",
             "timeout": 20,
-            "statusMessage": "Engine Room: checking command against critical-actions policy"
+            "statusMessage": "IT Engine Lab: checking command against critical-actions policy"
           },
           {
             "type": "command",
@@ -507,7 +507,7 @@
             "type": "command",
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/post-edit-check.sh\"",
             "timeout": 60,
-            "statusMessage": "Engine Room: syntax/lint check on edited file"
+            "statusMessage": "IT Engine Lab: syntax/lint check on edited file"
           }
         ]
       },

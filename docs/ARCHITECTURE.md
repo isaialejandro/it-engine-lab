@@ -1,4 +1,4 @@
-# Engine Room — architecture
+# IT Engine Lab — architecture
 
 *Who this is for:* people who want to understand or change how the harness works — maintainers,
 contributors, and curious users. If you only want to use it, start with the Beginner's Guide
@@ -70,7 +70,7 @@ sequenceDiagram
   participant O as Orchestrator
   participant A as Sub-agent
   U->>H: prompt
-  H->>O: + [engine-room] phase line (UserPromptSubmit)
+  H->>O: + [it-engine-lab] phase line (UserPromptSubmit)
   O->>O: observe state, load role skill / phase file
   O->>A: dispatch (task block, role, tier as model, output contract)
   A->>H: Bash / Edit (PreToolUse: guard-critical, protect-files, filter-test-output)
@@ -106,7 +106,7 @@ one-file patch proposals → user approval → `CHANGELOG.md` version bump.
   under `workspace/` (or are added with `--add-dir`); nested `CLAUDE.md` pointers load on demand.
 - **Embedded mode**: `scripts/install.sh --into <repo>` copies `.claude/`, `harness/`,
   `CLAUDE.md` and `CONSTITUTION.md` into a repository.
-- **Plugin mode**: `claude plugin install engine-room --marketplace isaialejandro/engine-room`
+- **Plugin mode**: `claude plugin install it-engine-lab --marketplace isaialejandro/it-engine-lab`
   gives any project the skills, agents and hooks. Plugins never load `CLAUDE.md`, so
   `session-context.sh` injects the router and the Constitution at session start — in three blocks
   (`governance`, `constitution`, `state`), because Claude Code caps each hook's output at 10,000
@@ -122,7 +122,7 @@ one-file patch proposals → user approval → `CHANGELOG.md` version bump.
 ## 7b. Repository layout
 
 ```
-engine-room/
+it-engine-lab/
 ├── CLAUDE.md                  router (always on, < 100 lines) — imports CONSTITUTION.md
 ├── CONSTITUTION.md            11 articles + precedence + amendment process
 ├── README.md · CHANGELOG.md · LICENSE · .gitignore

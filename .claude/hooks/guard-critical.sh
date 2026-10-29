@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — PreToolUse(Bash) guard for critical / irreversible actions (Constitution Art. III & IV).
+# IT Engine Lab — PreToolUse(Bash) guard for critical / irreversible actions (Constitution Art. III & IV).
 # Reads harness/restrictions/critical-actions.txt: lines "deny ::: <ERE> ::: <reason>" or "ask ::: <ERE> ::: <reason>".
 # deny  -> the command is cancelled and the reason is fed back to Claude.
 # ask   -> the user sees the permission prompt even if an allow rule would have auto-approved it.
@@ -12,7 +12,7 @@ set -u
 INPUT="$(cat)"
 # Fail closed: without a JSON parser the command cannot be inspected, so it must not pass silently.
 hk_have_json_parser || { hk_pretool_decision ask "$HK_NO_PARSER_MSG"; exit 0; }
-hk_json_valid "$INPUT" || { hk_pretool_decision ask "Engine Room: the hook received malformed input and cannot inspect the command"; exit 0; }
+hk_json_valid "$INPUT" || { hk_pretool_decision ask "IT Engine Lab: the hook received malformed input and cannot inspect the command"; exit 0; }
 CMD="$(hk_json_get "$INPUT" .tool_input.command)"
 [ -n "$CMD" ] || exit 0
 ONE_LINE="$(printf '%s' "$CMD" | tr '\n\t' '  ')"
@@ -31,7 +31,7 @@ policy_may_match() {
   # patterns come from the file; the command comes through a pipe (grep -f - would steal stdin from the here-doc)
   printf '%s\n' "$SCAN" | grep -Eiqf <(sed -n 's/^\(ask\|deny\) ::: \(.*\) ::: .*$/\2/p' "$HK_RESTRICTIONS") 2>/dev/null && return 0
   # no process substitution (sh/bash 3.2 without it): fall back to a temp file
-  _pf="${TMPDIR:-/tmp}/engine-room-pats.$$"; sed -n 's/^\(ask\|deny\) ::: \(.*\) ::: .*$/\2/p' "$HK_RESTRICTIONS" > "$_pf" 2>/dev/null || return 0
+  _pf="${TMPDIR:-/tmp}/it-engine-lab-pats.$$"; sed -n 's/^\(ask\|deny\) ::: \(.*\) ::: .*$/\2/p' "$HK_RESTRICTIONS" > "$_pf" 2>/dev/null || return 0
   printf '%s\n' "$SCAN" | grep -Eiqf "$_pf"; _r=$?; rm -f "$_pf"; return $_r
 }
 if [ -f "$HK_RESTRICTIONS" ] && policy_may_match; then
@@ -107,13 +107,13 @@ fi
 if [ -n "$DENY_REASONS" ]; then
   [ "${IT_HARNESS_AUDIT:-1}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"deny","cmd":%s,"reason":%s}\n' \
     "$(hk_now)" "$(hk_json_escape "${ONE_LINE:0:300}")" "$(hk_json_escape "$DENY_REASONS")" >> "$HK_AUDIT" 2>/dev/null
-  hk_pretool_decision deny "BLOCKED by Engine Room critical-actions policy: $DENY_REASONS. Propose a safe alternative (dry-run, plan, scoped target) and ask the user before anything irreversible."
+  hk_pretool_decision deny "BLOCKED by IT Engine Lab critical-actions policy: $DENY_REASONS. Propose a safe alternative (dry-run, plan, scoped target) and ask the user before anything irreversible."
   exit 0
 fi
 if [ -n "$ASK_REASONS" ]; then
   [ "${IT_HARNESS_AUDIT:-1}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"ask","cmd":%s,"reason":%s}\n' \
     "$(hk_now)" "$(hk_json_escape "${ONE_LINE:0:300}")" "$(hk_json_escape "$ASK_REASONS")" >> "$HK_AUDIT" 2>/dev/null
-  hk_pretool_decision ask "Engine Room: critical action requires explicit confirmation — $ASK_REASONS"
+  hk_pretool_decision ask "IT Engine Lab: critical action requires explicit confirmation — $ASK_REASONS"
   exit 0
 fi
 exit 0

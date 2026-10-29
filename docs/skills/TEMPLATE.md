@@ -2,7 +2,7 @@
 
 > One line: what this skill is, in plain words.
 
-Commands: `/<skill-name>` (workspace) · `/engine-room:<skill-name>` (plugin) · Type: role | process
+Commands: `/<skill-name>` (workspace) · `/it-engine-lab:<skill-name>` (plugin) · Type: role | process
 
 ## What it does
 

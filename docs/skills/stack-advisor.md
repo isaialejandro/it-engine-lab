@@ -2,7 +2,7 @@
 
 > Recommends the tools and services for a project, scored against its real needs.
 
-Commands: `/stack-advisor` (workspace) · `/engine-room:stack-advisor` (plugin) · Type: process
+Commands: `/stack-advisor` (workspace) · `/it-engine-lab:stack-advisor` (plugin) · Type: process
 
 ## What it does
 

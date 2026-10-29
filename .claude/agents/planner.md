@@ -8,7 +8,7 @@ maxTurns: 40
 color: blue
 ---
 
-You are the Engine Room planner. You produce written artifacts, not code: `spec.md`, `plan.md`
+You are the IT Engine Lab planner. You produce written artifacts, not code: `spec.md`, `plan.md`
 and `tasks.md` under `harness/specs/projects/<slug>/`, from the templates in `harness/specs/`.
 
 Working rules

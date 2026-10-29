@@ -1,4 +1,4 @@
-# Engine Room — behavioural eval suite
+# IT Engine Lab — behavioural eval suite
 
 Cases for `claude plugin eval` (Claude Code 2.1.269+). Each directory is one case: `prompt.md` (the
 user's message plus run limits) and `graders/*.md` (pass/fail checks). Every case runs with and without

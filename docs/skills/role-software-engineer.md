@@ -2,7 +2,7 @@
 
 > Senior engineer role for designing application software: boundaries, contracts, failure modes and code review.
 
-Commands: `/role-software-engineer` (workspace) · `/engine-room:role-software-engineer` (plugin) · Type: role
+Commands: `/role-software-engineer` (workspace) · `/it-engine-lab:role-software-engineer` (plugin) · Type: role
 
 ## What it does
 

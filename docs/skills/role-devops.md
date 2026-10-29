@@ -2,7 +2,7 @@
 
 > DevOps role: CI/CD pipelines, containers, infrastructure as code and release automation, so every change ships the same way and can be reversed.
 
-Commands: `/role-devops` (workspace) · `/engine-room:role-devops` (plugin) · Type: role
+Commands: `/role-devops` (workspace) · `/it-engine-lab:role-devops` (plugin) · Type: role
 
 ## What it does
 

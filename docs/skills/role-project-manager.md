@@ -2,7 +2,7 @@
 
 > Keeps work legible: scope, order, risks, blockers and what "done" means, in a form stakeholders can read and the team can execute.
 
-Commands: `/role-project-manager` (workspace) · `/engine-room:role-project-manager` (plugin) · Type: role
+Commands: `/role-project-manager` (workspace) · `/it-engine-lab:role-project-manager` (plugin) · Type: role
 
 ## What it does
 

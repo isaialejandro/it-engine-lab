@@ -2,7 +2,7 @@
 
 > Makes reliability measurable: SLOs and error budgets, alerts on user symptoms, incidents, and capacity and autoscaling proven by load tests.
 
-Commands: `/role-sre` (workspace) · `/engine-room:role-sre` (plugin) · Type: role
+Commands: `/role-sre` (workspace) · `/it-engine-lab:role-sre` (plugin) · Type: role
 
 ## What it does
 

@@ -3,7 +3,7 @@
 *Who this is for:* whoever publishes a version. Users never need this page.
 
 Users install from the repository's **default branch** (`claude plugin marketplace add
-isaialejandro/engine-room`) or from a tag (`…#v1.1.0`). A release is therefore a merge to the
+isaialejandro/it-engine-lab`) or from a tag (`…#v1.1.0`). A release is therefore a merge to the
 default branch plus a tag. Nothing reaches users until both exist.
 
 ## Testing in this repository before a release
@@ -18,7 +18,7 @@ git checkout -- harness/state/PROGRESS.md harness/state/DECISIONS.md harness/fee
 ```
 Keep a lesson worth publishing? Re-add it to `LESSONS.md` deliberately, as its own commit.
 
-The rendered PDF guide is a build output (`docs/build-guide.sh` → `docs/Engine-Room-Guide.pdf`),
+The rendered PDF guide is a build output (`docs/build-guide.sh` → `docs/IT-Engine-Lab-Guide.pdf`),
 gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to each release.
 
 ## Checklist
@@ -44,18 +44,18 @@ gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to
 5. **Merge, tag, release** (the PDF guide is a build output, gitignored — it ships as a release asset):
    ```bash
    git switch main && git merge --ff-only develop     # or merge the release PR
-   git tag -a v1.1.0 -m "Engine Room 1.1.0"
+   git tag -a v1.1.0 -m "IT Engine Lab 1.1.0"
    git push origin main v1.1.0
-   bash docs/build-guide.sh                           # pandoc + xelatex → docs/Engine-Room-Guide.pdf
-   gh release create v1.1.0 docs/Engine-Room-Guide.pdf --title "Engine Room 1.1.0" \
+   bash docs/build-guide.sh                           # pandoc + xelatex → docs/IT-Engine-Lab-Guide.pdf
+   gh release create v1.1.0 docs/IT-Engine-Lab-Guide.pdf --title "IT Engine Lab 1.1.0" \
      --notes "See CHANGELOG.md"                        # or paste the CHANGELOG entry
    ```
 6. **Smoke-test the published install** from a clean shell (not inside the repo):
    ```bash
-   claude plugin install engine-room --marketplace isaialejandro/engine-room
-   claude plugin details engine-room          # version matches; 27 skills; 6 hook events
+   claude plugin install it-engine-lab --marketplace isaialejandro/it-engine-lab
+   claude plugin details it-engine-lab          # version matches; 27 skills; 6 hook events
    ```
-   then `/engine-room:harness-doctor` in any folder → `0 fail`.
+   then `/it-engine-lab:harness-doctor` in any folder → `0 fail`.
 
 ## Repository hygiene for a public repo
 

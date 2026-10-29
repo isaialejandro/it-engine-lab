@@ -2,7 +2,7 @@
 
 > Gives the rules for branches, commits, pull requests, tags and releases in every project repository.
 
-Commands: `/git-workflow` (workspace) · `/engine-room:git-workflow` (plugin) · Type: process
+Commands: `/git-workflow` (workspace) · `/it-engine-lab:git-workflow` (plugin) · Type: process
 
 ## What it does
 

@@ -1,14 +1,14 @@
 {
-  "name": "engine-room",
-  "displayName": "Engine Room",
+  "name": "it-engine-lab",
+  "displayName": "IT Engine Lab",
   "version": "2.0.0",
   "description": "Harness for planning, architecting, building, testing, deploying and documenting IT work: 13 role skills, a deployment advisor (platform, delivery mechanism and release strategy per component), 9 functional sub-agents, 7-phase protocol, guardrail hooks (critical-action gate, file protection, verify-before-done) and cost-aware model routing. In plugin mode the router and Constitution are injected at session start.",
   "author": {
     "name": "Isai Alejandro",
     "url": "https://github.com/isaialejandro"
   },
-  "homepage": "https://github.com/isaialejandro/engine-room#readme",
-  "repository": "https://github.com/isaialejandro/engine-room",
+  "homepage": "https://github.com/isaialejandro/it-engine-lab#readme",
+  "repository": "https://github.com/isaialejandro/it-engine-lab",
   "license": "MIT",
   "keywords": [
     "harness",

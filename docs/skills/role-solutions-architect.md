@@ -2,7 +2,7 @@
 
 > Solutions architect role for AWS and Azure: target architectures, service choices, reliability and cost trade-offs, and the decisions written down.
 
-Commands: `/role-solutions-architect` (workspace) · `/engine-room:role-solutions-architect` (plugin) · Type: role
+Commands: `/role-solutions-architect` (workspace) · `/it-engine-lab:role-solutions-architect` (plugin) · Type: role
 
 ## What it does
 

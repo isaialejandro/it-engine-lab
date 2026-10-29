@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild docs/Engine-Room-Guide.pdf from docs/GUIDE.md (needs pandoc + xelatex; uses Inter when installed, else a system font).
+# Rebuild docs/IT-Engine-Lab-Guide.pdf from docs/GUIDE.md (needs pandoc + xelatex; uses Inter when installed, else a system font).
 set -euo pipefail
 cd "$(dirname "$0")"
 export LANG=C.UTF-8 LC_ALL=C.UTF-8
@@ -15,5 +15,5 @@ MONO="$(pick_font "DejaVu Sans Mono" "Menlo" "JetBrains Mono" "Courier New")"
 pandoc GUIDE.md -f markdown+pipe_tables -t pdf --pdf-engine=xelatex --toc --toc-depth=2 \
   -V fontfamily=fontspec -V mainfont="$MAIN" -V sansfont="$MAIN" -V monofont="$MONO" -V monofontoptions="Scale=0.85" \
   -V geometry:margin=20mm -V geometry:a4paper -V colorlinks=true -V linkcolor=navy -V urlcolor=navy -V toccolor=navy \
-  -V fontsize=10pt -V documentclass=article -H guide-latex-header.tex -o Engine-Room-Guide.pdf
-echo "built Engine-Room-Guide.pdf ($MAIN / $MONO)"
+  -V fontsize=10pt -V documentclass=article -H guide-latex-header.tex -o IT-Engine-Lab-Guide.pdf
+echo "built IT-Engine-Lab-Guide.pdf ($MAIN / $MONO)"

@@ -1,4 +1,4 @@
-# Engine Room — critical-actions policy consumed by .claude/hooks/guard-critical.sh
+# IT Engine Lab — critical-actions policy consumed by .claude/hooks/guard-critical.sh
 # Format: <decision> ::: <extended regex, case-insensitive, matched against the whole Bash command> ::: <reason>
 # The separator is ' ::: ' (space, three colons, space) because regexes contain '|'.
 #   deny -> cancelled, reason returned to Claude. Use for actions that are never acceptable from an agent.

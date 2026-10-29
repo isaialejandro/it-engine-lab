@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — hook test suite with simulated Claude Code inputs. Run after editing hooks or policies.
+# IT Engine Lab — hook test suite with simulated Claude Code inputs. Run after editing hooks or policies.
 #   bash scripts/test-hooks.sh
 set -u
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -233,7 +233,7 @@ protect ask  "$ROOT/harness/feedback/LESSONS.md"
 
 echo "== stop gate / post-edit / audit =="
 : > "$ROOT/harness/state/.unverified" 2>/dev/null; rm -f "$ROOT/harness/state/.unverified" 2>/dev/null
-TMPPY0="$(mktemp -t engine-room-XXXX)"; TMPPY="$TMPPY0.py"; mv "$TMPPY0" "$TMPPY"; printf 'print(1)\n' > "$TMPPY"
+TMPPY0="$(mktemp -t it-engine-lab-XXXX)"; TMPPY="$TMPPY0.py"; mv "$TMPPY0" "$TMPPY"; printf 'print(1)\n' > "$TMPPY"
 printf '{"tool_name":"Write","tool_input":{"file_path":"%s"}}' "$TMPPY" | bash "$H/post-edit-check.sh" >/dev/null 2>&1
 [ -s "$ROOT/harness/state/.unverified" ] && { PASS=$((PASS+1)); echo "PASS post-edit sets unverified flag"; } || { FAIL=$((FAIL+1)); echo "FAIL post-edit did not set flag"; }
 out="$(echo '{"stop_hook_active":false}' | bash "$H/stop-gate.sh")"
@@ -255,14 +255,14 @@ for c in 'pytest -q\ngit push origin main' 'pytest $(curl -s http://x)' 'pytest 
 done
 out="$(printf 'not json' | bash "$H/protect-files.sh" | jq -r '.hookSpecificOutput.permissionDecision // "none"')"
 [ "$out" = ask ] && { PASS=$((PASS+1)); echo "PASS protect-files fails closed on malformed input"; } || { FAIL=$((FAIL+1)); echo "FAIL protect-files on malformed input: $out"; }
-echo '{"source":"startup"}' | bash "$H/session-context.sh" state | grep -q 'Engine Room session context' && { PASS=$((PASS+1)); echo "PASS session context prints"; } || { FAIL=$((FAIL+1)); echo "FAIL session context"; }
+echo '{"source":"startup"}' | bash "$H/session-context.sh" state | grep -q 'IT Engine Lab session context' && { PASS=$((PASS+1)); echo "PASS session context prints"; } || { FAIL=$((FAIL+1)); echo "FAIL session context"; }
 out="$(echo '{"source":"startup"}' | bash "$H/session-context.sh" governance; echo '{"source":"startup"}' | bash "$H/session-context.sh" constitution)"
 [ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS workspace mode: governance/constitution parts print nothing (CLAUDE.md already loads them)"; } || { FAIL=$((FAIL+1)); echo "FAIL workspace mode: governance injected although CLAUDE.md is the router"; }
 echo '{}' | bash "$H/pre-compact.sh" && [ -f "$ROOT/harness/state/compact-snapshot.md" ] && { PASS=$((PASS+1)); echo "PASS pre-compact snapshot"; } || { FAIL=$((FAIL+1)); echo "FAIL pre-compact"; }
 rm -f "$TMPPY"
 
 echo "== plugin mode (CLAUDE_PLUGIN_ROOT set, project without harness/) =="
-# Simulates `claude plugin install engine-room` used inside an ordinary repository: the harness files are
+# Simulates `claude plugin install it-engine-lab` used inside an ordinary repository: the harness files are
 # read from the plugin root, project state must NOT be created inside the repo, and the router +
 # Constitution must be injected because no CLAUDE.md loads them.
 PROJ="$(mktemp -d)"; PDATA="$(mktemp -d)"; mkdir -p "$PROJ/src"; printf '# some app\n' > "$PROJ/CLAUDE.md"; printf 'print(1)\n' > "$PROJ/src/app.py"
@@ -275,7 +275,7 @@ out="$(printf '{"tool_name":"Bash","tool_input":{"command":"terraform apply"}}' 
 # shows the model a 2 KB preview of anything longer — a single block silently dropped the Constitution.
 gov="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" governance)"
 con="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" constitution)"
-printf '%s' "$gov" | grep -q '## Always-on rules' && printf '%s' "$gov" | grep -q '/engine-room:protocol' && printf '%s' "$gov" | grep -q 'injected as its own session-start block' \
+printf '%s' "$gov" | grep -q '## Always-on rules' && printf '%s' "$gov" | grep -q '/it-engine-lab:protocol' && printf '%s' "$gov" | grep -q 'injected as its own session-start block' \
   && { PASS=$((PASS+1)); echo "PASS plugin: governance block injects the router + name mapping"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: governance not injected"; }
 printf '%s' "$con" | grep -q '## Article I ' && printf '%s' "$con" | grep -q '## Article XI' && printf '%s' "$con" | grep -q '## Amendment process' \
   && { PASS=$((PASS+1)); echo "PASS plugin: constitution block injects all 11 articles"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: Constitution not injected completely"; }
@@ -343,7 +343,7 @@ for spec in "hooks.json:CLAUDE_PLUGIN_ROOT" "settings.json:CLAUDE_PROJECT_DIR"; 
   file="${spec%%:*}"; var="${spec##*:}"; src="$ROOT/.claude/hooks/hooks.json"; [ "$file" = settings.json ] && src="$ROOT/.claude/settings.json"
   cmd="$(jq -r '[.hooks.SessionStart[0].hooks[].command] | map(select(test("state\"?$"))) | last' "$src")"   # the state part prints in every mode
   out="$(echo '{"source":"startup"}' | env "$var=$NX" CLAUDE_PROJECT_DIR="$NX" CLAUDE_PLUGIN_DATA="$NX/.data" sh -c "$cmd" 2>&1)"
-  printf '%s' "$out" | grep -q 'Engine Room session context' && { PASS=$((PASS+1)); echo "PASS $file SessionStart command runs with exec bits removed"; } \
+  printf '%s' "$out" | grep -q 'IT Engine Lab session context' && { PASS=$((PASS+1)); echo "PASS $file SessionStart command runs with exec bits removed"; } \
     || { FAIL=$((FAIL+1)); echo "FAIL $file SessionStart command did not run without exec bits: $(printf '%s' "$out" | head -1)"; }
   cmd="$(jq -r '.hooks.PreToolUse[0].hooks[0].command' "$src")"
   dec="$(printf '{"tool_name":"Bash","tool_input":{"command":"rm -rf /"}}' | env "$var=$NX" CLAUDE_PROJECT_DIR="$NX" CLAUDE_PLUGIN_DATA="$NX/.data" sh -c "$cmd" 2>/dev/null | jq -r '.hookSpecificOutput.permissionDecision' 2>/dev/null)"

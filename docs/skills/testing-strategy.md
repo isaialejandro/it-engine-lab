@@ -2,7 +2,7 @@
 
 > Decides how deep to test each part of a project, from its risk and its complexity.
 
-Commands: `/testing-strategy` (workspace) · `/engine-room:testing-strategy` (plugin) · Type: process
+Commands: `/testing-strategy` (workspace) · `/it-engine-lab:testing-strategy` (plugin) · Type: process
 
 ## What it does
 

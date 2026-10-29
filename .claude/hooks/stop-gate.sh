@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — Stop: "verify before done" gate (Constitution Art. V).
+# IT Engine Lab — Stop: "verify before done" gate (Constitution Art. V).
 # If code/config files were edited this session and no verification command has run since,
 # block the stop ONCE with an instruction to verify (or to state why verification is not applicable).
 # The flag is cleared after the nudge so the gate can never trap the session in a loop; the
@@ -15,6 +15,6 @@ ACTIVE="$(hk_json_get "$INPUT" .stop_hook_active)"
 [ -s "$HK_UNVERIFIED" ] || exit 0
 
 hk_clear_unverified
-REASON="Engine Room verify-before-done gate: files were edited in this session but no verification command (tests, lint, build, plan, dry-run) has run since. Run the relevant check now and report its output, or state explicitly why no check is applicable (for example: documentation-only change). Then finish and update harness/state/PROGRESS.md."
+REASON="IT Engine Lab verify-before-done gate: files were edited in this session but no verification command (tests, lint, build, plan, dry-run) has run since. Run the relevant check now and report its output, or state explicitly why no check is applicable (for example: documentation-only change). Then finish and update harness/state/PROGRESS.md."
 printf '{"decision":"block","reason":%s}\n' "$(hk_json_escape "$REASON")"
 exit 0

@@ -2,7 +2,7 @@
 
 > Runs what is already built: monitoring, patching, backups, access, cost and quotas, with a change record for every operation.
 
-Commands: `/role-sysops` (workspace) · `/engine-room:role-sysops` (plugin) · Type: role
+Commands: `/role-sysops` (workspace) · `/it-engine-lab:role-sysops` (plugin) · Type: role
 
 ## What it does
 

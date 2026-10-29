@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room installer.
+# IT Engine Lab installer.
 #   scripts/install.sh --preflight             check this machine's prerequisites (Claude Code, bash, git, jq, ...)
 #   scripts/install.sh --check                 validate this harness installation
 #   scripts/install.sh --into <repo-dir>       embed the harness into another repository (embedded mode; your model choice is untouched)
@@ -77,7 +77,7 @@ preflight() {
   pf_ok()   { echo "  OK    $1"; }
   pf_warn() { echo "  WARN  $1"; warn=$((warn+1)); }
   pf_fail() { echo "  FAIL  $1"; fail=$((fail+1)); }
-  echo "== Engine Room preflight =="
+  echo "== IT Engine Lab preflight =="
   echo "-- required"
   if command -v claude >/dev/null 2>&1; then
     v="$( { claude --version 2>/dev/null || true; } | grep -oE '[0-9]+\.[0-9]+\.[0-9]+' | head -1 || true)"
@@ -130,7 +130,7 @@ case "$1" in
   --into)
     TARGET="${2:-}"; [ -n "$TARGET" ] && [ -d "$TARGET" ] || { echo "target directory required"; exit 1; }
     TARGET="$(cd "$TARGET" && pwd)"
-    echo "Embedding Engine Room into $TARGET"
+    echo "Embedding IT Engine Lab into $TARGET"
     mkdir -p "$TARGET/.claude" "$TARGET/harness"
     # copy_tree <src-dir> <dst-dir>: harness-owned files are replaced; a differing existing file is kept as <file>.bak first,
     # so nothing of the user's is lost silently. Files the harness does not ship are never touched.
@@ -206,8 +206,8 @@ EOF_FILES
   --plugin)
     cat <<EOF
 # 0) From GitHub — no clone needed (Claude Code 2.1.292+; pin a release with #v1.1.0 on marketplace add):
-claude plugin install engine-room --marketplace isaialejandro/engine-room
-#    or: claude plugin marketplace add isaialejandro/engine-room && claude plugin install engine-room@engine-room-marketplace
+claude plugin install it-engine-lab --marketplace isaialejandro/it-engine-lab
+#    or: claude plugin marketplace add isaialejandro/it-engine-lab && claude plugin install it-engine-lab@it-engine-lab-marketplace
 #
 # From THIS local copy (development; loaded in place, edits are live):
 # 1) Validate both manifests (the marketplace, then the plugin itself):
@@ -218,10 +218,10 @@ claude plugin validate "$HERE/.claude-plugin/plugin.json"
 #    itself at SessionStart (hook session-context.sh) whenever the project does not load them already.
 # 2) Register this folder as a local marketplace and install (loaded in place: edits here are live):
 claude plugin marketplace add "$HERE"
-claude plugin install engine-room@engine-room-marketplace
-# 3) In any project: skills are /engine-room:<name> (e.g. /engine-room:protocol, /engine-room:harness-doctor),
-#    sub-agents are engine-room:<name>. Hooks run everywhere the plugin is enabled; project artifacts
-#    (harness/state, harness/specs/projects) are created in the project by /engine-room:protocol start.
+claude plugin install it-engine-lab@it-engine-lab-marketplace
+# 3) In any project: skills are /it-engine-lab:<name> (e.g. /it-engine-lab:protocol, /it-engine-lab:harness-doctor),
+#    sub-agents are it-engine-lab:<name>. Hooks run everywhere the plugin is enabled; project artifacts
+#    (harness/state, harness/specs/projects) are created in the project by /it-engine-lab:protocol start.
 # 4) What a plugin CANNOT carry: permission rules (allow/ask/deny), env defaults and the path-scoped rules
 #    (.claude/rules/*.md). Copy them once per project (also adds the .gitignore entries; your model choice is untouched):
 bash "$HERE/scripts/install.sh" --settings-into /path/to/your/repo
@@ -231,11 +231,11 @@ EOF
   --settings-into)
     TARGET="${2:-}"; [ -n "$TARGET" ] && [ -d "$TARGET" ] || { echo "target directory required"; exit 1; }
     TARGET="$(cd "$TARGET" && pwd)"
-    echo "Setting up $TARGET for the Engine Room plugin (permissions, env, path-scoped rules, .gitignore) — hooks omitted because the plugin runs them"
+    echo "Setting up $TARGET for the IT Engine Lab plugin (permissions, env, path-scoped rules, .gitignore) — hooks omitted because the plugin runs them"
     install_settings "$TARGET" --no-hooks
     install_rules "$TARGET"
     install_gitignore "$TARGET"
-    echo "Done. Start a new Claude Code session in $TARGET; /engine-room:harness-doctor should report the project as set up."
+    echo "Done. Start a new Claude Code session in $TARGET; /it-engine-lab:harness-doctor should report the project as set up."
     ;;
   *) usage ;;
 esac

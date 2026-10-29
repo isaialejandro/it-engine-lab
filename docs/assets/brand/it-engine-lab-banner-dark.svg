@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 320" width="1280" height="320" role="img" aria-label="IT Engine Lab - the engineering crew for Claude Code">
+  <title>IT Engine Lab</title>
+  <rect width="1280" height="320" fill="#0B1220"/>
+  <g stroke="#16213A" stroke-width="1">
+    <path d="M0 80.5H1280M0 160.5H1280M0 240.5H1280"/>
+    <path d="M160.5 0V320M320.5 0V320M480.5 0V320M640.5 0V320M800.5 0V320M960.5 0V320M1120.5 0V320"/>
+  </g>
+  <g transform="translate(86,94) scale(2.1)">
+<path d="M12.3 36.2 A21 21 0 1 1 51.7 36.2" fill="none" stroke="#A7F3D0" stroke-width="4.6" stroke-linecap="round"/>
+  <circle cx="32" cy="29" r="9.6" fill="#C7D2FE"/>
+  <circle cx="32" cy="29" r="9.6" fill="none" stroke="#6366F1" stroke-width="4.8"/>
+  <circle cx="32" cy="29" r="13.4" fill="none" stroke="#6366F1" stroke-width="4.8" stroke-dasharray="4.6 6.3"/>
+  <circle cx="32" cy="29" r="3.1" fill="#6366F1"/>
+  <path d="M14 52 H50" stroke="#6366F1" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="51.7" cy="36.2" r="3.5" fill="#F43F5E"/>
+  </g>
+  <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
+    <text x="260" y="156" font-size="60" font-weight="700" letter-spacing="1.2" fill="#F8FAFC">IT ENGINE LAB</text>
+    <text x="263" y="202" font-size="25" font-weight="500" fill="#9FB0C7">Spec first. Evidence always. Nothing risky without asking.</text>
+    <text x="263" y="248" font-size="18" font-weight="500" letter-spacing="0.8" fill="#7E92AE">13 ROLES &#183; 9 SUB-AGENTS &#183; 7-PHASE PROTOCOL &#183; GUARDRAIL HOOKS</text>
+  </g>
+  <g>
+    <rect x="1040" y="206" width="13" height="38" rx="6.5" fill="#A7F3D0"/>
+    <rect x="1066" y="188" width="13" height="56" rx="6.5" fill="#A7F3D0"/>
+    <rect x="1092" y="168" width="13" height="76" rx="6.5" fill="#C7D2FE"/>
+    <rect x="1118" y="146" width="13" height="98" rx="6.5" fill="#C7D2FE"/>
+    <rect x="1144" y="122" width="13" height="122" rx="6.5" fill="#6366F1"/>
+    <rect x="1170" y="96" width="13" height="148" rx="6.5" fill="#6366F1"/>
+    <rect x="1196" y="68" width="13" height="176" rx="6.5" fill="#F43F5E"/>
+  </g>
+</svg>

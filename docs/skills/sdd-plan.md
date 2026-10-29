@@ -2,7 +2,7 @@
 
 > Writes the plan: architecture, stack, repositories, environments and the order of work.
 
-Commands: `/sdd-plan` (workspace) · `/engine-room:sdd-plan` (plugin) · Type: process
+Commands: `/sdd-plan` (workspace) · `/it-engine-lab:sdd-plan` (plugin) · Type: process
 
 ## What it does
 

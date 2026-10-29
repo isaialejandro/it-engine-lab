@@ -6,20 +6,21 @@ plugin id, the marketplace id or the command prefix.
 
 ## 2.0.0 — unreleased
 
-**The project is now called Engine Room.** Same harness, a name that says what it is: a room full of
-engineers who build, configure, deploy and watch the thing run. Every release before this one shipped
-as "IT Harness"; the entries below keep that name because that is what they were.
+**The project is now called IT Engine Lab.** Same harness, a name that says what it gives you: a
+workshop of IT specialists who design, build, configure, ship and watch a system run — and who show
+their work. Every release before this one shipped as "IT Harness"; the entries below keep that name,
+because that is what they were.
 
 ### Breaking
 
 | What | Before | Now |
 |---|---|---|
-| Plugin id | `it-harness` | `engine-room` |
-| Marketplace id | `it-harness-marketplace` | `engine-room-marketplace` |
-| Skill commands | `/it-harness:<name>` | `/engine-room:<name>` |
-| Sub-agents | `it-harness:<name>` | `engine-room:<name>` |
-| Repository | `isaialejandro/IT-Harness-Doctor` | `isaialejandro/engine-room` |
-| Guide PDF | `docs/IT-Harness-Guide.pdf` | `docs/Engine-Room-Guide.pdf` |
+| Plugin id | `it-harness` | `it-engine-lab` |
+| Marketplace id | `it-harness-marketplace` | `it-engine-lab-marketplace` |
+| Skill commands | `/it-harness:<name>` | `/it-engine-lab:<name>` |
+| Sub-agents | `it-harness:<name>` | `it-engine-lab:<name>` |
+| Repository | `isaialejandro/IT-Harness-Doctor` | `isaialejandro/it-engine-lab` |
+| Guide PDF | `docs/IT-Harness-Guide.pdf` | `docs/IT-Engine-Lab-Guide.pdf` |
 
 Migration for an existing plugin install — the old marketplace id and the old commands stop resolving,
 so removing and re-adding is required:
@@ -27,8 +28,8 @@ so removing and re-adding is required:
 ```bash
 claude plugin uninstall it-harness@it-harness-marketplace
 claude plugin marketplace remove it-harness-marketplace
-claude plugin marketplace add isaialejandro/engine-room
-claude plugin install engine-room@engine-room-marketplace
+claude plugin marketplace add isaialejandro/it-engine-lab
+claude plugin install it-engine-lab@it-engine-lab-marketplace
 # restart Claude Code; the update applies on restart
 ```
 
@@ -40,13 +41,17 @@ that directory is keyed by plugin name.
 ### Unchanged on purpose
 
 `harness/` and the files named `*.harness.*` keep their names, and so do the skills — including
-`harness-doctor`. "Harness" is what this kind of thing is called; "Engine Room" is what this one is.
+`harness-doctor`. "Harness" is what this kind of thing is called; "IT Engine Lab" is what this one is.
 Renaming the internals would break every existing install for a cosmetic gain.
 
 ### Added
 
-- Brand: `docs/assets/brand/` — a mark of two meshing gears (separate disciplines, one motion) and
-  light/dark README banners that follow the viewer's GitHub theme, plus a badge row.
+- **Brand** (`docs/assets/brand/`, specified in `BRAND.md`): a mark built from a gear, a dial arc and
+  a bench bar, with one coral node where the dial ends. Pastel structure, a single saturated signal,
+  legible down to 16 px and on both GitHub themes. Ships with light/dark README banners served
+  through `<picture>`, a construction sheet, and a 17-second GIF that shows what happens when you ask
+  the harness for something — the seven phases, the guardrail that blocks a destructive command, and
+  the gate that refuses to call unproven work done.
 
 Verified on this tree: doctor 126 pass / 0 warn / 0 fail, `scripts/test-hooks.sh` 239 passed / 0 failed.
 

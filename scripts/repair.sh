@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — repair after moving, copying, cloning or unzipping the harness.
+# IT Engine Lab — repair after moving, copying, cloning or unzipping the harness.
 #
 #   bash scripts/repair.sh [harness-root] [--from-git] [--test]
 #   bash scripts/install.sh --repair [--from-git] [--test]        (same thing)
@@ -39,7 +39,7 @@ warn() { say "WARN $*"; }
 bad()  { say "FAIL $*"; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
-say "== Engine Room repair @ $ROOT =="
+say "== IT Engine Lab repair @ $ROOT =="
 
 # ---------------------------------------------------------------- 0. is this a harness root?
 for f in CLAUDE.md CONSTITUTION.md; do
@@ -54,7 +54,7 @@ INV=scripts/inventory.txt; [ -s "$INV" ] || INV=.claude/skills/harness-doctor/sc
 if [ ! -s "$INV" ]; then
   bad "no inventory file (scripts/inventory.txt or .claude/skills/harness-doctor/scripts/inventory.txt): the harness tree is incomplete"
   [ -d .claude ] || say "     .claude/ is missing entirely — the hidden directories did not travel with the folder."
-  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts/inventory.txt   |   or the release archive from github.com/isaialejandro/engine-room/releases"
+  say "     Restore from a complete copy: git checkout HEAD -- .claude .claude-plugin scripts/inventory.txt   |   or the release archive from github.com/isaialejandro/it-engine-lab/releases"
   exit 2
 fi
 say "mode: $MODE · inventory: $INV"
@@ -124,7 +124,7 @@ else
     say "These files cannot be regenerated here — restore them from a complete copy of the harness:"
     say "  a) tracked in git:        git checkout HEAD -- $(echo $LEFT)   (only the missing files; or: bash scripts/repair.sh --from-git)"
     say "  b) from another copy:     cp -R \"/path/to/complete/harness/.claude\" \"/path/to/complete/harness/.claude-plugin\" \"$ROOT/\""
-    say "  c) from a release archive: https://github.com/isaialejandro/engine-room/archive/refs/tags/v<version>.tar.gz"
+    say "  c) from a release archive: https://github.com/isaialejandro/it-engine-lab/archive/refs/tags/v<version>.tar.gz"
     say "Then run again: bash scripts/repair.sh"
     say ""
     say "Why not create them? A hook with no body returns success and blocks nothing; a SKILL.md with no"

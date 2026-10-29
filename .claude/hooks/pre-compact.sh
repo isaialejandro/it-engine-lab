@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Engine Room — PreCompact: snapshot what must survive compaction (Constitution Art. VI).
+# IT Engine Lab — PreCompact: snapshot what must survive compaction (Constitution Art. VI).
 # session-context.sh re-injects the first lines of this file when SessionStart fires with source=compact.
 set -u
 # shellcheck source=lib.sh

@@ -2,7 +2,7 @@
 
 > Decides where each part of a project runs, how new versions reach it and how users get them safely.
 
-Commands: `/deploy-advisor` (workspace) · `/engine-room:deploy-advisor` (plugin) · Type: process
+Commands: `/deploy-advisor` (workspace) · `/it-engine-lab:deploy-advisor` (plugin) · Type: process
 
 ## What it does
 

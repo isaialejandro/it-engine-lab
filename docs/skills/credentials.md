@@ -2,7 +2,7 @@
 
 > Lists the access a project needs, checks each connection with read-only calls, and never stores secret values.
 
-Commands: `/credentials` (workspace) · `/engine-room:credentials` (plugin) · Type: process
+Commands: `/credentials` (workspace) · `/it-engine-lab:credentials` (plugin) · Type: process
 
 ## What it does
 

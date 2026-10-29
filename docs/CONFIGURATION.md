@@ -7,12 +7,12 @@ If you only want to use it, the Beginner's Guide (`docs/GUIDE.md`) is enough.
 
 | Component | Plugin mode | Notes |
 |---|---|---|
-| 27 skills | `/engine-room:<name>` (`/engine-room:protocol`, `/engine-room:harness-doctor`, …) | namespaced by Claude Code |
-| 9 sub-agents | `engine-room:<name>` (`engine-room:planner`, `engine-room:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
+| 27 skills | `/it-engine-lab:<name>` (`/it-engine-lab:protocol`, `/it-engine-lab:harness-doctor`, …) | namespaced by Claude Code |
+| 9 sub-agents | `it-engine-lab:<name>` (`it-engine-lab:planner`, `it-engine-lab:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
 | 9 hooks | run from the plugin (`hooks.json`) | the critical-action policy is read from the plugin's `harness/restrictions/critical-actions.txt`; a project may override it with its own copy |
 | Router + Constitution | injected by `session-context.sh` at `SessionStart` (startup, resume, compact, clear) in **three blocks**: `governance` (plugin mapping + router, ≈ 7.7K chars), `constitution` (≈ 5.2K), `state` (< 1K) | plugins never load `CLAUDE.md`; Claude Code caps each hook's output at 10,000 characters and shows the model only a 2 KB preview of anything longer — one block silently dropped the Constitution. Skipped when the project's own `CLAUDE.md` already carries the router. The governance block also reports `Status of this project: settings=… rules=…` |
-| Project artifacts | `harness/state/`, `harness/specs/projects/<slug>/`, `harness/feedback/LESSONS.md` **in the project**, created by `/engine-room:protocol start` | until then hook state (unverified flag, audit, snapshots) is kept under `CLAUDE_PLUGIN_DATA`, never inside the repository |
-| Permission rules, `env` and the 11 path-scoped rules | **not** carried by a plugin (Claude Code applies only `agent`/`subagentStatusLine` from plugin settings; plugins have no rules component) | copied **once per project** by `bash "<plugin root>/scripts/install.sh" --settings-into <repo>` (the session-start block and `/engine-room:harness-doctor` print the exact command and report whether the project is set up); hooks omitted (the plugin runs them); model untouched; existing rule files never overwritten; `.gitignore` entries added |
+| Project artifacts | `harness/state/`, `harness/specs/projects/<slug>/`, `harness/feedback/LESSONS.md` **in the project**, created by `/it-engine-lab:protocol start` | until then hook state (unverified flag, audit, snapshots) is kept under `CLAUDE_PLUGIN_DATA`, never inside the repository |
+| Permission rules, `env` and the 11 path-scoped rules | **not** carried by a plugin (Claude Code applies only `agent`/`subagentStatusLine` from plugin settings; plugins have no rules component) | copied **once per project** by `bash "<plugin root>/scripts/install.sh" --settings-into <repo>` (the session-start block and `/it-engine-lab:harness-doctor` print the exact command and report whether the project is set up); hooks omitted (the plugin runs them); model untouched; existing rule files never overwritten; `.gitignore` entries added |
 
 Do not enable the plugin inside the harness repository or an embedded install (hooks would run
 twice through `settings.json` and `hooks.json`).
@@ -78,7 +78,7 @@ reads it (`harness-doctor` does this with its validator). Three rules, learned t
    allowed-tools: 'Bash(bash "${CLAUDE_SKILL_DIR}/scripts/validate.sh" *)'
    ```
    `${CLAUDE_SKILL_DIR}` is substituted in both the rule and the command; quote it, because a
-   folder name with spaces (`Engine Room Doctor`) would otherwise split the path. Matching is
+   folder name with spaces (`IT Engine Lab Doctor`) would otherwise split the path. Matching is
    literal text, so the rule must carry the same quotes as the command.
 2. **One simple command.** `|`, `&&`, `;` and redirections split the text into parts that each need
    their own allow rule (`tail` was allowed, `bash … 2>&1` was not — hence the error). Make the
@@ -143,7 +143,7 @@ for every new rule.
 
 ### Skills (slash commands) and their arguments
 
-Workspace/embedded: `/<name>`. Plugin: `/engine-room:<name>`.
+Workspace/embedded: `/<name>`. Plugin: `/it-engine-lab:<name>`.
 
 | Command | Arguments | Notes |
 |---|---|---|
@@ -207,7 +207,7 @@ parameter (that is how `tasks.md` tiers are honoured). A session-wide cap:
 
 ## Token budget knobs
 
-- Keep `CLAUDE.md` < 200 lines; move anything situational to a skill. `claude plugin details engine-room`
+- Keep `CLAUDE.md` < 200 lines; move anything situational to a skill. `claude plugin details it-engine-lab`
   shows the measured always-on and on-invoke cost of every skill.
 - Skill descriptions ≤ ~400 chars; `disable-model-invocation: true` for user-only skills removes
   their description from context (`credentials`, `harness-doctor` ship this way).
