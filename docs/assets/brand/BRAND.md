@@ -17,9 +17,9 @@ everywhere else in the system, and that consistency is what makes the compositio
 instead of arranged. Master-level execution here is invisible by design — it shows up only as the
 absence of anything accidental.
 
-Colour carries meaning, never mood. Pastels do the structural work: they describe mass and
-measurement, and they are chosen at mid-tone so they survive on both a white page and a near-black
-one without substitution. Against them a single saturated accent marks the reading — the state, the
+Colour carries meaning, never mood. A deep ground and a pale surface do the structural work, and a single mid-tone fills the mass; each
+value is chosen so the mark survives on both a pale page and a near-black one, lifting the structural
+tone rather than swapping the drawing. Against them a single saturated accent marks the reading — the state, the
 threshold, the moment of consequence. Three soft values and one loud one is the whole vocabulary.
 Adding a fifth colour is how this aesthetic dies.
 
@@ -35,30 +35,35 @@ does. Hierarchy follows the same logic: structure first, mass second, measuremen
 and alone. Typography stays thin, small and systematic — labels, radii, specimen numbers — never
 narration. The design states the facts; the words only name them.
 
-## Applied
+## Applied — Harbor
 
 | Role | Hex | Use |
 |---|---|---|
-| Structure | `#6366F1` | the gear, the bench, primary strokes |
-| Mass | `#C7D2FE` | filled bodies, secondary fields |
-| Measure | `#A7F3D0` | the dial, progress that is complete |
-| Signal | `#F43F5E` | one element only: the reading, the alert, the release |
-| Ground | `#0F172A` | type on light, background on dark |
+| Ground | `#082430` | dark surfaces, type on light |
+| Surface | `#EAF0F0` | light surfaces, type on dark |
+| Structure | `#1F6F8B` | the gear, the nodes, the bench. On dark it lifts to `#5FBBD4` |
+| Mass | `#A8D5CE` | the orbit, filled bodies, completed phases |
+| Signal | `#D9483B` | one element only: the release node, the blocked command. On dark, `#E35A4D` |
 
-**The mark** — a gear (structure and mass), a dial arc over it (measurement), a bench bar beneath it
-(where the work stands), and one coral node where the dial ends (the reading). Construction and clear
-space are specified in `it-engine-lab-brand-sheet.png`: concentric radii 21 / 13.4 / 9.6 on a 64-unit
-grid, bench at y 52, clear space of one gear radius on every side.
+**The mark — a crew around one machine.** A gear at the centre (the engine), ringed by its orbit. On
+that orbit sit the specialists: the spec document at the top, where every project starts; two role
+nodes at the sides; and the signal node at the bottom, the release — the only element allowed to carry
+the signal colour. A bench line closes the base: the work stands on something.
+
+Construction, clear space and the legibility ladder are specified in `it-engine-lab-brand-sheet.png`:
+orbit R 20, gear R 11.6 / 8.2, nodes R 4.2, bench at y 58 on a 64-unit grid, clear space of one gear
+radius on every side.
 
 **Files**
 
 | File | Use |
 |---|---|
-| `it-engine-lab-mark.svg` | avatar, favicon, anywhere the name is already present |
+| `it-engine-lab-mark.svg` | avatar, favicon, anything on a light ground |
+| `it-engine-lab-mark-dark.svg` | the same mark with the structural tone lifted, for dark grounds |
 | `it-engine-lab-banner-light.svg` · `-dark.svg` | README header, served by `<picture>` so it follows the viewer's theme |
 | `it-engine-lab-demo.gif` | what the harness does, outside and inside, in 17 seconds |
-| `it-engine-lab-brand-sheet.png` | construction, palette, legibility ladder, inversion |
+| `it-engine-lab-brand-sheet.png` | construction, palette, legibility, inversion |
 
-**Rules.** Never recolour the mark outside the palette. Never place it on a mid-tone photograph — it
-needs a flat ground. Never add a fifth colour, a gradient or a shadow. Never use the signal colour for
-decoration; if two things are coral, neither is urgent. Below 16 px, use the gear alone.
+**Rules.** Never recolour outside the palette. Never place the mark on a mid-tone photograph — it
+needs a flat ground. Never add a sixth colour, a gradient or a shadow. Never use the signal colour for
+decoration: if two things are red, neither is urgent. Below 16 px, use the gear and the orbit alone.

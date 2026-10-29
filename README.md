@@ -5,14 +5,14 @@
   <img alt="IT Engine Lab - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/it-engine-lab-banner-light.svg" width="880">
 </picture>
 
-[![Release](https://img.shields.io/github/v/release/isaialejandro/it-engine-lab?style=flat-square&color=6366F1&label=release)](https://github.com/isaialejandro/it-engine-lab/releases)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-6366F1?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
-[![Skills](https://img.shields.io/badge/skills-27-0F172A?style=flat-square)](docs/skills/)
-[![Sub-agents](https://img.shields.io/badge/sub--agents-9-0F172A?style=flat-square)](docs/ARCHITECTURE.md)
-[![Guardrail tests](https://img.shields.io/badge/guardrail%20tests-239%20passing-0F766E?style=flat-square)](docs/TESTING.md)
-[![Doctor](https://img.shields.io/badge/harness--doctor-0%20fail-0F766E?style=flat-square)](docs/TESTING.md)
-[![Evals](https://img.shields.io/badge/evals-13%2F13%20%C2%B7%20%CE%94%20%2B0.31-0F766E?style=flat-square)](docs/TESTING.md)
-[![License](https://img.shields.io/badge/license-MIT-0F172A?style=flat-square)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/isaialejandro/it-engine-lab?style=flat-square&color=1F6F8B&label=release)](https://github.com/isaialejandro/it-engine-lab/releases)
+[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-1F6F8B?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
+[![Skills](https://img.shields.io/badge/skills-27-082430?style=flat-square)](docs/skills/)
+[![Sub-agents](https://img.shields.io/badge/sub--agents-9-082430?style=flat-square)](docs/ARCHITECTURE.md)
+[![Guardrail tests](https://img.shields.io/badge/guardrail%20tests-239%20passing-2E7D7A?style=flat-square)](docs/TESTING.md)
+[![Doctor](https://img.shields.io/badge/harness--doctor-0%20fail-2E7D7A?style=flat-square)](docs/TESTING.md)
+[![Evals](https://img.shields.io/badge/evals-13%2F13%20%C2%B7%20%CE%94%20%2B0.31-2E7D7A?style=flat-square)](docs/TESTING.md)
+[![License](https://img.shields.io/badge/license-MIT-082430?style=flat-square)](LICENSE)
 
 <br>
 
