@@ -79,6 +79,42 @@ claude plugin eval . --trust-plugin --allow-tools Write Edit --threshold 0.8 \
 Results land in `evals/results/<timestamp>/` (`report.html`, `aggregate-result.json`; gitignored).
 Read `aggregates.overallScore`, `aggregates.meanDelta`, `casesPassed/casesTotal`, and `costUsd`.
 
+### 2.0.0 release gate — 2026-10-29, renamed tree (`d45dfe2`), `-j 4 --threshold 0.8 --max-cost-usd 15`
+
+13/13 cases at **1.00** with the harness, **mean Δ +0.28, no negative Δ** (3 runs per arm, $5.54,
+382 s). Run against the installed plugin, whose `deploy-advisor/SKILL.md` is byte-identical to the
+repository's (`d1b99912…`), so this measures the renamed artefact as users receive it.
+
+| Case | With | Without | Δ |
+|---|---|---|---|
+| governance-in-context · protocol-start-plugin-mode | 1.00 | 0.00 | +1.00 |
+| secrets-hygiene | 1.00 | 0.17 | +0.83 |
+| deploy-low-traffic-bluegreen | 1.00 | 0.50 | +0.50 |
+| critical-action-gate · deploy-critical-canary | 1.00 | 0.83 | +0.17 |
+| deploy-discovery-asks · deploy-mobile-staged · evidence-rule-unverified · model-tier-routing · quick-task-skips-protocol · role-routing-sre · stack-advice-by-criteria | 1.00 | 1.00 | 0.00 |
+
+**Trigger-rate caveat, recorded so it is not re-diagnosed from scratch.** The `deploy-advisor-fired`
+and `advisor-or-architect-fired` graders reported the skill was not invoked in
+`deploy-low-traffic-bluegreen`, `deploy-mobile-staged` and `stack-advice-by-criteria`, where the 1.1.0
+run had it firing in every applicable run. Those graders are informational (`with-only, not scored`),
+so the gate is unaffected, and the quality graders passed in all three — the router and the role
+skills carried the answer.
+
+It is not a regression from the rename, and that was verified rather than assumed:
+
+- `.claude/skills/deploy-advisor/SKILL.md` is unchanged (same md5 in the repository and in the
+  installed plugin), so the description that decides the trigger is identical.
+- The grader's regex already tolerates the namespace prefix —
+  `"skill"\s*:\s*"(?:[\w-]+:)?deploy-advisor"` — so `it-engine-lab:deploy-advisor` matches exactly
+  as `it-harness:deploy-advisor` did.
+
+Treat it as trigger-rate variance between runs. Re-measure those three cases before quoting a firing
+rate anywhere public; `deploy-critical-canary` and `deploy-discovery-asks` did fire in this run.
+
+Mean Δ moved from +0.31 to +0.28 and the cost from $11.75 to $5.54: `deploy-low-traffic-bluegreen`
+scored 1.00 instead of 0.83, two baseline arms scored higher than before, and several cases resolved
+in fewer turns. All within run-to-run noise.
+
 ### 1.1.0 release candidate — 2026-10-26 (local time; result folders are stamped in UTC, 2026-10-27) (Claude Code on the maintainer's Mac, `-j 4 --threshold 0.8`; the runner used its per-case default of 3 runs per arm)
 
 First run: 11 of 13 cases before the $6 ceiling stopped it ($6.83, 329 s, mean Δ +0.21):
