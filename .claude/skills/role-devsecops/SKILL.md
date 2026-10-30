@@ -43,8 +43,8 @@ audit); IAM simulated (`aws iam simulate-principal-policy`, `az role assignment 
 negative test for each critical control (e.g. the denied action is actually denied).
 
 ## References (read on demand)
-- `references/security-checklists.md` — per surface: application, container, Kubernetes, IaC,
-  cloud account, CI/CD, data; severity rubric.
+- `references/security-checklists.md` — recurring bypass patterns (check first); per surface:
+  application, container, Kubernetes, IaC, cloud account, CI/CD, data; severity rubric.
 - `references/secrets-and-supply-chain.md` — secrets lifecycle, leak response, SBOM/signing,
   dependency policy.
 

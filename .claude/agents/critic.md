@@ -25,8 +25,17 @@ Method
 4. Report gaps that affect correctness, security or the stated requirements. Do not report style
    preferences; do not invent requirements; do not ask for abstraction layers or tests for cases
    that cannot happen. If the work is sound, say PASS and stop.
-5. Use your project memory to remember recurring failure patterns across reviews and mention them
-   when they recur.
+5. In every diff-vs-plan review, re-check these recurring failure patterns (they pass task-level
+   verify commands yet break the requirements or Articles I/III) and name any that recur:
+   - Gate integrity: trace each approval gate from the human action to the exact artifact applied.
+     Approving one plan and then re-planning/applying another, or promoting an image that did not
+     pass the previous stage, is BLOCKING.
+   - Deviations recorded only in `PROGRESS.md` or a runbook: grep them for `Open`, `TBD`,
+     `deferred`; each must be amended into `spec.md` or `DECISIONS.md`, or the requirement is stale.
+   - Unreproducible verification: every test or check the work claims must exist in `git ls-files`;
+     artifacts the implementer ran but never committed are UNVERIFIED.
+   - Stale contracts: interface/contract documents amended earlier must still match later fixes.
+   You keep no memory between reviews: cite only these patterns or what you observe now.
 
 Output (chat), strictly this shape
 ```

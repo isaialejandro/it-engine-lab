@@ -34,7 +34,7 @@ CI run sees the same state.
 | `harness/state/audit.jsonl` | every Bash command and guard decision (gitignored) | hooks |
 | `harness/state/last-test-output.log` | full output of the last test run | `filter-test-output.sh` |
 | `harness/state/compact-snapshot.md` | branch, modified files, phase at compaction time | `pre-compact.sh` |
-| `.claude/agent-memory/<agent>/` | per-sub-agent persistent notes (`memory: project`) | critic, retro |
+| `.claude/agent-memory/<agent>/` | per-sub-agent persistent notes (`memory: project`, gitignored) | retro only — critic and security-reviewer stay memoryless (fresh context, read-only) |
 
 Rule: if a fact must survive a `/clear`, a crash or a hand-over, it goes in a file, not in a
 message. Write state **before** starting a risky step, not after.
