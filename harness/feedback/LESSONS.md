@@ -10,3 +10,7 @@ last three `- LESSON:` lines. Consolidate into skills/rules when an entry has be
   cause: design review · evidence: pointer-file + domain-docs pattern · patch: CLAUDE.md router + path-scoped rules · status: applied
 - LESSON: Every executed procedure must leave a runbook built from what actually ran; asking for manuals without a mechanism to collect the steps does not work.
   cause: design review · evidence: "manual from executed steps" rule needed a collection mechanism · patch: audit.jsonl + runbook skill + doc-writer agent · status: applied
+
+## 2026-10-29 · harness-maintenance · criticality medium
+- LESSON: When a sub-agent loses a capability (memory, a tool), update its prompt, output schema and docs in the same change and move what it learned into a versioned reference; orphaned instructions invite fabricated output.
+  cause: 1.1.0 dropped `memory: project` from critic/security-reviewer but kept "use project memory" and a RECURRING field; learned patterns stayed in gitignored agent-memory · evidence: commit 6a2cafc; security-reviewer.md step 5 · patch: critic.md step 5, security-checklists.md, CONTEXT-POLICY.md · status: applied

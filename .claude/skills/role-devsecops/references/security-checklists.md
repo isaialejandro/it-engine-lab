@@ -5,6 +5,18 @@ data store, admin wildcard) · **high** = exploitable with preconditions or high
 confidentiality/integrity · **medium** = weakness that needs chaining or has limited impact ·
 **low** = hygiene. Critical/high block the gate.
 
+## Recurring bypass patterns (check first)
+Controls declared done while a neighbouring grant still bypasses them. Seen in real reviews.
+- Broad managed policy next to scoped ones: diff every role's managed-policy attachments against
+  its scoped policies (e.g. `ReadOnlyAccess` on a staging apply role reads prod state and logs).
+  Prefer `ViewOnlyAccess` plus an explicit data-plane `Deny`.
+- Human gate only in workflow code: an approval job or approver variable gates nothing if the
+  cloud OIDC trust accepts any job on the branch. The trust condition (`sub`, `job_workflow_ref`,
+  `environment`) must carry the gate. Private repos on GitHub Free have no environment reviewers
+  or branch protection.
+- Shared execution role: app and migration/admin task definitions on one execution role let the
+  app read the admin/master secret. One role per task family.
+
 ## Application
 - Input validation at boundaries; parameterized queries; output encoding; file path and command
   construction never from raw input; deserialization of untrusted data avoided.
