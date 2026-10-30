@@ -21,6 +21,9 @@ commit message, not in the branch prefix.
 
 ## GitFlow rules
 
+Full model, exact commands, CI mapping and recovery paths: `GITFLOW-REFERENCE.md` (read it before
+bootstrapping a repository, cutting a release or fixing production).
+
 | Branch | Created from | PR into | After merge |
 |---|---|---|---|
 | `feature/<slug>` — features, refactors, docs, chores, CI, infra | `develop` | `develop` | delete the branch |
@@ -67,8 +70,11 @@ commit message, not in the branch prefix.
 
 ## Releases and tags
 
-- Semantic versioning. Tag annotated: `vX.Y.Z` with release notes generated from Conventional
-  Commits (`git log --pretty` or `gh release create --generate-notes`).
+- Semantic versioning. Tag annotated: `vX.Y.Z`; release notes = the `CHANGELOG.md` entry, verbatim.
+- `CHANGELOG.md` keeps an `## Unreleased` section that the release commit renames to
+  `## X.Y.Z — YYYY-MM-DD`. **Every release entry is short, concise and clear**: grouped
+  (Added / Changed / Fixed / Security / Removed), one line per change, what changed and what the
+  user must do — no narrative, no implementation detail (the PR and commits hold those).
 - IaC repos: tag every applied state (`iac-vX.Y.Z` or environment tags `prod-2026-10-08`).
 - Container images are tagged with the git SHA and the semver; `latest` is never deployed.
 - Rollback = redeploy the previous tag; the runbook documents the exact commands.
