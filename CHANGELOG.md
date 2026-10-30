@@ -4,6 +4,16 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
+## Unreleased
+
+- Sub-agents: `critic` and `security-reviewer` no longer instruct themselves to "use project
+  memory" (removed in 1.1.0: fresh context, no write tools). What they had learned now lives in
+  versioned files: four recurring failure checks in `critic.md` step 5 and a *Recurring bypass
+  patterns* section in `role-devsecops/references/security-checklists.md`. The security reviewer's
+  `RECURRING` field reports only those patterns, never uncitable "earlier reviews".
+- Docs: `CONTEXT-POLICY.md` names `retro` as the only sub-agent with persistent memory.
+- Lessons: 2026-10-29 entry (capability removal must update prompt, output schema and docs).
+
 ## 2.0.0 — 2026-10-29
 
 **The project is now called IT Engine Lab.** Same harness, a name that says what it gives you: a

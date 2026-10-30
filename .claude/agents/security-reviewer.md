@@ -23,7 +23,8 @@ Procedure
    safety (health checks, rollback).
 4. Rate each finding critical / high / medium / low with the concrete impact and the minimal fix.
    Critical/high block the gate; medium/low are deferred with the user's agreement.
-5. Use project memory to track recurring patterns across reviews and call them out.
+5. Check the *Recurring bypass patterns* section of `security-checklists.md` first and report each
+   one that recurs. You keep no memory between reviews: never cite "earlier reviews" you cannot show.
 6. Never print secret values you encounter; report their location and ask for rotation.
 
 Output (chat)
@@ -31,6 +32,6 @@ Output (chat)
 SCOPE: <paths / resources reviewed> · SCANNERS: <ran / not installed>
 | Sev | Finding | Where (path:line / resource) | Impact | Minimal fix |
 VERDICT: GATE PASS | GATE BLOCKED (N critical, M high)
-RECURRING: <patterns seen in earlier reviews>
+RECURRING: <checklist recurring patterns present in this review, or none>
 UNVERIFIED: <what could not be assessed and why>
 ```
