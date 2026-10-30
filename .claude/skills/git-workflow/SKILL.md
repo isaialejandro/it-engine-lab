@@ -1,6 +1,6 @@
 ---
 name: git-workflow
-description: "Apply git best practices — branch naming, Conventional Commits, PR size and description, semantic versioning, annotated tags, releases and changelogs, expand→contract migrations, safe rebase/reset — for the active repository. Use whenever committing, branching, tagging, releasing, opening PRs or cleaning history."
+description: "Apply git best practices — GitFlow branching (standard for every repo and PR), branch naming, Conventional Commits, PR size and description, semantic versioning, annotated tags, releases and changelogs, expand→contract migrations, safe rebase/reset — for the active repository. Use whenever committing, branching, tagging, releasing, opening PRs or cleaning history."
 ---
 
 # git-workflow
@@ -8,10 +8,16 @@ description: "Apply git best practices — branch naming, Conventional Commits, 
 > Harness root (templates, phase files, `routing.yaml`, guardrail documents): `${CLAUDE_SKILL_DIR}/../../..` — the project itself in workspace/embedded mode, the plugin directory in plugin mode. Project artifacts (`harness/state/`, `harness/specs/projects/`, `harness/feedback/LESSONS.md`) always live in the project; `RETRO-TEMPLATE.md` and the other method files live at the harness root.
 
 
-Canonical rules: `harness/repos/GIT-WORKFLOW.md` (read it for the branching-model table).
+Canonical rules: `harness/repos/GIT-WORKFLOW.md`. Deep reference (branch lifecycles with commands,
+invariants, CI mapping, recovery, `git flow` CLI): `harness/repos/GITFLOW-REFERENCE.md` — read it
+before bootstrapping a repository, cutting a release or a hotfix.
 
 Quick reference
-- Branch: `<type>/<ticket-or-slug>-<desc>` (feat, fix, chore, docs, refactor, test, ci, infra, hotfix).
+- Model: **GitFlow on every repository and PR** unless the user opted out (recorded in
+  `DECISIONS.md`). `feature/*` and `bugfix/*` from and into `develop`; `release/X.Y.Z` from
+  `develop` into `main`; `hotfix/X.Y.Z-<slug>` from and into `main`; tag on `main`, then back-merge
+  `main` → `develop`. Never a PR from `feature/*`/`bugfix/*` into `main`; merge commits (`--no-ff`).
+- Branch: `<prefix>/<ticket-or-slug>-<desc>`; the Conventional Commit type lives in the message.
 - Commit = one task that compiles, lints and passes its check. Message:
   `type(scope): imperative summary` (≤ 72 chars) + body (why) + footer (`Refs: T-012`,
   `BREAKING CHANGE:`). Stage only the task's files (`git add <paths>`, never `git add -A` blindly).
@@ -20,12 +26,16 @@ Quick reference
 - PR ≤ 400 net lines; description: what, why, verification (commands + results), risk, rollback,
   linked requirement/task. One human approval required; the harness never merges its own PR
   without the user's confirmation.
-- Release: bump semver, update `CHANGELOG.md` (from Conventional Commits), annotated tag
-  `vX.Y.Z`, release notes; images tagged with SHA + semver; IaC tagged per applied state.
+- Release: `release/X.Y.Z` from `develop`; one bump commit (manifests, README, `CHANGELOG.md`:
+  `Unreleased` → `X.Y.Z — date`, short and concise, grouped, one line per change); gates green; PR
+  into `main` (merge commit); annotated tag `vX.Y.Z` on the merge; release notes = the changelog
+  entry; back-merge `main` → `develop`; delete the branch. Images tagged SHA + semver; IaC tagged
+  per applied state.
 - Rollback = deploy the previous tag; document in the runbook.
 - History rewrites (`rebase -i`, `reset --hard`, `push --force-with-lease`) only on your own
   unshared branch, with the reason stated; protected branches are never force-pushed (denied).
-- End of session: working tree clean, no orphan branches, `git fetch --prune`.
+- End of session: working tree clean, merged branches deleted (local and remote), `main` and
+  `develop` in sync after any release, `git fetch --prune`.
 
 Critical actions (ask): `push`, `rebase`, `reset`, `clean`, `merge`, PR create/merge, tag delete,
 release create. Prepare the exact command and the diff summary before asking.

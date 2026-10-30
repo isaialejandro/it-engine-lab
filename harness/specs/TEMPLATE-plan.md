@@ -36,7 +36,7 @@ flowchart LR
 
 | Repository | Purpose | Owner | Git model | Protected branches |
 |---|---|---|---|---|
-| `<name>-iac` | infrastructure | | trunk-based, tags per release | main |
+| `<name>-iac` | infrastructure | | GitFlow, tags per release | main, develop |
 | `<name>-app` | application | | | |
 | `<name>-architecture` or `docs/` | diagrams, ADRs | | | |
 

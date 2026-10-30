@@ -72,7 +72,8 @@ deleting a tag, and creating a release. The skill prepares the exact command and
 | File | Purpose |
 |---|---|
 | `.claude/skills/git-workflow/SKILL.md` | the quick reference and the critical-action list |
-| `harness/repos/GIT-WORKFLOW.md` | the canonical rules: branching models, commits, pull requests, releases, migrations |
+| `harness/repos/GIT-WORKFLOW.md` | the canonical rules: GitFlow standard, commits, pull requests, releases, migrations |
+| `harness/repos/GITFLOW-REFERENCE.md` | the full GitFlow model: branch lifecycles with commands, invariants, CI mapping, recovery, `git flow` CLI (read on demand, about 2.4K tokens) |
 
 ## How to check it works
 

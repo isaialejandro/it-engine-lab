@@ -4,15 +4,29 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
-## Unreleased
+## 2.1.0 — 2026-10-29
 
-- Sub-agents: `critic` and `security-reviewer` no longer instruct themselves to "use project
-  memory" (removed in 1.1.0: fresh context, no write tools). What they had learned now lives in
-  versioned files: four recurring failure checks in `critic.md` step 5 and a *Recurring bypass
-  patterns* section in `role-devsecops/references/security-checklists.md`. The security reviewer's
-  `RECURRING` field reports only those patterns, never uncitable "earlier reviews".
-- Docs: `CONTEXT-POLICY.md` names `retro` as the only sub-agent with persistent memory.
-- Lessons: 2026-10-29 entry (capability removal must update prompt, output schema and docs).
+**Changed**
+- GitFlow is the standard branching model for every repository and pull request; opt-out only by
+  explicit decision (`GIT-WORKFLOW.md`, `git-workflow`, `repo-strategy`, plan template).
+- `critic` and `security-reviewer` no longer reference a project memory they do not have; their
+  learned patterns are versioned (`critic.md` step 5, `security-checklists.md` *Recurring bypass
+  patterns*).
+- Release process follows GitFlow (`docs/RELEASING.md`); each changelog entry is short and grouped.
+
+**Added**
+- `harness/repos/GITFLOW-REFERENCE.md`: full GitFlow model for the agent (lifecycles with commands,
+  invariants, CI mapping, recovery, `git flow` CLI).
+- Lesson 2026-10-29: removing a sub-agent capability must update prompt, output schema and docs.
+
+**Security**
+- Force-push to `develop` is denied like `main`/`release*`; 4 new hook tests (243 total).
+
+**Fixed**
+- README Release badge: static `release-vX.Y.Z` (shields.io cannot read a private repository).
+
+Gates: `validate.sh` 128 pass / 0 fail · `test-hooks.sh` 243 passed · eval gate not re-run (no
+evaluated skill changed since the 2.0.0 gate, 13/13 at 1.00, Δ +0.28) — owner decision.
 
 ## 2.0.0 — 2026-10-29
 

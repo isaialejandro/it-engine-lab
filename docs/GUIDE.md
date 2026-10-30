@@ -460,7 +460,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 239 automatic checks run before every release.
+> answer — and they are tested: 243 automatic checks run before every release.
 
 ---
 

@@ -19,7 +19,7 @@ git conventions: `harness/repos/GIT-WORKFLOW.md`.
 3. Pick a shape from the defaults (single, IaC + app, platform + services, data platform,
    monorepo) and name the repositories (`<name>-iac`, `<name>-app`, `<name>-architecture`…).
    Architecture artifacts (diagrams, UML, ADRs) live in `docs/` of the main repo unless shared.
-4. For each repository: purpose, owner, git model (trunk-based default), protected branches, CI
+4. For each repository: purpose, owner, git model (GitFlow standard; another model only on explicit opt-out), protected branches (`main`, `develop`), CI
    stages, release/tag scheme, required files (README order setup→run→test→deploy, CHANGELOG,
    CODEOWNERS, `.env.example`, `CLAUDE.md` pointer from `templates/project-scaffold/`).
 5. Define cross-repo contracts and order of work (infra → contracts → producers → consumers).

@@ -157,6 +157,7 @@ harness/feedback/RETRO-TEMPLATE.md
 harness/stack/STACK-SELECTION.md
 harness/repos/REPO-STRATEGY.md
 harness/repos/GIT-WORKFLOW.md
+harness/repos/GITFLOW-REFERENCE.md
 harness/specs/TEMPLATE-spec.md
 harness/specs/TEMPLATE-plan.md
 harness/specs/TEMPLATE-tasks.md
