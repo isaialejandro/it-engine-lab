@@ -19,7 +19,7 @@ ask ::: (^|[;&| ])find[ ]+.*(-delete|-exec[ ]+rm) ::: bulk delete through find
 ask ::: (^|[;&| ])truncate[ ]+-s[ ]*0 ::: truncating files
 
 # ---- Git history and remotes --------------------------------------------------------------------
-deny ::: (^|[;&| ])git[ ]+push[^;&|]*((--force($|[ ])|-f($|[ ]))[^;&|]*(^|[ :+])(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)|[ ]\+([^ :]*:)?(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)|(^|[ :+])(refs/heads/)?(main|master|release[^ ]*|prod[^ ]*)([ :]|$)[^;&|]*(--force($|[ ])|-f($|[ ]))) ::: force-push to a protected branch
+deny ::: (^|[;&| ])git[ ]+push[^;&|]*((--force($|[ ])|-f($|[ ]))[^;&|]*(^|[ :+])(refs/heads/)?(main|master|develop|release[^ ]*|prod[^ ]*)([ :]|$)|[ ]\+([^ :]*:)?(refs/heads/)?(main|master|develop|release[^ ]*|prod[^ ]*)([ :]|$)|(^|[ :+])(refs/heads/)?(main|master|develop|release[^ ]*|prod[^ ]*)([ :]|$)[^;&|]*(--force($|[ ])|-f($|[ ]))) ::: force-push to a protected branch
 ask ::: (^|[;&| ])git[ ]+push[^;&|]*(--force|-f($|[ ])|--force-with-lease) ::: force-push rewrites remote history
 ask ::: (^|[;&| ])git[ ]+(reset[ ]+--hard|clean[ ]+-[a-z]*f|checkout[ ]+(--[ ]+)?\.([ ]|$)|restore[ ]+\.([ ]|$)|branch[ ]+-D|tag[ ]+-d|push[^;&|]*--delete|push[^;&|]*:[a-z]|stash[ ]+(drop|clear)) ::: destructive git operation
 ask ::: (^|[;&| ])git[ ]+(filter-branch|filter-repo|reflog[ ]+expire|gc[ ]+--prune) ::: history rewrite or garbage collection
