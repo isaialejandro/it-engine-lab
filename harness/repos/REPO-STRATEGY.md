@@ -37,7 +37,7 @@ Do not split for: "microservices" by default, future teams that do not exist, or
   when working inside the repo (workspace mode) or `install.sh --into` for embedded mode.
 - CI stages per `role-devops` references: pre-security → build → test → security-scan → deploy
   per environment → security-validation → production gate (manual) → post-deployment.
-- Protected `main`; PRs ≤ 400 net lines; one commit per task; tags per release (`GIT-WORKFLOW.md`).
+- GitFlow with protected `main` and `develop`; PRs ≤ 400 net lines; one commit per task; tags per release (`GIT-WORKFLOW.md`).
 
 ## Cross-repo coordination
 

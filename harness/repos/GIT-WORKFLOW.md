@@ -3,17 +3,45 @@
 Applied by the `git-workflow` skill and enforced partly by permissions (`git push` asks,
 force-push to protected branches is denied).
 
-## Branching model (choose in `plan.md` §4)
+## Branching model (record in `plan.md` §4)
+
+**GitFlow is the standard for every repository and every pull request** (owner decision,
+2026-10-29). Another model is used only when the user explicitly opts out for a repository; the
+opt-out and its reason go to `DECISIONS.md` and `plan.md` §4.
 
 | Model | Use when | Branches |
 |---|---|---|
-| **Trunk-based** (default) | small team, CI gates strong, continuous delivery | `main` + short-lived `feat/…` branches (≤ 2 days), release tags |
-| **GitHub flow** | PR-centric teams, deploy from main after merge | `main` + feature branches, PR required |
-| **Release branches** | versioned product with maintenance lines | `main`, `release/x.y`, hotfix branches from release |
-| **GitFlow** | only if the organization mandates it | `main`, `develop`, `feature/*`, `release/*`, `hotfix/*` |
+| **GitFlow** (standard) | always, unless the user opts out | `main`, `develop`, `feature/*`, `bugfix/*`, `release/*`, `hotfix/*` |
+| Trunk-based | explicit opt-out only | `main` + short-lived branches (≤ 2 days), release tags |
+| GitHub flow | explicit opt-out only | `main` + feature branches, PR required |
 
-Branch names: `<type>/<ticket-or-slug>-<short-desc>` with type ∈ feat, fix, chore, docs, refactor,
-test, ci, infra, hotfix. Example: `feat/APP-123-order-endpoint`.
+Branch names: `<prefix>/<ticket-or-slug>-<short-desc>`. Example: `feature/APP-123-order-endpoint`.
+The Conventional Commit type (feat, fix, docs, chore, refactor, test, ci, infra…) goes in the
+commit message, not in the branch prefix.
+
+## GitFlow rules
+
+| Branch | Created from | PR into | After merge |
+|---|---|---|---|
+| `feature/<slug>` — features, refactors, docs, chores, CI, infra | `develop` | `develop` | delete the branch |
+| `bugfix/<slug>` — non-urgent fix of what is on `develop` | `develop` | `develop` | delete the branch |
+| `release/X.Y.Z` — stabilize a version | `develop` | `main` | annotated tag `vX.Y.Z` on the merge commit, release notes, back-merge `main` → `develop`, delete the branch |
+| `hotfix/X.Y.Z-<slug>` — urgent fix of production | `main` | `main` | tag `vX.Y.Z`, back-merge into `develop` (or into the open `release/*`), delete the branch |
+
+- `main` holds only released code; `develop` is the integration branch and the base of every
+  normal PR. Nothing is committed directly to `main` or `develop`, and neither is ever force-pushed.
+- `develop` reaches `main` only through a `release/*` PR; a `feature/*` or `bugfix/*` PR never
+  targets `main`.
+- A `release/*` branch carries only the version bump (`CHANGELOG.md`, manifests), its date and
+  release fixes; new features wait for the next release.
+- Merge method: merge commit (`--no-ff`) for every GitFlow PR so the topology stays readable; no
+  squash or rebase merges into `main` or `develop` unless the user asks for that PR.
+- Back-merge right after every release or hotfix so `develop` contains every commit of `main`
+  (fast-forward when `develop` has not moved, otherwise a PR `main` → `develop`).
+- New repository: the first commit lands on `main`, then `develop` is created from it and pushed;
+  protect both on the platform. If the platform cannot protect branches (e.g. a private repository
+  on GitHub Free), the harness hooks enforce the force-push ban and the gap is recorded in
+  `DECISIONS.md`.
 
 ## Commits
 
@@ -32,8 +60,9 @@ test, ci, infra, hotfix. Example: `feat/APP-123-order-endpoint`.
 - ≤ 400 net lines; larger work is chained PRs with declared dependencies.
 - Description answers: what changed, why, how it was verified (commands + results), risk and
   rollback. Link the spec requirement (FR-n) and the task id.
-- At least one human approval for anything that reaches `main`; the harness never merges its own
-  PR without the user's explicit confirmation (`gh pr merge` asks).
+- Base branch per GitFlow: `develop` for `feature/*` and `bugfix/*`, `main` for `release/*` and
+  `hotfix/*`. At least one human approval for anything that reaches `main`; the harness never
+  merges its own PR without the user's explicit confirmation (`gh pr merge` asks).
 - CI must be green including security stages; `[skip ci]` only for docs-only changes.
 
 ## Releases and tags
@@ -54,5 +83,6 @@ test, ci, infra, hotfix. Example: `feat/APP-123-order-endpoint`.
 ## Hygiene
 
 - `git status` clean at the end of every session; stashes named; no long-lived local branches.
-- `git fetch --prune` before starting; rebase feature branches on `main` (rebase asks: explain why).
+- `git fetch --prune` before starting; update `feature/*` and `bugfix/*` from `develop` (rebase asks:
+  explain why); after each merge delete the branch locally and on the remote.
 - Signed commits/tags if the organization requires them (`git config commit.gpgsign true`).

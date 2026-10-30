@@ -13,6 +13,12 @@ plugin id, the marketplace id or the command prefix.
   `RECURRING` field reports only those patterns, never uncitable "earlier reviews".
 - Docs: `CONTEXT-POLICY.md` names `retro` as the only sub-agent with persistent memory.
 - Lessons: 2026-10-29 entry (capability removal must update prompt, output schema and docs).
+- Git: **GitFlow is the standard branching model for every repository and pull request** (was
+  trunk-based by default). `GIT-WORKFLOW.md` gains the GitFlow rules table (branch sources, PR
+  bases, tags, back-merge, merge commits) and the opt-out rule; `git-workflow`, `repo-strategy`,
+  `REPO-STRATEGY.md` and `TEMPLATE-plan.md` follow it.
+- Guardrails: force-push to `develop` is denied like `main`/`release*` (`critical-actions.txt`);
+  4 new hook tests.
 
 ## 2.0.0 — 2026-10-29
 
