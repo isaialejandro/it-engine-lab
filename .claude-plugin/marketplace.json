@@ -5,7 +5,7 @@
     "url": "https://github.com/isaialejandro"
   },
   "description": "IT Engine Lab — a Claude Code harness for IT work (software, data, cloud, infrastructure, operations) with roles, protocol, guardrails and model routing.",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "plugins": [
     {
       "name": "it-engine-lab",

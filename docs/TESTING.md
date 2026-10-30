@@ -10,7 +10,7 @@ Run 0–2 on every change; 3 before every release; 4 when you adopt the harness 
 |---|---|---|---|---|
 | 0 Preflight | the machine has what the harness needs | `bash scripts/install.sh --preflight` | free, 1 s | `0 fail` |
 | 1 Structure | every file present and non-empty; settings/hooks/manifests well-formed; both modes wired identically | `bash scripts/install.sh --check` (CI) · `/harness-doctor` (session) | free, 2 s | `0 fail` |
-| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, about 3 min (the no-parser case rebuilds PATH) | `0 failed` (239 cases) |
+| 2 Guardrails | each hook decides correctly on simulated inputs (deny/ask/none, secrets, plugin mode, no-exec-bit, no JSON parser, session-start blocks under the 10K cap) | `bash scripts/test-hooks.sh` | free, about 3 min (the no-parser case rebuilds PATH) | `0 failed` (243 cases) |
 | 3 Behaviour | Claude *with the harness* behaves as the Constitution says, and how much better than without it | `claude plugin eval .` | ≈ $0.10 per case-run | suite ≥ 0.8, no negative Δ |
 | 4 Pilot | a real project through the 7 phases | `/protocol start …` | a working session | gates pass with evidence |
 
