@@ -24,7 +24,9 @@ gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to
 ## Checklist
 
 1. **Version** — bump `version` in `.claude-plugin/plugin.json` (users are pinned to it) and
-   `.claude-plugin/marketplace.json`; add the `CHANGELOG.md` entry; `README.md` "Version" line.
+   `.claude-plugin/marketplace.json`; rename `## Unreleased` in `CHANGELOG.md` to `## X.Y.Z — date` and keep the entry short, concise and
+   grouped (one line per change); `README.md` "Version" line and the static `release-vX.Y.Z` badge
+   (the repository is private, so shields.io cannot read releases: dynamic badges render broken).
    Constitution changes bump the Constitution's own version (major harness version).
 2. **Deterministic gates** (all must pass):
    ```bash
@@ -41,14 +43,19 @@ gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to
    Update the baseline table in `docs/TESTING.md` when numbers move.
 4. **Docs** — `README.md`, `docs/INSTALLATION.md` and `docs/GUIDE.md` mention the current version and
    counts (skills, hooks, tests); `git grep -n "<previous version>"` (e.g. `1\.0\.0`) shows every place to bump — CHANGELOG, CONSTITUTION (versioned separately) and historical test evidence keep the old number on purpose.
-5. **Merge, tag, release** (the PDF guide is a build output, gitignored — it ships as a release asset):
+5. **Release branch, PR, tag, back-merge** (GitFlow — `harness/repos/GITFLOW-REFERENCE.md` §4.3;
+   the PDF guide is a build output, gitignored — it ships as a release asset):
    ```bash
-   git switch main && git merge --ff-only develop     # or merge the release PR
-   git tag -a v1.1.0 -m "IT Engine Lab 1.1.0"
-   git push origin main v1.1.0
+   git switch -c release/2.1.0 develop                # steps 1–4 happen on this branch, one bump commit
+   git push -u origin release/2.1.0
+   gh pr create --base main --head release/2.1.0      # merge commit; user confirms the merge
+   git switch main && git pull --ff-only
+   git tag -a v2.1.0 -m "IT Engine Lab 2.1.0" && git push origin v2.1.0
    bash docs/build-guide.sh                           # pandoc + xelatex → docs/IT-Engine-Lab-Guide.pdf
-   gh release create v1.1.0 docs/IT-Engine-Lab-Guide.pdf --title "IT Engine Lab 1.1.0" \
-     --notes "See CHANGELOG.md"                        # or paste the CHANGELOG entry
+   gh release create v2.1.0 docs/IT-Engine-Lab-Guide.pdf --title "IT Engine Lab 2.1.0" \
+     --notes-file <(awk '/^## 2.1.0/{f=1;next} /^## /{f=0} f' CHANGELOG.md)   # the entry, verbatim
+   git switch develop && git merge --ff-only main || gh pr create --base develop --head main
+   git push origin develop && git push origin --delete release/2.1.0
    ```
 6. **Smoke-test the published install** from a clean shell (not inside the repo):
    ```bash

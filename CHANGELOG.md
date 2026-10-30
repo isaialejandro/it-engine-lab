@@ -19,6 +19,12 @@ plugin id, the marketplace id or the command prefix.
   `REPO-STRATEGY.md` and `TEMPLATE-plan.md` follow it.
 - Guardrails: force-push to `develop` is denied like `main`/`release*` (`critical-actions.txt`);
   4 new hook tests.
+- Reference: `harness/repos/GITFLOW-REFERENCE.md` — the full GitFlow model for the agent (branch
+  lifecycles with commands, invariants, CI mapping, recovery, `git flow` CLI); linked from the
+  `git-workflow` skill, `GIT-WORKFLOW.md`, `harness/README.md` and `docs/RELEASING.md`, whose
+  release steps now follow GitFlow. Changelog rule: one short, grouped entry per release.
+- README: the Release badge is static (`release-vX.Y.Z`); the dynamic shields.io badge cannot read a
+  private repository and rendered broken.
 
 ## 2.0.0 — 2026-10-29
 

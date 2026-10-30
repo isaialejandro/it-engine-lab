@@ -16,7 +16,7 @@ at once.
 | `loop/AGENT-LOOP.md` | observe → orient → decide → act → verify → record | every task |
 | `loop/FEEDBACK-LOOP.md`, `feedback/LESSONS.md`, `feedback/RETRO-TEMPLATE.md` | how the harness learns; the lessons log | phase 7, `/retro` |
 | `stack/STACK-SELECTION.md` | method for choosing a stack | phase 3 |
-| `repos/REPO-STRATEGY.md`, `repos/GIT-WORKFLOW.md` | repository shapes, branching, commits, releases | phase 3, 5, 7 |
+| `repos/REPO-STRATEGY.md`, `repos/GIT-WORKFLOW.md`, `repos/GITFLOW-REFERENCE.md` | repository shapes, GitFlow rules and full reference, commits, releases | phase 3, 5, 7 |
 | `state/PROGRESS.md`, `state/DECISIONS.md` | live state (frontmatter read by hooks) and decision log | always current; update at every phase change |
 
 Gitignored runtime files in `state/`: `audit.jsonl`, `last-test-output.log`, `compact-snapshot.md`,

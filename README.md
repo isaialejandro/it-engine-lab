@@ -5,7 +5,7 @@
   <img alt="IT Engine Lab - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/it-engine-lab-banner-light.svg" width="880">
 </picture>
 
-[![Release](https://img.shields.io/github/v/release/isaialejandro/it-engine-lab?style=flat-square&color=1F6F8B&label=release)](https://github.com/isaialejandro/it-engine-lab/releases)
+[![Release](https://img.shields.io/badge/release-v2.0.0-1F6F8B?style=flat-square)](https://github.com/isaialejandro/it-engine-lab/releases)
 [![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-1F6F8B?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
 [![Skills](https://img.shields.io/badge/skills-27-082430?style=flat-square)](docs/skills/)
 [![Sub-agents](https://img.shields.io/badge/sub--agents-9-082430?style=flat-square)](docs/ARCHITECTURE.md)
