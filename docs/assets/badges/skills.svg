@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="71" height="20" role="img" aria-label="skills: 27">
+  <title>skills: 27</title>
+  <rect width="44" height="20" fill="#555"/>
+  <rect x="44" width="27" height="20" fill="#082430"/>
+  <g fill="#fff" font-family="Verdana,DejaVu Sans,Geneva,sans-serif" font-size="11">
+    <text x="22.0" y="14" text-anchor="middle">skills</text>
+    <text x="57.5" y="14" text-anchor="middle">27</text>
+  </g>
+</svg>
