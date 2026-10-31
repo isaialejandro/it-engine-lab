@@ -5,14 +5,14 @@
   <img alt="IT Engine Lab - spec first, evidence always, nothing risky without asking" src="docs/assets/brand/it-engine-lab-banner-light.svg" width="880">
 </picture>
 
-[![Release](https://img.shields.io/badge/release-v2.1.0-1F6F8B?style=flat-square)](https://github.com/isaialejandro/it-engine-lab/releases)
-[![Claude Code](https://img.shields.io/badge/Claude%20Code-2.1.292%2B-1F6F8B?style=flat-square&logo=claude&logoColor=white)](https://claude.com/claude-code)
-[![Skills](https://img.shields.io/badge/skills-27-082430?style=flat-square)](docs/skills/)
-[![Sub-agents](https://img.shields.io/badge/sub--agents-9-082430?style=flat-square)](docs/ARCHITECTURE.md)
-[![Guardrail tests](https://img.shields.io/badge/guardrail%20tests-243%20passing-2E7D7A?style=flat-square)](docs/TESTING.md)
-[![Doctor](https://img.shields.io/badge/harness--doctor-0%20fail-2E7D7A?style=flat-square)](docs/TESTING.md)
-[![Evals](https://img.shields.io/badge/evals-13%2F13%20%C2%B7%20%CE%94%20%2B0.31-2E7D7A?style=flat-square)](docs/TESTING.md)
-[![License](https://img.shields.io/badge/license-MIT-082430?style=flat-square)](LICENSE)
+[![Release](docs/assets/badges/release.svg)](https://github.com/isaialejandro/it-engine-lab/releases)
+[![Claude Code](docs/assets/badges/claude-code.svg)](https://claude.com/claude-code)
+[![Skills](docs/assets/badges/skills.svg)](docs/skills/)
+[![Sub-agents](docs/assets/badges/sub-agents.svg)](docs/ARCHITECTURE.md)
+[![Guardrail tests](docs/assets/badges/guardrail-tests.svg)](docs/TESTING.md)
+[![Doctor](docs/assets/badges/harness-doctor.svg)](docs/TESTING.md)
+[![Evals](docs/assets/badges/evals.svg)](docs/TESTING.md)
+[![License](docs/assets/badges/license.svg)](LICENSE)
 
 <br>
 
@@ -25,7 +25,7 @@
 **Turn Claude Code into a careful IT team — one that writes down what you asked, checks it with a
 second opinion, plans before it builds, proves every step, and asks before doing anything risky.**
 
-Version 2.1.0 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
+Version 2.1.1 · works with Claude Code 2.1.269 or newer (2.1.292+ recommended) · MIT license.
 
 ## What it is, in plain words
 

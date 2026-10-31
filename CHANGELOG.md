@@ -4,6 +4,19 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
+## 2.1.1 — 2026-10-29
+
+**Fixed**
+- README badges render reliably: the eight status badges are now self-hosted SVGs under
+  `docs/assets/badges/` (relative paths) instead of shields.io URLs, which GitHub's image proxy
+  cached as broken for a private repository.
+
+**Added**
+- Plugin icon (`.claude-plugin/icon.svg`, referenced from `plugin.json`) — clears the
+  `ICON_MISSING` validator warning.
+
+Gates: `validate.sh` 128 pass / 0 fail · `test-hooks.sh` 243 passed · `claude plugin validate` clean.
+
 ## 2.1.0 — 2026-10-29
 
 **Changed**
