@@ -460,7 +460,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 243 automatic checks run before every release.
+> answer — and they are tested: 246 automatic checks run before every release.
 
 ---
 
@@ -533,7 +533,7 @@ in your project lists *names and status* only — never values.
 
 **It keeps asking me to verify at the end of a turn.** It changed code and no test, lint or build
 ran. Let it run one, or tell it why none can run. (If you really want to switch the check off:
-`IT_HARNESS_STOP_GATE=0` in the project settings. Think twice.)
+`IT_ENGINE_LAB_STOP_GATE=0` in the project settings. Think twice.)
 
 **Does it work in the desktop app, in CI, from scripts?** Yes. In the desktop app, open the folder
 as the project. In scripts and CI, `claude -p "…"` runs the same rules; in that non-interactive mode

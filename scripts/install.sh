@@ -28,7 +28,7 @@ install_settings() {
   SRC="$TMP"
   local BLOCKS='"permissions" (allow/ask/deny), "env" and "hooks"' WROTE="permissions, env, hooks; model/effort left to you"
   if [ -n "$NOHOOKS" ]; then BLOCKS='"permissions" (allow/ask/deny) and "env"'; WROTE="permissions, env; hooks omitted (the plugin runs them), model/effort left to you"; fi
-  if [ -f "$T/.claude/settings.json" ] && grep -q '"IT_HARNESS_' "$T/.claude/settings.json"; then
+  if [ -f "$T/.claude/settings.json" ] && grep -qE '"IT_(ENGINE_LAB|HARNESS)_' "$T/.claude/settings.json"; then
     echo "  .claude/settings.json already carries the harness permissions — left as is (to refresh after a harness update: move it away and re-run)"
   elif [ -f "$T/.claude/settings.json" ]; then
     cp "$SRC" "$T/.claude/settings.harness.json"

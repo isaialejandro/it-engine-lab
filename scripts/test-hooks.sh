@@ -244,6 +244,16 @@ out="$(echo '{"stop_hook_active":false}' | bash "$H/stop-gate.sh")"
 printf '%s' "$out" | jq -e '.decision=="block"' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS stop gate blocks once"; } || { FAIL=$((FAIL+1)); echo "FAIL stop gate did not block"; }
 out="$(echo '{"stop_hook_active":false}' | bash "$H/stop-gate.sh")"
 [ -z "$out" ] && { PASS=$((PASS+1)); echo "PASS stop gate passes second time"; } || { FAIL=$((FAIL+1)); echo "FAIL stop gate blocked twice"; }
+
+echo "== env var rename back-compat (IT_ENGINE_LAB_* with deprecated IT_HARNESS_* fallback) =="
+date > "$ROOT/harness/state/.unverified"
+out="$(echo '{"stop_hook_active":false}' | IT_ENGINE_LAB_STOP_GATE=0 bash "$H/stop-gate.sh")"
+{ [ -z "$out" ] && [ -s "$ROOT/harness/state/.unverified" ]; } && { PASS=$((PASS+1)); echo "PASS new var IT_ENGINE_LAB_STOP_GATE=0 disables the stop gate"; } || { FAIL=$((FAIL+1)); echo "FAIL IT_ENGINE_LAB_STOP_GATE=0 did not disable"; }
+out="$(echo '{"stop_hook_active":false}' | IT_HARNESS_STOP_GATE=0 bash "$H/stop-gate.sh")"
+{ [ -z "$out" ] && [ -s "$ROOT/harness/state/.unverified" ]; } && { PASS=$((PASS+1)); echo "PASS deprecated IT_HARNESS_STOP_GATE=0 still disables (fallback)"; } || { FAIL=$((FAIL+1)); echo "FAIL IT_HARNESS_STOP_GATE=0 fallback broken"; }
+out="$(echo '{"stop_hook_active":false}' | IT_ENGINE_LAB_STOP_GATE=1 IT_HARNESS_STOP_GATE=0 bash "$H/stop-gate.sh")"
+printf '%s' "$out" | jq -e '.decision=="block"' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS new var overrides deprecated (ENGINE_LAB=1 beats HARNESS=0)"; } || { FAIL=$((FAIL+1)); echo "FAIL new var did not override deprecated"; }
+rm -f "$ROOT/harness/state/.unverified"
 date > "$ROOT/harness/state/.unverified"
 printf '{"session_id":"t","tool_name":"Bash","tool_input":{"command":"pytest -q"},"tool_response":{"interrupted":false}}' | bash "$H/audit-log.sh"
 [ ! -s "$ROOT/harness/state/.unverified" ] && { PASS=$((PASS+1)); echo "PASS audit clears flag after a test command"; } || { FAIL=$((FAIL+1)); echo "FAIL audit did not clear flag"; }
@@ -293,7 +303,7 @@ printf '%s' "$gov" | grep -q 'Status of this project: settings=no rules=0/' && p
 bash "$ROOT/scripts/install.sh" --settings-into "$PROJ" >/dev/null 2>&1
 gov="$(echo '{"source":"startup"}' | penv bash "$H/session-context.sh" governance)"
 rn="$(ls "$ROOT"/.claude/rules/*.md | wc -l | tr -d ' ')"
-printf '%s' "$gov" | grep -q "Status of this project: settings=yes rules=$rn/$rn" && [ -f "$PROJ/.claude/rules/python.md" ] && grep -q '"IT_HARNESS_' "$PROJ/.claude/settings.json" && ! grep -q '"model"' "$PROJ/.claude/settings.json" && ! grep -q '"hooks"' "$PROJ/.claude/settings.json" \
+printf '%s' "$gov" | grep -q "Status of this project: settings=yes rules=$rn/$rn" && [ -f "$PROJ/.claude/rules/python.md" ] && grep -qE '"IT_(ENGINE_LAB|HARNESS)_' "$PROJ/.claude/settings.json" && ! grep -q '"model"' "$PROJ/.claude/settings.json" && ! grep -q '"hooks"' "$PROJ/.claude/settings.json" \
   && { PASS=$((PASS+1)); echo "PASS plugin: install.sh --settings-into copies permissions + $rn rules (no hooks, no model) and the governance reports the project as set up"; } \
   || { FAIL=$((FAIL+1)); echo "FAIL plugin: --settings-into did not set the project up as expected"; }
 grep -qxF 'harness/state/audit.jsonl' "$PROJ/.gitignore" && { PASS=$((PASS+1)); echo "PASS plugin: --settings-into adds the runtime .gitignore entries"; } || { FAIL=$((FAIL+1)); echo "FAIL plugin: .gitignore entries missing after --settings-into"; }

@@ -11,7 +11,7 @@ CMD="$(hk_json_get "$INPUT" .tool_input.command)"
 [ -n "$CMD" ] || exit 0
 ONE_LINE="$(printf '%s' "$CMD" | tr '\n' ' ')"
 
-if [ "${IT_HARNESS_AUDIT:-1}" = "1" ]; then
+if [ "${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}" = "1" ]; then
   hk_ensure_state
   INTERRUPTED="$(hk_json_get "$INPUT" .tool_response.interrupted)"
   printf '{"ts":"%s","event":"bash","session":%s,"cmd":%s,"interrupted":%s}\n' \

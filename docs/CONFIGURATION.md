@@ -27,10 +27,10 @@ twice through `settings.json` and `hooks.json`).
 | `permissions.allow` | read-only inspection, local build/test/lint, official docs domains | add your own safe commands (`Bash(make e2e *)`) |
 | `permissions.ask` | every mutation of shared/remote state | tighten by moving items to `deny`; loosen only with a reason in `DECISIONS.md` |
 | `permissions.deny` | secrets, state, key material, force-push, host destruction | never loosen; add more secret paths if your stack has them |
-| `env.IT_HARNESS_STOP_GATE` | `1` | `0` disables the verify-before-done nudge |
-| `env.IT_HARNESS_LINT_ON_EDIT` | `1` | `0` disables syntax checks after edits (keeps the unverified flag) |
-| `env.IT_HARNESS_AUDIT` | `1` | `0` stops writing `audit.jsonl` (the retro loses its best input) |
-| `env.IT_HARNESS_PROD_PATTERNS` | `prod\|production\|prd\|live` | regex that marks kube contexts, AWS profiles, Azure subscriptions and Terraform workspaces as production |
+| `env.IT_ENGINE_LAB_STOP_GATE` | `1` | `0` disables the verify-before-done nudge |
+| `env.IT_ENGINE_LAB_LINT_ON_EDIT` | `1` | `0` disables syntax checks after edits (keeps the unverified flag) |
+| `env.IT_ENGINE_LAB_AUDIT` | `1` | `0` stops writing `audit.jsonl` (the retro loses its best input) |
+| `env.IT_ENGINE_LAB_PROD_PATTERNS` | `prod\|production\|prd\|live` | regex that marks kube contexts, AWS profiles, Azure subscriptions and Terraform workspaces as production |
 | `hooks` | 9 hooks (see table below), each `bash "$CLAUDE_PROJECT_DIR/.claude/hooks/<name>.sh"` | edit only with a reason; run `scripts/test-hooks.sh` after. Keep the `bash "…"` form: it needs no exec bit and survives paths with spaces |
 
 Settings precedence: managed → CLI flags → `settings.local.json` → `settings.json` → user.
@@ -97,10 +97,13 @@ Set them in `settings.json` → `env` (shared), `settings.local.json` → `env` 
 
 | Variable | Default | Effect |
 |---|---|---|
-| `IT_HARNESS_STOP_GATE` | `1` | `0` turns off the verify-before-done gate (`stop-gate.sh`) |
-| `IT_HARNESS_LINT_ON_EDIT` | `1` | `0` skips the syntax/lint check after edits (the unverified flag is still set) |
-| `IT_HARNESS_AUDIT` | `1` | `0` stops writing `harness/state/audit.jsonl` (the runbook and retro lose their best input) |
-| `IT_HARNESS_PROD_PATTERNS` | `prod\|production\|prd\|live` | extended regex marking kube contexts, AWS profiles, Azure subscriptions and Terraform workspaces/paths as production → those commands always ask |
+| `IT_ENGINE_LAB_STOP_GATE` | `1` | `0` turns off the verify-before-done gate (`stop-gate.sh`) |
+| `IT_ENGINE_LAB_LINT_ON_EDIT` | `1` | `0` skips the syntax/lint check after edits (the unverified flag is still set) |
+| `IT_ENGINE_LAB_AUDIT` | `1` | `0` stops writing `harness/state/audit.jsonl` (the runbook and retro lose their best input) |
+| `IT_ENGINE_LAB_PROD_PATTERNS` | `prod\|production\|prd\|live` | extended regex marking kube contexts, AWS profiles, Azure subscriptions and Terraform workspaces/paths as production → those commands always ask |
+
+> The former `IT_HARNESS_*` names are still read as a deprecated fallback, so existing project
+> settings keep working; new installs use `IT_ENGINE_LAB_*`.
 
 Plugin mode: `env` blocks are not carried by plugins; set these in the project's settings
 (`install.sh --settings-into`) or your shell. Hooks also read `CLAUDE_PROJECT_DIR`, `CLAUDE_PLUGIN_ROOT`

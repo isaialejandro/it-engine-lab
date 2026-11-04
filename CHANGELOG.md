@@ -4,7 +4,20 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
-## 2.1.1 — 2026-10-29
+## 2.2.0 — 2026-11-03
+
+**Changed**
+- Environment variables renamed `IT_HARNESS_*` → `IT_ENGINE_LAB_*` (the last trace of the former
+  project name). The old names are still read as a deprecated fallback, so existing project
+  settings keep working; new installs use the new names. Hooks prefer `IT_ENGINE_LAB_*`, then
+  `IT_HARNESS_*`, then the default.
+
+**Fixed**
+- Corrected the 2.1.1 release date in this changelog (was dated 2026-10-29; released 2026-10-31).
+
+Gates: `validate.sh` 128 pass / 0 fail · `test-hooks.sh` 246 passed · `claude plugin validate` clean.
+
+## 2.1.1 — 2026-10-31
 
 **Fixed**
 - README badges render reliably: the eight status badges are now self-hosted SVGs under

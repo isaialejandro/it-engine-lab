@@ -62,7 +62,7 @@ EOF_DRY
 fi
 
 # 2) Production context detection -------------------------------------------------------------
-PROD="${IT_HARNESS_PROD_PATTERNS:-prod|production|prd|live}"
+PROD="${IT_ENGINE_LAB_PROD_PATTERNS:-${IT_HARNESS_PROD_PATTERNS:-prod|production|prd|live}}"
 if hk_matches "$SCAN" '(^|[;&| ])(kubectl|helm|kustomize)([ ]|$)'; then
   if hk_matches "$SCAN" "--(context|kube-context)[= ]+([^ ]*[^a-z])?($PROD)([^a-z]|$)"; then
     add_ask "command targets a production kube context"
@@ -103,15 +103,15 @@ if hk_matches "$SCAN" '(^|[;&| ])(printenv|env|set)([ ]*$|[ ]*\|)' ; then
 fi
 
 # 4) Decide -----------------------------------------------------------------------------------
-[ -n "$DENY_REASONS$ASK_REASONS" ] && [ "${IT_HARNESS_AUDIT:-1}" = "1" ] && hk_ensure_state
+[ -n "$DENY_REASONS$ASK_REASONS" ] && [ "${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}" = "1" ] && hk_ensure_state
 if [ -n "$DENY_REASONS" ]; then
-  [ "${IT_HARNESS_AUDIT:-1}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"deny","cmd":%s,"reason":%s}\n' \
+  [ "${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"deny","cmd":%s,"reason":%s}\n' \
     "$(hk_now)" "$(hk_json_escape "${ONE_LINE:0:300}")" "$(hk_json_escape "$DENY_REASONS")" >> "$HK_AUDIT" 2>/dev/null
   hk_pretool_decision deny "BLOCKED by IT Engine Lab critical-actions policy: $DENY_REASONS. Propose a safe alternative (dry-run, plan, scoped target) and ask the user before anything irreversible."
   exit 0
 fi
 if [ -n "$ASK_REASONS" ]; then
-  [ "${IT_HARNESS_AUDIT:-1}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"ask","cmd":%s,"reason":%s}\n' \
+  [ "${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}" = "1" ] && printf '{"ts":"%s","event":"guard","decision":"ask","cmd":%s,"reason":%s}\n' \
     "$(hk_now)" "$(hk_json_escape "${ONE_LINE:0:300}")" "$(hk_json_escape "$ASK_REASONS")" >> "$HK_AUDIT" 2>/dev/null
   hk_pretool_decision ask "IT Engine Lab: critical action requires explicit confirmation — $ASK_REASONS"
   exit 0

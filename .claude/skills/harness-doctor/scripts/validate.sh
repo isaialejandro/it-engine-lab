@@ -314,7 +314,7 @@ fi
 # A plugin carries skills, agents and hooks, never permission rules, env or path-scoped rules; those are
 # copied once per project by install.sh --settings-into. Reported when the doctor runs inside a project.
 if [ "$MODE" = plugin ] && [ -n "$PROJ" ] && [ "$PROJ" != "$ROOT" ]; then
-  if grep -q '"IT_HARNESS_' "$PROJ/.claude/settings.json" 2>/dev/null; then ok "project $PROJ has the harness permissions/env (settings.json)"
+  if grep -qE '"IT_(ENGINE_LAB|HARNESS)_' "$PROJ/.claude/settings.json" 2>/dev/null; then ok "project $PROJ has the harness permissions/env (settings.json)"
   else warn "project $PROJ has no harness permissions yet — only the hooks enforce the Constitution. Run once: bash \"$ROOT/scripts/install.sh\" --settings-into \"$PROJ\""; fi
   rt=0; rp=0; for r in .claude/rules/*.md; do [ -f "$r" ] || continue; rt=$((rt+1)); [ -f "$PROJ/.claude/rules/$(basename "$r")" ] && rp=$((rp+1)); done
   [ "$rp" -eq "$rt" ] && ok "project has the $rt path-scoped rules" || warn "project has $rp of $rt path-scoped rules (language/IaC rules do not load from a plugin) — same command as above copies them"

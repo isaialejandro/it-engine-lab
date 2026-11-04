@@ -16,7 +16,7 @@ if hk_is_code_file "$FILE"; then
   hk_ensure_state
   hk_now > "$HK_UNVERIFIED"   # non-empty = unverified (truncation clears it; works where rm is restricted)
 fi
-[ "${IT_HARNESS_LINT_ON_EDIT:-1}" = "1" ] || exit 0
+[ "${IT_ENGINE_LAB_LINT_ON_EDIT:-${IT_HARNESS_LINT_ON_EDIT:-1}}" = "1" ] || exit 0
 
 ERR=""
 run_check() { # run_check <label> <cmd...> ; captures stderr+stdout, keeps first 25 lines on failure
