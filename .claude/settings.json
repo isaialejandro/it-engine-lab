@@ -441,10 +441,10 @@
     ]
   },
   "env": {
-    "IT_HARNESS_STOP_GATE": "1",
-    "IT_HARNESS_AUDIT": "1",
-    "IT_HARNESS_PROD_PATTERNS": "prod|production|prd|live",
-    "IT_HARNESS_LINT_ON_EDIT": "1"
+    "IT_ENGINE_LAB_STOP_GATE": "1",
+    "IT_ENGINE_LAB_AUDIT": "1",
+    "IT_ENGINE_LAB_PROD_PATTERNS": "prod|production|prd|live",
+    "IT_ENGINE_LAB_LINT_ON_EDIT": "1"
   },
   "hooks": {
     "SessionStart": [

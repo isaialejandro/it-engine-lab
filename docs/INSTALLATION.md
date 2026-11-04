@@ -169,7 +169,7 @@ load. If the repository already has `.claude/settings.json`, the installer write
 | `/harness-doctor` aborts with `Shell command permission check failed` | a very old version of the skill | update |
 | `git commit` fails: `.git/index.lock: File exists` | a git process could not delete its lock (sandboxed tools do this) | make sure no git is running, delete `.git/index.lock` |
 | `WARN routing.yaml syntax not checked` | no YAML checker on the machine | optional: `brew install yamllint` |
-| Every end of turn asks you to verify | code changed and no test, lint or build ran | let it run one, or tell it why none can run (`IT_HARNESS_STOP_GATE=0` turns the check off) |
+| Every end of turn asks you to verify | code changed and no test, lint or build ran | let it run one, or tell it why none can run (`IT_ENGINE_LAB_STOP_GATE=0` turns the check off) |
 | A command you need is blocked | a policy pattern is too broad for your environment | ask the harness to narrow the pattern in `harness/restrictions/critical-actions.txt` and add a test; it asks for confirmation |
 
 ## 5. Moving, copying, zipping or cloning the harness

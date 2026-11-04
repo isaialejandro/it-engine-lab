@@ -56,7 +56,7 @@ HK_NO_PARSER_MSG="IT Engine Lab cannot inspect this tool call: neither jq nor py
 # whether install.sh --settings-into has copied the harness permissions/env and the path-scoped rules.
 hk_project_setup_status() {
   local st=no have=0 total=0 r
-  grep -q '"IT_HARNESS_' "$HK_ROOT/.claude/settings.json" 2>/dev/null && st=yes
+  grep -qE '"IT_(ENGINE_LAB|HARNESS)_' "$HK_ROOT/.claude/settings.json" 2>/dev/null && st=yes
   for r in "$HK_HARNESS"/.claude/rules/*.md; do
     [ -f "$r" ] || continue
     total=$((total+1)); [ -f "$HK_ROOT/.claude/rules/$(basename "$r")" ] && have=$((have+1))
