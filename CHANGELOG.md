@@ -4,6 +4,26 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
+## Unreleased
+
+**Added**
+- `evaluator` sub-agent: exercises the running system from outside (UI with the Playwright CLI and
+  Playwright Test, API, stored data, pipeline, IaC, CLI) against the contract and returns
+  `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence. It never fixes; a hook denies any write
+  outside `acceptance/` and `harness/state/eval/`.
+- `harness/guardrails/EVALUATION-RUBRIC.md`: four criteria, hard thresholds by criticality (no
+  averaging), calibration examples.
+- Acceptance contract: every task carries `done:` / `accept:` / `verify:`; from criticality medium
+  the critic reviews it before development (phase 3) and it is frozen at G3.
+- Cost and time report in phase 7; the audit log records durations and sub-agent runs.
+- 3 eval cases (contract review, acceptance on the running system, quality bar).
+
+**Changed**
+- Phase 5: the implementer no longer signs off its own task; `verify:` is re-run by the
+  orchestrator (low/medium) or the tester (high/critical).
+- Gate G6 also requires every rubric criterion at the quality bar set in `plan.md` §6.
+- Nothing changes for low-criticality projects.
+
 ## 2.2.0 — 2026-11-03
 
 **Changed**

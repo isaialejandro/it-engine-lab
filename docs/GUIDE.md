@@ -321,10 +321,10 @@ evidence exists — and, where the table says so, until you confirm.
 |---|---|---|
 | **1 Framing** | It writes `spec.md`: objective, scope, success criteria, constraints, risks, open questions | Answer the questions; confirm the scope |
 | **2 Validation** | A second, independent AI reviewer (the *critic*) reads the spec with fresh eyes and reports gaps and risks | Decide what to fix and what to accept |
-| **3 Structuring** | It writes `plan.md` (architecture, technology, repositories) and `tasks.md` — ordered tasks, each with a size, a model tier and a command that proves it is done | Confirm the plan, or let it proceed with the default it states |
+| **3 Structuring** | It writes `plan.md` (architecture, technology, repositories) and `tasks.md` — ordered tasks, each with a size, a model tier and a contract (what will exist, what you will be able to observe, the command that proves it). From medium criticality the critic checks that contract before any code is written | Confirm the plan, or let it proceed with the default it states |
 | **4 Credentials** | It lists every system it will touch and tests access with read-only commands until everything is green | Provide access the safe way (see below); fix what is red |
-| **5 Development** | It builds one task at a time, verifies each one, commits each one | Approve risky actions when it asks |
-| **6 Testing** | It tests at the depth the risk deserves, runs a security review, fixes what it finds | Read the report |
+| **5 Development** | It builds one task at a time; someone other than the builder re-runs each task's check; each one is committed | Approve risky actions when it asks |
+| **6 Testing** | It tests at the depth the risk deserves, runs a security review and — from medium criticality — has an independent *evaluator* use the running system like a user would and grade it against four criteria; anything below the bar is fixed and checked again | Read the report |
 | **7 Finalization** | Documentation, the runbook, the release, a clean environment, the retrospective | Confirm pushes and releases; approve harness improvements |
 
 ### Providing access the safe way
@@ -400,6 +400,7 @@ conversation stays clean:
 | credential-checker | tests access with read-only commands; never sees or stores secret values |
 | implementer | builds one task and returns the evidence |
 | tester | writes and runs tests |
+| evaluator | uses the running system like a user would and grades it; never fixes what it finds, and can write only its own checks |
 | security-reviewer | scans and reviews before anything reaches production |
 | doc-writer | writes documentation from what actually happened |
 | retro | runs the retrospective |
@@ -460,7 +461,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 246 automatic checks run before every release.
+> answer — and they are tested: 256 automatic checks run before every release.
 
 ---
 

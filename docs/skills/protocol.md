@@ -60,7 +60,7 @@ argument behaves like `status`.
 |---|---|
 | Protocol phases | It drives all seven, reading one phase file at a time from `harness/protocol/phases/`. |
 | Other skills | `sdd-spec` (phase 1), `sdd-plan`, `sdd-tasks` and `deploy-advisor` (phase 3), `credentials` (phase 4), `testing-strategy` (phase 6), `git-workflow` (phases 5 and 7), `runbook` and `retro` (phase 7). |
-| Sub-agents | `planner` and `critic` (phases 2 and 3), `credential-checker`, `implementer`, `tester`, `security-reviewer`, `doc-writer`, `retro`. |
+| Sub-agents | `planner` and `critic` (phases 2 and 3), `credential-checker`, `implementer`, `tester`, `evaluator`, `security-reviewer`, `doc-writer`, `retro`. |
 | Hooks, rules, templates | `inject-phase.sh` and `session-context.sh` re-read the status file; `guard-critical.sh` asks before cloud, git and cluster changes; templates in `harness/specs/`. |
 
 ## Cost
