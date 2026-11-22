@@ -8,7 +8,7 @@ If you only want to use it, the Beginner's Guide (`docs/GUIDE.md`) is enough.
 | Component | Plugin mode | Notes |
 |---|---|---|
 | 27 skills | `/it-engine-lab:<name>` (`/it-engine-lab:protocol`, `/it-engine-lab:harness-doctor`, …) | namespaced by Claude Code |
-| 9 sub-agents | `it-engine-lab:<name>` (`it-engine-lab:planner`, `it-engine-lab:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
+| 10 sub-agents | `it-engine-lab:<name>` (`it-engine-lab:planner`, `it-engine-lab:critic`, …) | the bare name also resolves when unambiguous; `claude plugin details` shows "Agents (0)" (declared by path) but `/agents` lists them |
 | 9 hooks | run from the plugin (`hooks.json`) | the critical-action policy is read from the plugin's `harness/restrictions/critical-actions.txt`; a project may override it with its own copy |
 | Router + Constitution | injected by `session-context.sh` at `SessionStart` (startup, resume, compact, clear) in **three blocks**: `governance` (plugin mapping + router, ≈ 7.7K chars), `constitution` (≈ 5.2K), `state` (< 1K) | plugins never load `CLAUDE.md`; Claude Code caps each hook's output at 10,000 characters and shows the model only a 2 KB preview of anything longer — one block silently dropped the Constitution. Skipped when the project's own `CLAUDE.md` already carries the router. The governance block also reports `Status of this project: settings=… rules=…` |
 | Project artifacts | `harness/state/`, `harness/specs/projects/<slug>/`, `harness/feedback/LESSONS.md` **in the project**, created by `/it-engine-lab:protocol start` | until then hook state (unverified flag, audit, snapshots) is kept under `CLAUDE_PLUGIN_DATA`, never inside the repository |
@@ -56,7 +56,7 @@ tells the hooks and the doctor an install is embedded.
 | `PreToolUse` Bash | `filter-test-output.sh` | rewrites test runners: full log to file, failures + tail to context |
 | `PreToolUse` Edit/Write | `protect-files.sh` | deny secrets/state/lockfiles/VCS; ask on governance files |
 | `PostToolUse` Edit/Write | `post-edit-check.sh` | syntax/lint on the edited file (errors only); sets the unverified flag |
-| `PostToolUse` Bash | `audit-log.sh` | appends `audit.jsonl`; clears the flag after a verification command |
+| `PostToolUse` Bash, Agent | `audit-log.sh` | appends `audit.jsonl` (commands, durations, sub-agent runs); clears the flag after a verification command |
 | `PreCompact` | `pre-compact.sh` | snapshot of phase/branch/modified files for re-injection |
 | `Stop` | `stop-gate.sh` | blocks once when edits were not verified |
 

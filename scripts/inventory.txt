@@ -103,6 +103,7 @@ CONSTITUTION.md
 .claude/skills/git-workflow/SKILL.md
 .claude/skills/testing-strategy/SKILL.md
 .claude/skills/testing-strategy/references/depth-matrix.md
+.claude/skills/testing-strategy/references/acceptance-by-surface.md
 .claude/skills/credentials/SKILL.md
 .claude/skills/runbook/SKILL.md
 .claude/skills/retro/SKILL.md
@@ -116,6 +117,7 @@ CONSTITUTION.md
 .claude/agents/credential-checker.md
 .claude/agents/implementer.md
 .claude/agents/tester.md
+.claude/agents/evaluator.md
 .claude/agents/security-reviewer.md
 .claude/agents/doc-writer.md
 .claude/agents/retro.md
@@ -148,6 +150,7 @@ harness/models/routing.yaml
 harness/models/MODEL-ROUTING.md
 harness/guardrails/HALLUCINATION-PROTOCOL.md
 harness/guardrails/OUTPUT-VALIDATION.md
+harness/guardrails/EVALUATION-RUBRIC.md
 harness/guardrails/PERMISSIONS-MATRIX.md
 harness/context/CONTEXT-POLICY.md
 harness/loop/AGENT-LOOP.md

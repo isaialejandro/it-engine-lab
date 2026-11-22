@@ -9,6 +9,8 @@ description: "Decide test depth (quick, unit, deep) per component from criticali
 
 
 Depth matrix and per-technology checks: `references/depth-matrix.md` (read the rows you need).
+Acceptance on the running system, per surface (UI, API, data, pipeline, IaC, CLI) — what the
+`evaluator` runs from criticality medium: `references/acceptance-by-surface.md`.
 
 Procedure
 1. Classify each component: criticality (from the spec) × complexity (logic density,

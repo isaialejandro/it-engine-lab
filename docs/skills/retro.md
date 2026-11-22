@@ -23,7 +23,7 @@ from each project.
 
 - **Automatically** when someone asks what the team should learn, or how to improve the harness.
 - **On demand** with `/retro [slug]`; the slug defaults to the active project.
-- **In the protocol**: phase 7 (finalization), step 6. It is also useful after an incident.
+- **In the protocol**: phase 7 (finalization), step 7. It is also useful after an incident.
 
 ## How it works
 
@@ -51,7 +51,7 @@ from each project.
 
 | Connects to | How |
 |---|---|
-| Protocol phases | Phase 7, step 6, before gate G7. |
+| Protocol phases | Phase 7, step 7, before gate G7. |
 | Other skills | `runbook` (earlier in phase 7); `harness-doctor` (checks the skill pages that a patch touches). |
 | Sub-agents | `retro` (haiku, medium effort): reads the files, appends the lessons and returns the proposals. |
 | Hooks, rules, templates | `harness/feedback/RETRO-TEMPLATE.md`; `harness/loop/FEEDBACK-LOOP.md` (the six questions and the entry format); the session hook that shows recent lessons. |

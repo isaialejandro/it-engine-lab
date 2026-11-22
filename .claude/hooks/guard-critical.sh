@@ -24,6 +24,52 @@ ASK_REASONS=""
 add_deny() { DENY_REASONS="${DENY_REASONS}${DENY_REASONS:+; }$1"; }
 add_ask()  { ASK_REASONS="${ASK_REASONS}${ASK_REASONS:+; }$1"; }
 
+# 0) Evaluator: the judge never edits what it judges ------------------------------------------
+# protect-files.sh confines its Write tool; this closes the ordinary shell routes to a project file
+# (in-place editors, repository mutations, redirections, tee, cp/mv/rm). It is defence in depth, not a
+# sandbox: an interpreter can still write, which is why phase 6 checks `git status` after every evaluation.
+EV_AGENT="$(hk_lower "$(hk_json_get "$INPUT" .agent_type)")"
+case "$EV_AGENT" in evaluator|*:evaluator)
+  EV_CWD="$(hk_json_get "$INPUT" .cwd)"; [ -n "$EV_CWD" ] || EV_CWD="$HK_ROOT"
+  ev_in_scope() {
+    local p="$1" r
+    case "$p" in ''|/dev/null|/dev/stdout|/dev/stderr|/dev/fd/*) return 0 ;; esac
+    case "$p" in /*) ;; *) p="$EV_CWD/$p" ;; esac
+    p="$(hk_normpath "$p")"
+    case "$p" in
+      /tmp/*|/private/tmp/*|/var/folders/*|/private/var/folders/*) return 0 ;;
+      "$HK_ROOT"/acceptance|"$HK_ROOT"/acceptance/*|"$HK_ROOT"/harness/state/eval|"$HK_ROOT"/harness/state/eval/*|"$HK_STATE"/eval|"$HK_STATE"/eval/*) return 0 ;;
+      "$HK_ROOT"/workspace/*) r="${p#"$HK_ROOT"/workspace/}"; r="${r#*/}"; case "$r" in acceptance|acceptance/*) return 0 ;; esac ;;
+    esac
+    return 1
+  }
+  # quoted text and here-doc bodies are data, not shell syntax: drop them before looking for writes
+  EV_LINE="$(printf '%s' "${ONE_LINE%%<<*}" | sed -e "s/'[^']*'//g" -e 's/"[^"]*"//g')"
+  if hk_matches "$EV_LINE" '(^|[;&|(])[ ]*(sudo[ ]+)?(sed[ ]+([^;&|]*[ ])?(-[a-z]*i[a-z.]*|--in-place[^ ]*)([ ]|$)|perl[ ]+([^;&|]*[ ])?-[a-z]*i|git[ ]+([^;&|]*[ ])?(checkout|restore|apply|am|reset|commit|add|rm|mv|stash|revert|merge|rebase|cherry-pick|clean)([ ]|$)|(patch|ln|truncate)[ ])'; then
+    add_deny "the evaluator does not edit files in place or change the repository; report the defect instead"
+  fi
+  while IFS= read -r _t || [ -n "$_t" ]; do
+    [ -n "$_t" ] || continue
+    ev_in_scope "$_t" || add_deny "the evaluator writes only under acceptance/ and harness/state/eval/ (not '$_t'); use the Write tool for its own checks"
+  done <<EOF_EVT
+$(printf '%s\n' "$EV_LINE" | grep -oE '[0-9]*>>?[ ]*[^ ;&|<>()]+' | sed -E 's/^[0-9]*>>?[ ]*//')
+$(printf '%s\n' "$EV_LINE" | grep -oE '(^|[;&|(])[ ]*(sudo[ ]+)?tee([ ]+-[a-zA-Z-]+)*[ ]+[^ ;&|<>()]+' | sed -E 's/.*[ ]//')
+EOF_EVT
+  while IFS= read -r _seg || [ -n "$_seg" ]; do
+    set -f; set -- $_seg; set +f
+    [ "${1:-}" = sudo ] && shift
+    case "${1:-}" in
+      cp|mv) _last=""; for _a in "$@"; do _last="$_a"; done
+             ev_in_scope "$_last" || add_deny "the evaluator does not copy or move files onto '$_last'" ;;
+      rm)    shift; for _a in "$@"; do case "$_a" in -*) continue ;; esac
+               ev_in_scope "$_a" || add_deny "the evaluator does not delete '$_a'"; done ;;
+    esac
+  done <<EOF_EVS
+$(printf '%s' "$EV_LINE" | sed -E 's/\|\||&&/;/g' | tr ';|&' '\n\n\n')
+EOF_EVS
+  ;;
+esac
+
 # 1) Policy file ------------------------------------------------------------------------------
 # Pre-filter: one grep over every pattern at once. Commands that match nothing (the common case) skip the
 # per-rule loop, which costs one grep process per rule. Any match falls through to the exact loop below.

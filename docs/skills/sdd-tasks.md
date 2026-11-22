@@ -9,7 +9,7 @@ Commands: `/sdd-tasks` (workspace) · `/it-engine-lab:sdd-tasks` (plugin) · Typ
 It turns the plan's components and delivery order into `tasks.md`. Each task has an id, an
 imperative title, a role skill, a model tier (T0 to T3), an effort hint, a size (S or M; an L task
 must be split), its dependencies, the requirement it serves, the files it touches, its done
-criteria and one verification command. Tasks that touch disjoint files are marked `[P]`, meaning
+criteria, the behaviour to accept and one verification command. Tasks that touch disjoint files are marked `[P]`, meaning
 they can run in parallel. A task that fails the Definition of Ready goes to a *Carried over* table.
 
 ## Why it exists
@@ -35,7 +35,7 @@ Constitution Art. X (the cheapest adequate model) and Art. V (verified before do
 4. Give each task its tier and effort by walking the routing rules in order; the first match wins.
    Anything that touches production, identity, secrets or networking is at least T2. Standard
    engineering of size S or M is T1. Documentation is T0. Anything else is T1.
-5. Run sanity checks: every task has a verify command, no task is L, ids are unique and in order,
+5. Run sanity checks: every task has a verify command and an `accept:` line, no task is L, ids are unique and in order,
    dependencies form no loop, and T2 is a small share of routine work. If most tasks are T2, the
    plan is too vague and goes back to planning.
 6. Apply the Definition of Ready to each task.

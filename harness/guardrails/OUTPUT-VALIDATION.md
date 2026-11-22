@@ -47,5 +47,5 @@ orchestrator will parse it (schema in the dispatch prompt).
 ## Accepting a result
 
 The orchestrator accepts a result only when: the output contract is complete, evidence matches
-the claimed changes (spot-check one), hooks reported no blocked actions that were "worked around",
+the claimed changes (re-run the task's `verify:`; a task never closes on the sub-agent's word), hooks reported no blocked actions that were "worked around",
 and `PROGRESS.md` can be updated with a truthful line.

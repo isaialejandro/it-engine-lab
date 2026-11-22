@@ -19,16 +19,24 @@ the next project (Constitution Art. IX).
    exercised end-to-end once and the evidence is recorded in `test-plan.md`.
 5. **Clean environment** — temporary resources destroyed (with confirmation), test data removed,
    feature flags documented, cost estimate vs. actual noted.
-6. **Retrospective** — run `/retro`: what the harness got wrong, what cost tokens or time, which
+6. **Cost and time report** — append to `PROGRESS.md` under *Cost and time*: wall time per phase
+   (first to last dated log line of each phase), time and runs per sub-agent (sum `ms` of the
+   `"event":"agent"` records in `harness/state/audit.jsonl`, grouped by `type`; a run with `ms: null` — background runs carry no duration — counts as a run
+   with time `not available`), rework (fix
+   tasks, escalations, evaluator re-runs), and the session totals the user reads from `/usage`
+   (total cost, API and wall duration). Hooks receive no cost figure, `/usage` is an estimate
+   that resets on `/clear`, and a project that spans sessions adds them up: write the numbers
+   that exist and mark the rest `not available` — never estimate a cost.
+7. **Retrospective** — run `/retro`: what the harness got wrong, what cost tokens or time, which
    rule/skill/hook would have prevented it, and whether a `deployment.md` "re-evaluate when" trigger
    fired. Append to `harness/feedback/LESSONS.md`; propose
    concrete patches (CLAUDE.md line, skill reference, hook pattern, routing rule). Patches to the
    harness are applied only with the user's confirmation.
-7. Close `PROGRESS.md`: `phase: 7, phase_status: done`, final log entry, then `/protocol close`
+8. Close `PROGRESS.md`: `phase: 7, phase_status: done`, final log entry, then `/protocol close`
    once the user acknowledges the hand-over (absent user: state the default and close).
 
 ## Gate G7
 
 - Docs and runbook exist and were generated from evidence; release artifacts exist (tag, notes);
-  `LESSONS.md` has a dated entry for this project; the final log line is in `PROGRESS.md` (`close`
+  the cost and time report is in `PROGRESS.md`; `LESSONS.md` has a dated entry for this project; the final log line is in `PROGRESS.md` (`close`
   then resets it to idle).

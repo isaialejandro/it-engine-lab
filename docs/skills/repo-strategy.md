@@ -49,7 +49,7 @@ Constitution Art. VIII (simplicity): split only when two or more criteria are tr
 
 | Connects to | How |
 |---|---|
-| Protocol phase(s) | phase 3 (structuring), step 5 |
+| Protocol phase(s) | phase 3 (structuring), step 6 |
 | Other skills | `stack-advisor` (tools per repository), `git-workflow` (branching and commits), `sdd-plan` (writes `plan.md`) |
 | Sub-agents | `planner` applies it while writing the plan |
 | Hooks, rules, templates | `TEMPLATE-plan.md` §4; `templates/project-scaffold/` for the files each repository needs; the critical-action hook asks before any repository is created or pushed |

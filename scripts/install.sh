@@ -61,7 +61,7 @@ install_rules() {
 install_gitignore() {
   local T="$1" line
   touch "$T/.gitignore"
-  for line in "CLAUDE.local.md" ".claude/settings.local.json" "harness/state/audit.jsonl" "harness/state/last-test-output.log" "harness/state/compact-snapshot.md" "harness/state/.unverified" ".claude/agent-memory/*/"; do
+  for line in "CLAUDE.local.md" ".claude/settings.local.json" "harness/state/audit.jsonl" "harness/state/last-test-output.log" "harness/state/compact-snapshot.md" "harness/state/eval/" "harness/state/.unverified" ".claude/agent-memory/*/"; do
     grep -qxF "$line" "$T/.gitignore" || echo "$line" >> "$T/.gitignore"
   done
   echo "  .gitignore: harness runtime files ignored"
