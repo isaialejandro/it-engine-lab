@@ -7,7 +7,7 @@ contributors, and curious users. If you only want to use it, start with the Begi
 ## 1. What the harness is
 
 A Claude Code project (also installable as a plugin) that wraps the model with: a Constitution
-and a thin router (`CLAUDE.md`), 13 role skills loaded on demand, 9 functional sub-agents with
+and a thin router (`CLAUDE.md`), 13 role skills loaded on demand, 10 functional sub-agents with
 fixed models and tool scopes, a 7-phase protocol with evidence-based gates, deterministic hooks
 for guardrails and verification, a routing table for model tiers, state files that survive
 compaction and sessions, and a feedback loop that turns every project into harness patches.
@@ -18,7 +18,7 @@ flowchart TB
   O -->|reads once| C[CLAUDE.md + CONSTITUTION.md]
   O -->|on demand| S[Role skills ×13<br/>process skills ×14]
   O -->|phase files| P[harness/protocol/phases]
-  O -->|dispatch with task, role, tier| A[Sub-agents ×9<br/>planner · critic · researcher · credential-checker<br/>implementer · tester · security-reviewer · doc-writer · retro]
+  O -->|dispatch with task, role, tier| A[Sub-agents ×10<br/>planner · critic · researcher · credential-checker<br/>implementer · tester · evaluator · security-reviewer · doc-writer · retro]
   A -->|summaries only| O
   O <-->|state| ST[(harness/state<br/>PROGRESS · DECISIONS · audit.jsonl)]
   O <-->|artifacts| SP[(harness/specs/projects/slug<br/>spec · plan · tasks · credentials · test-plan · runbook)]
@@ -130,7 +130,7 @@ it-engine-lab/
 │   ├── settings.json          model, effort, permissions (allow/ask/deny), env, hooks (workspace mode)
 │   ├── settings.local.json.example
 │   ├── agents/                planner · critic · researcher · credential-checker · implementer
-│   │                          tester · security-reviewer · doc-writer · retro
+│   │                          tester · evaluator · security-reviewer · doc-writer · retro
 │   ├── skills/                13 role-* skills + protocol · sdd-spec · sdd-plan · sdd-tasks · route
 │   │                          deploy-advisor · stack-advisor · repo-strategy · git-workflow · testing-strategy
 │   │                          credentials · runbook · retro · harness-doctor (with scripts/validate.sh)

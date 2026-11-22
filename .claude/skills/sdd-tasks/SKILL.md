@@ -1,6 +1,6 @@
 ---
 name: sdd-tasks
-description: "Break plan.md into tasks.md — ordered, sized (S/M, L split), dependency-aware tasks with role skill, model tier (routing.yaml), effort, files, done criteria and a verification command, marking parallelizable tasks [P]. Use after planning, when re-planning, or when the user asks for a work breakdown."
+description: "Break plan.md into tasks.md — ordered, sized (S/M, L split), dependency-aware tasks with role skill, model tier (routing.yaml), effort, files and a done/accept/verify contract, marking parallelizable tasks [P]. Use after planning, when re-planning, or when the user asks for a work breakdown."
 argument-hint: <slug>
 ---
 
@@ -22,8 +22,9 @@ Argument: `$ARGUMENTS` (slug).
    standard engineering S/M incl. rollout config → T1; L kept unsplit → T2; mechanical/docs/triage →
    T0; default T1), `size:` (S/M;
    split L), `depends:`, `req:` (FR-n/SC-n), `repo:` (when the plan has several repositories — the cwd
-   for `verify:`), `files:`, `done:` (verifiable), `verify:` (a command). Mark `[P]` only when files are disjoint.
-4. Sanity checks: no task without `verify:`; no L; ids unique and sequential; dependencies form a
+   for `verify:`), `files:`, and the contract: `done:` (what exists), `accept:` (behaviour observable on the
+   running system, or `—`), `verify:` (a command that fails when the work is missing or wrong). Mark `[P]` only when files are disjoint.
+4. Sanity checks: no task without `verify:`; no behaviour-delivering task with `accept: —`; no L; ids unique and sequential; dependencies form a
    DAG; the sum of S/M sizes is plausible for the plan's phases; tier distribution (T2 share
    should be small on routine work — if most tasks are T2, the plan is under-specified).
 5. Apply the Definition of Ready to every task; move anything failing it to *Carried over*

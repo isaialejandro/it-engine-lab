@@ -50,14 +50,15 @@ every scale — a one-line fix, a task from `tasks.md`, or a whole phase — onl
 
 ## Verify
 
-- Run the task's `verify:` command and read the result. Evidence or `UNVERIFIED`.
+- Run the task's `verify:` command and read the result. Evidence or `UNVERIFIED`. A sub-agent's
+  own run does not close its task: the orchestrator re-runs it (the tester from criticality high).
 - Failures: fix within the task (max two attempts at the same tier), then escalate one tier, then
   ask. A failure that reveals a spec/plan error goes back to the phase that owns it.
 - For risky changes ask `critic` for an adversarial look at the diff against the plan.
 
 ## Record
 
-- `PROGRESS.md`: one dated line (task id, result, evidence pointer). Update `next:`.
+- `PROGRESS.md`: one line with date and time (task id, result, evidence pointer). Update `next:`.
 - `DECISIONS.md`: anything a future reader would ask "why?" about.
 - Commit (conventional message) when the check passes; never commit secrets or generated files.
 - Lessons: if something surprised you, note it for `/retro` (a `LESSON:` line in the log).

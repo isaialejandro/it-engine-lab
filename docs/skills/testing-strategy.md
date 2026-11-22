@@ -70,6 +70,7 @@ insists on evidence: a test counts as passed only with its output. It serves Con
 |---|---|
 | `.claude/skills/testing-strategy/SKILL.md` | the procedure, the coverage floors and the evidence rule |
 | `.claude/skills/testing-strategy/references/depth-matrix.md` | the depth grid, quick checks per technology, deep test kinds, pipeline and efficiency checks |
+| `.claude/skills/testing-strategy/references/acceptance-by-surface.md` | how the `evaluator` exercises a running system per surface (UI with the Playwright CLI and Playwright Test, API, stored data, pipeline, IaC, CLI); read on demand, about 1.5K tokens |
 | `harness/specs/TEMPLATE-test-plan.md` | the test plan layout |
 
 ## How to check it works

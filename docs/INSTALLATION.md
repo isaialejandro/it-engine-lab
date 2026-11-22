@@ -93,7 +93,7 @@ it-engine-lab@it-engine-lab-marketplace`.
 > **Technical Stuff:** A plugin can carry skills, helpers and hooks, but Claude Code does not read
 > permission rules or rule files from a plugin — that is why Step 3 exists. `claude plugin details`
 > reports `Agents (0)` for this plugin: it does not count agents declared as `.md` paths in
-> `plugin.json`, which is the only form the manifest accepts. The nine sub-agents do load, namespaced
+> `plugin.json`, which is the only form the manifest accepts. The ten sub-agents do load, namespaced
 > as `it-engine-lab:<name>`. The harness's rules and
 > Constitution are added to the conversation at session start, in three small blocks, because
 > Claude Code limits how much text one hook may add. What travels in the plugin and what does not:

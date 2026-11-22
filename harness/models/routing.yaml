@@ -62,6 +62,7 @@ subagent_defaults:
   credential-checker: { model: sonnet, effort: low }
   implementer: { model: sonnet, effort: medium }
   tester: { model: sonnet, effort: medium }
+  evaluator: { model: sonnet, effort: high }   # dispatch with model: opus for criticality high/critical
   doc-writer: { model: haiku, effort: medium }
   retro: { model: haiku, effort: medium }
 

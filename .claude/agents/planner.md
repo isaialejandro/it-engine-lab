@@ -24,7 +24,10 @@ Working rules
 - Tasks: S ≤ 1h, M ≤ half day, L must be split. Each task has id, role skill, tier (apply
   `harness/models/routing.yaml` rules in order, first match wins), effort, size, dependencies,
   files, `req:` (the FR/NFR it satisfies — the critic maps requirements to tasks with it), `repo:`
-  when the plan has several repositories, done criteria, and a concrete `verify:` command. Mark
+  when the plan has several repositories, and the contract: `done:` (what exists), `accept:` (the
+  behaviour observable on the running system, with an error or edge path where the requirement has
+  one; `—` when nothing is observable) and a concrete `verify:` command that would fail if the
+  work were missing or wrong. Mark
   independent tasks `[P]`. You are the only writer of `plan.md`: paste the rows the advisors returned
   (`deploy-advisor` → §3 "Compute / hosting" and §7; `stack-advisor` → §3; `repo-strategy` → §4).
 - Order tasks: infrastructure → contracts → producers → consumers → dashboards; migrations

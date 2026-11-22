@@ -53,7 +53,7 @@ gate table checks.
 |---|---|
 | Protocol phases | Phase 3 (structuring), gate G3. `sdd-tasks` reads the plan next. |
 | Other skills | `deploy-advisor` (platform and release strategy), `stack-advisor` (stack), `repo-strategy` (repositories), `testing-strategy` (test summary), the role skills named above. |
-| Sub-agents | `planner` (opus, high effort) writes the files for medium criticality and above. `critic` does not run here; it reviews the spec in phase 2. |
+| Sub-agents | `planner` (opus, high effort) writes the files for medium criticality and above. `critic` reviews the spec in phase 2 and, from medium criticality, the task contract at the end of phase 3. |
 | Hooks, rules, templates | `harness/specs/TEMPLATE-plan.md` and `TEMPLATE-decision-record.md`; the path rules in `.claude/rules/specs.md`. |
 
 ## Cost

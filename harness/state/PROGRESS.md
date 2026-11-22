@@ -11,7 +11,8 @@ updated: 2026-10-08
 # Progress
 
 The frontmatter above is read by the hooks (`inject-phase.sh`, `session-context.sh`): keep the
-keys exactly as they are and update `updated` whenever you change it. The log below is append-only.
+keys exactly as they are and update `updated` whenever you change it. The log below is append-only;
+start each line with the date and time (`YYYY-MM-DD HH:MM`) so phase durations can be reported.
 
 ## Log
 

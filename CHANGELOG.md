@@ -4,6 +4,27 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
+## 2.3.0 — 2026-11-22
+
+**Added**
+- `evaluator` sub-agent: uses the running system like a user would (UI, API, data, pipeline, IaC,
+  CLI) and returns `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence; it never fixes.
+- `EVALUATION-RUBRIC.md`: four criteria with hard thresholds by criticality, no averaging.
+- Acceptance contract: each task carries `done:` / `accept:` / `verify:`; from criticality medium
+  the critic agrees it before development.
+- Cost-and-time report in phase 7; the audit log records durations and sub-agent runs.
+
+**Changed**
+- A task closes only after someone other than its implementer re-runs `verify:`.
+- Gate G6 requires every rubric criterion at the quality bar (criticality medium and above).
+- Low criticality: no contract review and no evaluator.
+
+**Security**
+- Hooks confine the evaluator's writes to `acceptance/` and `harness/state/eval/`.
+
+Gates: `validate.sh` 130 pass / 0 fail · `test-hooks.sh` 280 passed · `claude plugin validate`
+clean · eval gate 16 cases at 1.00 with the harness (details in `docs/TESTING.md`).
+
 ## 2.2.0 — 2026-11-03
 
 **Changed**

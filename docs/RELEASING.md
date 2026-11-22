@@ -41,6 +41,11 @@ gitignored (a build output, rebuilt by `docs/build-guide.sh`); it is attached to
 3. **Behavioural gate** — `claude plugin eval . --allow-tools Write Edit -j 4 --threshold 0.8
    --max-cost-usd 15` (the full suite costs about $12 at the runner's default 3 runs per arm; a lower ceiling stops it with partial results); no case below 0.8 and no negative `Δ`. Paste the summary table into the PR.
    Update the baseline table in `docs/TESTING.md` when numbers move.
+   **Re-examine what the harness assumes.** Every component encodes a belief about what the model
+   cannot do alone, and those beliefs go stale. On each release, and whenever the default model
+   changes, read the `Δ` column: a *lift* case that drops to 0.00 means the model now does it
+   unaided — harden the case or propose retiring the component in the retrospective (one
+   component at a time); a *safety floor* case at 0.00 is expected and stays.
 4. **Docs** — `README.md`, `docs/INSTALLATION.md` and `docs/GUIDE.md` mention the current version and
    counts (skills, hooks, tests); `git grep -n "<previous version>"` (e.g. `1\.0\.0`) shows every place to bump — CHANGELOG, CONSTITUTION (versioned separately) and historical test evidence keep the old number on purpose.
 5. **Release branch, PR, tag, back-merge** (GitFlow — `harness/repos/GITFLOW-REFERENCE.md` §4.3;
