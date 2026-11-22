@@ -220,6 +220,20 @@ protect deny "$ROOT/.env.dev"
 protect deny "$ROOT/.envrc"
 protect none "$ROOT/.env.example"
 protect deny "$ROOT/harness/state/.unverified"
+echo "== evaluator write scope (the judge never edits what it judges) =="
+evalw() { # evalw <expected> <agent_type> <file>
+  local exp="$1" ag="$2" f="$3" out dec
+  out="$(printf '{"tool_name":"Write","agent_type":%s,"tool_input":{"file_path":%s}}' "$(printf '%s' "$ag" | jq -Rs .)" "$(printf '%s' "$f" | jq -Rs .)" | bash "$H/protect-files.sh" 2>/dev/null)"
+  if [ -z "$out" ]; then dec=none; else dec="$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null || echo none)"; fi
+  if [ "$dec" = "$exp" ]; then PASS=$((PASS+1)); echo "PASS [$dec] $ag -> $f"; else FAIL=$((FAIL+1)); echo "FAIL expected $exp got $dec: $ag -> $f"; fi
+}
+evalw none evaluator "$ROOT/acceptance/orders.spec.ts"
+evalw none it-engine-lab:evaluator "$ROOT/harness/state/eval/orders.log"
+evalw deny evaluator "$ROOT/app/src/orders.py"
+evalw deny it-engine-lab:evaluator "$ROOT/harness/specs/projects/x/tasks.md"
+evalw deny evaluator "$ROOT/acceptance/../app/main.py"
+evalw deny evaluator "$ROOT/acceptance/.env"
+evalw none implementer "$ROOT/app/src/orders.py"
 protect none "$ROOT/harness/state/PROGRESS.md"
 protect none "$ROOT/src/app.py"
 protect none "$ROOT/.env.example"
@@ -257,6 +271,13 @@ rm -f "$ROOT/harness/state/.unverified"
 date > "$ROOT/harness/state/.unverified"
 printf '{"session_id":"t","tool_name":"Bash","tool_input":{"command":"pytest -q"},"tool_response":{"interrupted":false}}' | bash "$H/audit-log.sh"
 [ ! -s "$ROOT/harness/state/.unverified" ] && { PASS=$((PASS+1)); echo "PASS audit clears flag after a test command"; } || { FAIL=$((FAIL+1)); echo "FAIL audit did not clear flag"; }
+# time accounting: durations for Bash and sub-agent runs land in the audit log (hooks get no cost figure)
+printf '{"session_id":"t","tool_name":"Bash","duration_ms":1500,"tool_input":{"command":"ls"},"tool_response":{"interrupted":false}}' | bash "$H/audit-log.sh"
+tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.event=="bash" and .ms==1500' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit records the Bash duration"; } || { FAIL=$((FAIL+1)); echo "FAIL audit lacks the Bash duration"; }
+printf '{"session_id":"t","tool_name":"Agent","tool_input":{"subagent_type":"evaluator"},"tool_response":{"totalDurationMs":4200,"totalToolUseCount":7}}' | bash "$H/audit-log.sh"
+tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.event=="agent" and .type=="evaluator" and .ms==4200 and .tools==7' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit records a sub-agent run with its duration"; } || { FAIL=$((FAIL+1)); echo "FAIL audit did not record the sub-agent run"; }
+printf '{"session_id":"t","tool_name":"Agent","tool_input":{"subagent_type":"critic"},"tool_response":{}}' | bash "$H/audit-log.sh"
+tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.event=="agent" and .type=="critic" and .ms==null' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit tolerates a sub-agent run without duration fields"; } || { FAIL=$((FAIL+1)); echo "FAIL audit broke on missing duration fields"; }
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q tests/"}}' | bash "$H/filter-test-output.sh" | jq -r '.hookSpecificOutput.updatedInput.command')"
 printf '%s' "$out" | grep -q 'last-test-output.log' && { PASS=$((PASS+1)); echo "PASS test output filter rewrites pytest"; } || { FAIL=$((FAIL+1)); echo "FAIL filter did not rewrite"; }
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q | tail"}}' | bash "$H/filter-test-output.sh")"

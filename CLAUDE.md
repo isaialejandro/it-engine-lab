@@ -65,10 +65,11 @@ Cross-cutting skills: `deploy-advisor`, `stack-advisor`, `repo-strategy`, `git-w
 
 ## Sub-agents (delegate; they return summaries)
 
-`planner` (phases 1/3) · `critic` (phase 2, adversarial review, fresh context) ·
+`planner` (phases 1/3) · `critic` (phases 2, 3 and 6: spec, contract and diff review, fresh context) ·
 `researcher` (docs/stack research) · `credential-checker` (phase 4, read-only validation) ·
 `implementer` (phase 5, one task per dispatch; pass the role skill name and the task block) ·
-`tester` (phase 6) · `security-reviewer` (phase 6/7) · `doc-writer` (phase 7) · `retro`.
+`tester` (phase 6) · `evaluator` (phase 6, uses the running system, never the builder's word) ·
+`security-reviewer` (phase 6/7) · `doc-writer` (phase 7) · `retro`.
 Tell each sub-agent exactly: task, role skill, files/paths, done criteria, output format.
 
 ## Model tiers (`harness/models/routing.yaml`)

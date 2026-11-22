@@ -24,7 +24,11 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
 5. On failure: fix within the same task (max 2 attempts at the same tier, then escalate one tier,
    see `MODEL-ROUTING.md`). If the failure reveals a spec or plan error, stop, record it, and go
    back to phase 1 or 3 for an amendment instead of patching around it.
-6. Run `[P]` tasks in parallel sub-agents only when they touch disjoint files; use
+6. The contract is frozen at G3. During development a task's `done:`, `accept:` and `verify:`
+   change only through an amendment: the reason in `DECISIONS.md`, the new text reviewed by the
+   `critic` in contract-review mode from criticality medium. Weakening a criterion to make a task
+   pass is never a fix.
+7. Run `[P]` tasks in parallel sub-agents only when they touch disjoint files; use
    `isolation: worktree` for risky refactors.
 
 ## Sub-projects and repositories

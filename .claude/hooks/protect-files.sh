@@ -2,6 +2,7 @@
 # IT Engine Lab — PreToolUse(Edit|Write|MultiEdit|NotebookEdit) file protection (Constitution Art. IV, IX).
 # deny: secrets, key material, state files, generated lockfiles, VCS internals.
 # ask : Constitution, settings, hooks, policy files and the lessons log (changes to the harness itself).
+# deny: any write by the `evaluator` sub-agent outside acceptance/ and harness/state/eval/.
 # Permission rules cover Read/Edit paths; this hook also covers Write, which path rules do not consult.
 set -u
 # shellcheck source=lib.sh
@@ -43,6 +44,18 @@ case "$LOWER" in
     hk_pretool_decision deny "'$FILE' looks like secret material. Secrets never live in files the agent writes."; exit 0 ;;
   */harness/state/.unverified|*/harness/state/audit.jsonl|*/harness/state/last-test-output.log)
     hk_pretool_decision deny "'$FILE' is hook-owned state (verification flag / audit log); it is cleared by running a real check, not by editing."; exit 0 ;;
+esac
+
+# ---- evaluator: writes only its own checks and evidence -----------------------------------------
+# Plugin sub-agents cannot carry their own hooks or permission mode, so the rule lives here: the
+# hook input names the sub-agent (agent_type), and the judge never edits what it judges.
+AGENT="$(hk_lower "$(hk_json_get "$INPUT" .agent_type)")"
+case "$AGENT" in
+  evaluator|*:evaluator)
+    case "$LOWER" in
+      */acceptance/*|*/harness/state/eval/*|"$(hk_lower "$HK_STATE")"/eval/*) ;;
+      *) hk_pretool_decision deny "The evaluator writes only under acceptance/ (repeatable checks) and harness/state/eval/ (evidence). '$FILE' is product or contract material: report the defect instead of changing it."; exit 0 ;;
+    esac ;;
 esac
 
 # ---- ask (harness governance files) ------------------------------------------------------------

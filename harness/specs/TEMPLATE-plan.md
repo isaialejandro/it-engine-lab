@@ -51,6 +51,18 @@ Push policy: commits are local until the user confirms pushes (critical action).
 
 Quick / unit / deep per component; coverage threshold for core modules: NN %.
 
+**Quality bar** (from `harness/guardrails/EVALUATION-RUBRIC.md`, by the spec's criticality; it can
+be raised here, never lowered):
+
+| Criterion | Required verdict | Evaluated |
+|---|---|---|
+| 1 Requirement coverage | PASS | end of phase 6 / each milestone |
+| 2 Functionality under use | PASS | |
+| 3 Experience or operability | PASS, or low-severity defects deferred (medium only) | |
+| 4 Code quality | PASS, or low-severity defects deferred (medium only) | |
+
+How the system is started for evaluation: `<command>` · surfaces: ui / api / data / pipeline / iac / cli.
+
 ## 7. Operations
 
 Deployment per component (summary of `deployment.md` §1 from `deploy-advisor`, imported by the planner), monitoring/alerts,

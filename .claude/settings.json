@@ -89,6 +89,8 @@
       "Bash(npm run *)",
       "Bash(npx tsc *)",
       "Bash(npx eslint *)",
+      "Bash(npx playwright test *)",
+      "Bash(npx playwright cli *)",
       "Bash(npx prettier --check *)",
       "Bash(go build *)",
       "Bash(go test *)",
@@ -512,7 +514,7 @@
         ]
       },
       {
-        "matcher": "Bash",
+        "matcher": "Bash|Agent|Task",
         "hooks": [
           {
             "type": "command",

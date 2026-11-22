@@ -32,6 +32,7 @@ CLAUDE.local.md
 harness/state/audit.jsonl
 harness/state/last-test-output.log
 harness/state/compact-snapshot.md
+harness/state/eval/
 harness/state/.unverified
 harness/state/*.tmp
 harness/state/*.lock

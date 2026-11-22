@@ -20,6 +20,19 @@ Slug: `<slug>` · Phase 6 · Depth matrix from `testing-strategy` (criticality �
 | 7 | release | deep | staging: deploy with the production strategy, trigger an abort | traffic back on the old version within the target | | |
 | 8 | release | deep | staging: rollback drill (`deployment.md` §8) | service restored within the target, timestamps recorded | | |
 
+## Acceptance evaluation (criticality medium and above — `evaluator`, on the running system)
+
+Evaluated: commit `<sha>` · started with `<command>` · scripts: `acceptance/` · logs: `harness/state/eval/`
+
+| # | Criterion | Bar (`plan.md` §6) | Verdict | Checks run | Evidence |
+|---|---|---|---|---|---|
+| 1 | Requirement coverage | PASS | | | |
+| 2 | Functionality under use | PASS | | | |
+| 3 | Experience or operability | | | | |
+| 4 | Code quality | | | | |
+
+Defects go to *Findings and fixes* with the criterion number; each is re-checked by the evaluator.
+
 ## Findings and fixes
 
 | # | Severity | Finding | Fix task | Re-check result |

@@ -1,22 +1,39 @@
 #!/usr/bin/env bash
-# IT Engine Lab — PostToolUse(Bash): append a compact JSONL audit record (gitignored) and clear the
+# IT Engine Lab — PostToolUse(Bash|Agent): append a compact JSONL audit record (gitignored) and clear the
 # "unverified" flag when a verification command (tests, build, lint, plan, dry-run) has just run.
+# Records durations (Bash: duration_ms; sub-agent runs: totalDurationMs, tool count) so the final
+# report can account for time per sub-agent. Claude Code exposes no cost figure to hooks.
 # Zero context cost: the hook prints nothing.
 set -u
 # shellcheck source=lib.sh
 . "$(dirname "$0")/lib.sh"
 
 INPUT="$(cat)"
+hk_num() { case "$1" in ''|*[!0-9]*) printf 'null' ;; *) printf '%s' "$1" ;; esac; }
+AUDIT_ON="${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}"
+TOOL="$(hk_json_get "$INPUT" .tool_name)"
+if [ "$TOOL" = "Agent" ] || [ "$TOOL" = "Task" ]; then
+  if [ "$AUDIT_ON" = "1" ]; then
+    hk_ensure_state
+    printf '{"ts":"%s","event":"agent","session":%s,"type":%s,"ms":%s,"tools":%s}\n' \
+      "$(hk_now)" "$(hk_json_escape "$(hk_json_get "$INPUT" .session_id)")" \
+      "$(hk_json_escape "$(hk_json_get "$INPUT" .tool_input.subagent_type)")" \
+      "$(hk_num "$(hk_json_get "$INPUT" .tool_response.totalDurationMs)")" \
+      "$(hk_num "$(hk_json_get "$INPUT" .tool_response.totalToolUseCount)")" >> "$HK_AUDIT" 2>/dev/null
+  fi
+  exit 0
+fi
 CMD="$(hk_json_get "$INPUT" .tool_input.command)"
 [ -n "$CMD" ] || exit 0
 ONE_LINE="$(printf '%s' "$CMD" | tr '\n' ' ')"
 
-if [ "${IT_ENGINE_LAB_AUDIT:-${IT_HARNESS_AUDIT:-1}}" = "1" ]; then
+if [ "$AUDIT_ON" = "1" ]; then
   hk_ensure_state
   INTERRUPTED="$(hk_json_get "$INPUT" .tool_response.interrupted)"
-  printf '{"ts":"%s","event":"bash","session":%s,"cmd":%s,"interrupted":%s}\n' \
+  printf '{"ts":"%s","event":"bash","session":%s,"cmd":%s,"interrupted":%s,"ms":%s}\n' \
     "$(hk_now)" "$(hk_json_escape "$(hk_json_get "$INPUT" .session_id)")" \
-    "$(hk_json_escape "${ONE_LINE:0:300}")" "${INTERRUPTED:-false}" >> "$HK_AUDIT" 2>/dev/null
+    "$(hk_json_escape "${ONE_LINE:0:300}")" "${INTERRUPTED:-false}" \
+    "$(hk_num "$(hk_json_get "$INPUT" .duration_ms)")" >> "$HK_AUDIT" 2>/dev/null
 fi
 
 # Verification commands clear the flag set by post-edit-check.sh. The Stop gate then lets the turn end.

@@ -15,7 +15,9 @@ Procedure (see `FEEDBACK-LOOP.md` and `RETRO-TEMPLATE.md` at the absolute harnes
 orchestrator passes; in plugin mode they live in the plugin directory, only `LESSONS.md` is in the project)
 1. Read `harness/state/PROGRESS.md`, `harness/state/DECISIONS.md`, the project's `test-plan.md`
    and `tasks.md`, and summarize `harness/state/audit.jsonl` with `jq`/`grep` (guard decisions:
-   `"event":"guard"`; escalations and re-runs from the log). Use the user corrections the
+   `"event":"guard"`; time per sub-agent: `"event":"agent"` records, `ms` by `type`; escalations and
+   re-runs from the log). Compare what the `evaluator` found with what it cost: defects no test
+   caught justify its row in `EVALUATION-RUBRIC.md`; none across projects is a proposal to lower it. Use the user corrections the
    orchestrator passes you as the highest-value input.
 2. Fill `RETRO-TEMPLATE.md` (harness-root path passed by the orchestrator) in memory and answer the six questions briefly.
 3. Append the entry to `harness/feedback/LESSONS.md` in the required format (append only; the

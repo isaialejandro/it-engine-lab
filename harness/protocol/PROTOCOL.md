@@ -10,10 +10,10 @@ prompt and after compaction, so the protocol survives long sessions and context 
 |---|---|---|---|---|
 | 1 | Framing | `spec.md` | G1 `spec.md` complete, no `[NEEDS CLARIFICATION]`, scope confirmed | user |
 | 2 | Validation | critic report appended to `spec.md` | G2 critic PASS / PASS WITH RISKS appended to the spec, risks accepted or mitigated | critic → user |
-| 3 | Structuring | `deployment.md` (when deployable), `plan.md`, `tasks.md` (ordered, sized, tiered) | G3 plan gates ticked or justified, `tasks.md` with tiers and verify commands, accepted (or default stated) | user (default after statement) |
+| 3 | Structuring | `deployment.md` (when deployable), `plan.md`, `tasks.md` (ordered, sized, tiered) | G3 plan gates ticked or justified, `tasks.md` with tiers and contracts, contract review AGREED (medium+), quality bar stated, accepted (or default stated) | critic → user (default after statement) |
 | 4 | Credentials | `credentials.md` (names, scopes, validation status) | G4 every connection green, or deferred with the blocked tasks marked | credential-checker |
-| 5 | Development | code, commits, `PROGRESS.md` log | G5 all tasks `[x]` with evidence, tree clean, pushes only under the plan's push rule, log updated | orchestrator |
-| 6 | Test & validation | `test-plan.md` results, review findings fixed | G6 every test-plan row resulted, required checks green, coverage at the plan's threshold, no open critical/high findings | tester + critic/security-reviewer |
+| 5 | Development | code, commits, `PROGRESS.md` log | G5 all tasks `[x]` with a `verify:` run read by someone other than the implementer, tree clean, pushes only under the plan's push rule, log updated | orchestrator |
+| 6 | Test & validation | `test-plan.md` results, review findings fixed | G6 every test-plan row resulted, required checks green, coverage at the plan's threshold, no open critical/high findings, rubric criteria at the quality bar (medium+) | tester + evaluator + critic/security-reviewer |
 | 7 | Finalization | docs, `runbook.md`, release, `LESSONS.md` entry | G7 docs and runbook from evidence, release artifacts, dated `LESSONS.md` entry, hand-over acknowledged | user |
 
 Phase files: `phases/01-framing.md` … `phases/07-finalization.md`. Read **only** the current
