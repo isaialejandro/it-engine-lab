@@ -14,9 +14,11 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
    parameter; the sub-agent's frontmatter default applies otherwise). With several repositories,
    state the task's `repo:` as the working directory. Ask for the output format: files changed · commands run with results ·
    open questions · evidence for done criteria.
-3. Read the summary. If the done criteria have evidence, run (or have `tester` run) the task's
-   verification command yourself when it is cheap; otherwise trust the sub-agent's evidence but
-   spot-check one claim (Art. I).
+3. Read the summary. The implementer never signs off on its own task: re-run the task's
+   `verify:` command yourself and read the output (criticality low and medium), or dispatch
+   `tester` to re-run it (high and critical). When the command cannot run here (no cluster, no
+   credentials), the task stays `[~]` with the reason, or is closed as *unverified* in
+   *Carried over* — never `[x]` on the sub-agent's word alone (Art. I, V).
 4. Commit with a conventional message (`git-workflow` skill). Mark `- [x]`, append a one-line log
    to `PROGRESS.md`. Record non-obvious choices in `DECISIONS.md`.
 5. On failure: fix within the same task (max 2 attempts at the same tier, then escalate one tier,
@@ -35,6 +37,6 @@ its own `CLAUDE.md` pointer (`templates/project-scaffold/`) so nested context lo
 
 ## Gate G5
 
-- All tasks `- [x]` with evidence, working tree clean, commits pushed only if the user confirmed
+- All tasks `- [x]` with a `verify:` run that someone other than the implementer read, working tree clean, commits pushed only if the user confirmed
   the push rule in `plan.md`, `PROGRESS.md` updated. Anything not done is listed under *Carried
   over* with the reason.

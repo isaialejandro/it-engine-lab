@@ -23,18 +23,29 @@ Goal: `plan.md` (architecture, stack, repositories, environments, phases) and `t
    tracking*.
 4. Check `tasks.md`: each task has an id, a role skill, a model tier (T0–T3 from
    `harness/models/routing.yaml`), an effort hint, a size (S ≤ 1h, M ≤ half day, L = split it),
-   dependencies, done criteria, a verification command and, with several repositories, the
+   dependencies, the contract (`done:`, `accept:`, `verify:`) and, with several repositories, the
    `repo:` it runs in. No L tasks (split them).
    Independent tasks are marked `[P]` (parallelizable).
-5. Decide repository layout (single repo, split IaC / app / architecture, or existing repos) and
+5. **Contract review** (criticality medium and above; skip for low and say so). Before any code
+   exists, the side that will judge the work agrees on what "done" means. Dispatch `critic` in
+   *contract review* mode with `spec.md` and `tasks.md` only — not your reasoning. It answers, per
+   requirement and per task: is every FR/SC covered by an `accept:` line; can each `verify:`
+   command fail (which input or missing piece makes it fail); does the criterion test the
+   behaviour or only that code exists. Apply its changes to `tasks.md` and repeat once if the
+   verdict is CHANGES REQUIRED; a second CHANGES REQUIRED goes to the user with the open items.
+   High and critical: repeat this review at each milestone in `plan.md` §5 when the tasks for the
+   next milestone are refined; critical: show the agreed contract to the user at G3.
+6. Decide repository layout (single repo, split IaC / app / architecture, or existing repos) and
    the git model (`harness/repos/GIT-WORKFLOW.md`). Record it in `plan.md`.
-6. Present the plan summary and the first 5 tasks; ask for G3 confirmation. If the user does not
+7. Present the plan summary and the first 5 tasks; ask for G3 confirmation. If the user does not
    answer, state the default (proceed with the plan as written) and continue.
 
 ## Gate G3
 
 - `plan.md` and `tasks.md` exist, constitution gates are ticked or justified, every task has a
-  tier and a verification command, and the user confirmed or the default was stated.
+  tier and its contract, the contract review returned AGREED (criticality medium and above; the
+  verdict is quoted in `PROGRESS.md`), `plan.md` §6 states the quality bar, and the user
+  confirmed or the default was stated.
 
 ## Model routing in this phase
 
