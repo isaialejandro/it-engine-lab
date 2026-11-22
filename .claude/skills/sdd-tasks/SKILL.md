@@ -1,6 +1,6 @@
 ---
 name: sdd-tasks
-description: "Break plan.md into tasks.md — ordered, sized (S/M, L split), dependency-aware tasks with role skill, model tier (routing.yaml), effort, files, done criteria and a verification command, marking parallelizable tasks [P]. Use after planning, when re-planning, or when the user asks for a work breakdown."
+description: "Break plan.md into tasks.md — ordered, sized (S/M, L split), dependency-aware tasks with role skill, model tier (routing.yaml), effort, files and a done/accept/verify contract, marking parallelizable tasks [P]. Use after planning, when re-planning, or when the user asks for a work breakdown."
 argument-hint: <slug>
 ---
 

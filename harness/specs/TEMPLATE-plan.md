@@ -61,6 +61,9 @@ be raised here, never lowered):
 | 3 Experience or operability | PASS, or low-severity defects deferred (medium only) | |
 | 4 Code quality | PASS, or low-severity defects deferred (medium only) | |
 
+`UNKNOWN`: at medium, allowed only when listed under *Not run* with the risk accepted; above medium it
+blocks. Criticality low: write `not evaluated (low)` and delete the table.
+
 How the system is started for evaluation: `<command>` · surfaces: ui / api / data / pipeline / iac / cli.
 
 ## 7. Operations

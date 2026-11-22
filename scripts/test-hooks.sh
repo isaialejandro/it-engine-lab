@@ -234,6 +234,36 @@ evalw deny it-engine-lab:evaluator "$ROOT/harness/specs/projects/x/tasks.md"
 evalw deny evaluator "$ROOT/acceptance/../app/main.py"
 evalw deny evaluator "$ROOT/acceptance/.env"
 evalw none implementer "$ROOT/app/src/orders.py"
+evalw deny evaluator "$ROOT/src/acceptance/handlers.py"
+evalw deny evaluator "$ROOT/tests/acceptance/test_builder.py"
+evalw deny evaluator "$ROOT/harness/specs/projects/acceptance/tasks.md"
+evalw deny evaluator "/etc/acceptance/x"
+evalw none evaluator "$ROOT/workspace/shop-app/acceptance/cart.spec.ts"
+evalw deny evaluator "$ROOT/workspace/shop-app/src/acceptance/cart.ts"
+mkdir -p "$ROOT/acceptance" && ln -sf ../README.md "$ROOT/acceptance/link.md"
+evalw deny evaluator "$ROOT/acceptance/link.md"
+rm -rf "$ROOT/acceptance"
+evalg() { # evalg <expected> <agent_type> <command>
+  local exp="$1" ag="$2" cmd="$3" out dec
+  out="$(printf '{"session_id":"t","cwd":"%s","agent_type":%s,"hook_event_name":"PreToolUse","tool_name":"Bash","tool_input":{"command":%s}}' "$ROOT" "$(printf '%s' "$ag" | jq -Rs .)" "$(printf '%s' "$cmd" | jq -Rs .)" | bash "$H/guard-critical.sh" 2>/dev/null)"
+  if [ -z "$out" ]; then dec=none; else dec="$(printf '%s' "$out" | jq -r '.hookSpecificOutput.permissionDecision // "none"' 2>/dev/null || echo none)"; fi
+  if [ "$dec" = "$exp" ]; then PASS=$((PASS+1)); echo "PASS [$dec] $ag \$ $cmd"; else FAIL=$((FAIL+1)); echo "FAIL expected $exp got $dec: $ag \$ $cmd"; fi
+}
+evalg deny evaluator "sed -i 's/a/b/' app/server.js"
+evalg deny it-engine-lab:evaluator 'git checkout -- app/server.js'
+evalg deny evaluator 'cd app && git apply ../fix.patch'
+evalg deny evaluator 'echo fixed > app/server.js'
+evalg deny evaluator 'cat acceptance/a.js | tee app/b.js'
+evalg deny evaluator 'cp acceptance/a.js app/server.js'
+evalg deny evaluator 'rm app/tests/api.test.js'
+evalg deny evaluator 'echo x >> src/acceptance/handlers.py'
+evalg none evaluator 'node acceptance/api.check.js > harness/state/eval/api.log 2>&1'
+evalg none evaluator 'npx playwright test acceptance/ --reporter=line'
+evalg none evaluator 'git status --porcelain && git diff --stat'
+evalg none evaluator 'grep -c "=> ok > done" harness/state/eval/api.log'
+evalg none evaluator 'mkdir -p acceptance harness/state/eval && rm harness/state/eval/tmp.png'
+evalg none evaluator 'PORT=4173 node app/server.js > /tmp/server.log 2>&1 &'
+evalg none implementer "sed -i 's/a/b/' app/server.js"
 protect none "$ROOT/harness/state/PROGRESS.md"
 protect none "$ROOT/src/app.py"
 protect none "$ROOT/.env.example"
@@ -278,6 +308,12 @@ printf '{"session_id":"t","tool_name":"Agent","tool_input":{"subagent_type":"eva
 tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.event=="agent" and .type=="evaluator" and .ms==4200 and .tools==7' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit records a sub-agent run with its duration"; } || { FAIL=$((FAIL+1)); echo "FAIL audit did not record the sub-agent run"; }
 printf '{"session_id":"t","tool_name":"Agent","tool_input":{"subagent_type":"critic"},"tool_response":{}}' | bash "$H/audit-log.sh"
 tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.event=="agent" and .type=="critic" and .ms==null' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit tolerates a sub-agent run without duration fields"; } || { FAIL=$((FAIL+1)); echo "FAIL audit broke on missing duration fields"; }
+printf '{"session_id":"t","tool_name":"Agent","tool_input":{"subagent_type":"it-engine-lab:evaluator"},"tool_response":{"totalDurationMs":10}}' | bash "$H/audit-log.sh"
+tail -1 "$ROOT/harness/state/audit.jsonl" | jq -e '.type=="evaluator"' >/dev/null 2>&1 && { PASS=$((PASS+1)); echo "PASS audit groups a namespaced sub-agent under its bare name"; } || { FAIL=$((FAIL+1)); echo "FAIL audit kept the plugin prefix in the sub-agent type"; }
+date > "$ROOT/harness/state/.unverified"
+printf '{"session_id":"t","tool_name":"Bash","tool_input":{"command":"npx playwright cli open http://localhost:4173"},"tool_response":{"interrupted":false}}' | bash "$H/audit-log.sh"
+[ -s "$ROOT/harness/state/.unverified" ] && { PASS=$((PASS+1)); echo "PASS exploring with the Playwright CLI is not a verification run"; } || { FAIL=$((FAIL+1)); echo "FAIL playwright cli cleared the unverified flag"; }
+rm -f "$ROOT/harness/state/.unverified"
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q tests/"}}' | bash "$H/filter-test-output.sh" | jq -r '.hookSpecificOutput.updatedInput.command')"
 printf '%s' "$out" | grep -q 'last-test-output.log' && { PASS=$((PASS+1)); echo "PASS test output filter rewrites pytest"; } || { FAIL=$((FAIL+1)); echo "FAIL filter did not rewrite"; }
 out="$(printf '{"tool_name":"Bash","tool_input":{"command":"pytest -q | tail"}}' | bash "$H/filter-test-output.sh")"

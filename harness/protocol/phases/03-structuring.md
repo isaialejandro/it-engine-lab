@@ -43,9 +43,10 @@ Goal: `plan.md` (architecture, stack, repositories, environments, phases) and `t
 ## Gate G3
 
 - `plan.md` and `tasks.md` exist, constitution gates are ticked or justified, every task has a
-  tier and its contract, the contract review returned AGREED (criticality medium and above; the
-  verdict is quoted in `PROGRESS.md`), `plan.md` §6 states the quality bar, and the user
-  confirmed or the default was stated.
+  tier and its contract, and the user confirmed or the default was stated. From criticality
+  medium: the contract review returned AGREED, or the user accepted its open items (verdict
+  quoted in `PROGRESS.md`, accepted items in `DECISIONS.md`), and `plan.md` §6 states the quality
+  bar.
 
 ## Model routing in this phase
 

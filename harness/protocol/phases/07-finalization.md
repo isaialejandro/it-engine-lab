@@ -21,7 +21,8 @@ the next project (Constitution Art. IX).
    feature flags documented, cost estimate vs. actual noted.
 6. **Cost and time report** — append to `PROGRESS.md` under *Cost and time*: wall time per phase
    (first to last dated log line of each phase), time and runs per sub-agent (sum `ms` of the
-   `"event":"agent"` records in `harness/state/audit.jsonl`, grouped by `type`), rework (fix
+   `"event":"agent"` records in `harness/state/audit.jsonl`, grouped by `type`; a run with `ms: null` — background runs carry no duration — counts as a run
+   with time `not available`), rework (fix
    tasks, escalations, evaluator re-runs), and the session totals the user reads from `/usage`
    (total cost, API and wall duration). Hooks receive no cost figure, `/usage` is an estimate
    that resets on `/clear`, and a project that spans sessions adds them up: write the numbers

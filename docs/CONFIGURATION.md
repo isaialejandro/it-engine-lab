@@ -56,7 +56,7 @@ tells the hooks and the doctor an install is embedded.
 | `PreToolUse` Bash | `filter-test-output.sh` | rewrites test runners: full log to file, failures + tail to context |
 | `PreToolUse` Edit/Write | `protect-files.sh` | deny secrets/state/lockfiles/VCS; ask on governance files |
 | `PostToolUse` Edit/Write | `post-edit-check.sh` | syntax/lint on the edited file (errors only); sets the unverified flag |
-| `PostToolUse` Bash | `audit-log.sh` | appends `audit.jsonl`; clears the flag after a verification command |
+| `PostToolUse` Bash, Agent | `audit-log.sh` | appends `audit.jsonl` (commands, durations, sub-agent runs); clears the flag after a verification command |
 | `PreCompact` | `pre-compact.sh` | snapshot of phase/branch/modified files for re-injection |
 | `Stop` | `stop-gate.sh` | blocks once when edits were not verified |
 

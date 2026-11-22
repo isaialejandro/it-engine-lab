@@ -7,7 +7,7 @@ compound commands, inline secrets). Deny > ask > allow, across all settings scop
 | Action class | Examples | Decision | Enforced by |
 |---|---|---|---|
 | Read project files | `Read`, `Grep`, `Glob` | allow | settings |
-| Evaluator writes | the `evaluator` sub-agent writing anywhere but `acceptance/` or `harness/state/eval/` | deny | `protect-files.sh` (reads `agent_type`) |
+| Evaluator writes | the `evaluator` sub-agent writing anywhere but `acceptance/` or `harness/state/eval/` at the project root — Write tool, in-place editors, redirections, `tee`, `cp`/`mv`/`rm`, repository mutations | deny | `protect-files.sh` and `guard-critical.sh` (read `agent_type`); not a sandbox — phase 6 checks `git status` after each evaluation |
 | Read secret material | `.env`, `*.pem`, `*.key`, tfstate, kubeconfig, `~/.aws/credentials`, `cat .env` | deny | settings deny rules + `guard-critical.sh` |
 | Edit project source/docs | `Edit`, `Write` in the working directory | allow (acceptEdits) | settings |
 | Edit secrets, lockfiles, state, VCS internals | `.env`, `package-lock.json`, `terraform.tfstate`, `.git/*` | deny | settings + `protect-files.sh` |

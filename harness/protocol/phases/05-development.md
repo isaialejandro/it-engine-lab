@@ -15,7 +15,8 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
    state the task's `repo:` as the working directory. Ask for the output format: files changed · commands run with results ·
    open questions · evidence for done criteria.
 3. Read the summary. The implementer never signs off on its own task: re-run the task's
-   `verify:` command yourself and read the output (criticality low and medium), or dispatch
+   `verify:` command yourself and read the output (criticality low and medium — at low, when it cannot run cheaply, spot-check one claim instead
+   and say so), or dispatch
    `tester` to re-run it (high and critical). When the command cannot run here (no cluster, no
    credentials), the task stays `[~]` with the reason, or is closed as *unverified* in
    *Carried over* — never `[x]` on the sub-agent's word alone (Art. I, V).
@@ -28,7 +29,10 @@ the source of truth and the environment always mergeable (Constitution Art. VII)
    change only through an amendment: the reason in `DECISIONS.md`, the new text reviewed by the
    `critic` in contract-review mode from criticality medium. Weakening a criterion to make a task
    pass is never a fix.
-7. Run `[P]` tasks in parallel sub-agents only when they touch disjoint files; use
+7. Milestones (criticality high and critical): when the tasks of a milestone in `plan.md` §5 are
+   `[x]`, run the acceptance evaluation of phase 6 (step 5) on what it delivered and fix what is
+   below the quality bar before starting the next milestone.
+8. Run `[P]` tasks in parallel sub-agents only when they touch disjoint files; use
    `isolation: worktree` for risky refactors.
 
 ## Sub-projects and repositories

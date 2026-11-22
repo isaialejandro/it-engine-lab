@@ -30,7 +30,7 @@ screenshot path) and, for a `FAIL`, the smallest reproduction.
 | 1 | **Requirement coverage** | Does every FR/SC in `spec.md` work end to end on the running system — no stubs, no placeholder data, no feature that only renders? | one check per `accept:` line, traced to its `req:` |
 | 2 | **Functionality under use** | Does it hold when used the way a real user, client or operator would — wrong input, empty state, repeat, the path after the happy path? | at least one error or edge probe per `accept:` line; the stored state after each action |
 | 3 | **Experience or operability** | With a UI: can a user complete each flow without guessing (states, labels, feedback, consistency, keyboard path)? Without a UI: can an operator run it (health signal, logs that explain a failure, rollback that works, a second run that does not duplicate, runbook that matches reality)? | walkthrough of each flow, or the runbook executed as written |
-| 4 | **Code quality** | Would a maintainer accept this diff — conventions of the repository followed, no dead code or debug leftovers, errors handled where they occur, tests that would fail if the behaviour broke? | reading the diff against the path-scoped rules; one test mutated or reasoned to confirm it can fail |
+| 4 | **Code quality** | Would a maintainer accept this diff — conventions of the repository followed, no dead code or debug leftovers, errors handled where they occur, tests that would fail if the behaviour broke? | reading the diff against the path-scoped rules; one of the builder's tests reasoned through (or copied under `acceptance/` and broken there) to confirm it can fail |
 
 Criteria 1–3 are judged on the running system. Criterion 4 is the only one judged by reading.
 
@@ -42,7 +42,7 @@ is set once in `plan.md` §6 from the project's criticality and can only be rais
 | Criticality | Evaluation | Bar |
 |---|---|---|
 | low | none — gate G6 as before | — |
-| medium | one pass at the end of phase 6 | 1 and 2 `PASS`. 3 and 4 may carry low-severity defects deferred with the user's agreement. `UNKNOWN` allowed only when listed under *Not run* with the risk accepted |
+| medium | one pass at the end of phase 6 | 1 and 2 `PASS`. 3 and 4: `PASS`, or a `FAIL` made only of low-severity defects the user agrees to defer. `UNKNOWN` allowed only when listed under *Not run* with the risk accepted |
 | high | at each milestone and at the end | all four `PASS`. `UNKNOWN` blocks |
 | critical | at each milestone and at the end | all four `PASS`. `UNKNOWN` blocks. The user reads the evaluation report before G6 |
 

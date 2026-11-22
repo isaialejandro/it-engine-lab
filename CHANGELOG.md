@@ -9,7 +9,7 @@ plugin id, the marketplace id or the command prefix.
 **Added**
 - `evaluator` sub-agent: exercises the running system from outside (UI with the Playwright CLI and
   Playwright Test, API, stored data, pipeline, IaC, CLI) against the contract and returns
-  `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence. It never fixes; a hook denies any write
+  `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence. It never fixes; hooks deny its writes
   outside `acceptance/` and `harness/state/eval/`.
 - `harness/guardrails/EVALUATION-RUBRIC.md`: four criteria, hard thresholds by criticality (no
   averaging), calibration examples.
@@ -22,7 +22,8 @@ plugin id, the marketplace id or the command prefix.
 - Phase 5: the implementer no longer signs off its own task; `verify:` is re-run by the
   orchestrator (low/medium) or the tester (high/critical).
 - Gate G6 also requires every rubric criterion at the quality bar set in `plan.md` §6.
-- Nothing changes for low-criticality projects.
+- Low criticality: no contract review and no evaluator; tasks still carry `accept:` and their
+  `verify:` is re-run before they close.
 
 ## 2.2.0 — 2026-11-03
 

@@ -49,13 +49,21 @@ esac
 # ---- evaluator: writes only its own checks and evidence -----------------------------------------
 # Plugin sub-agents cannot carry their own hooks or permission mode, so the rule lives here: the
 # hook input names the sub-agent (agent_type), and the judge never edits what it judges.
+# The scope is anchored at the project root (or one repository under workspace/): a directory that
+# merely happens to be called "acceptance" inside product code is not the evaluator's.
 AGENT="$(hk_lower "$(hk_json_get "$INPUT" .agent_type)")"
 case "$AGENT" in
   evaluator|*:evaluator)
-    case "$LOWER" in
-      */acceptance/*|*/harness/state/eval/*|"$(hk_lower "$HK_STATE")"/eval/*) ;;
-      *) hk_pretool_decision deny "The evaluator writes only under acceptance/ (repeatable checks) and harness/state/eval/ (evidence). '$FILE' is product or contract material: report the defect instead of changing it."; exit 0 ;;
-    esac ;;
+    EV_REL="${LOWER#"$(hk_lower "$HK_ROOT")"/}"; EV_OK=no
+    case "$EV_REL" in
+      acceptance/*|harness/state/eval/*) EV_OK=yes ;;
+      workspace/*) _r="${EV_REL#workspace/}"; _r="${_r#*/}"; case "$_r" in acceptance/*) EV_OK=yes ;; esac ;;
+    esac
+    case "$LOWER" in "$(hk_lower "$HK_STATE")"/eval/*) EV_OK=yes ;; esac
+    [ -L "$FILE" ] && EV_OK=no     # a link inside acceptance/ must not reach a product file
+    if [ "$EV_OK" != yes ]; then
+      hk_pretool_decision deny "The evaluator writes only under acceptance/ (repeatable checks) and harness/state/eval/ (evidence) at the project root. '$FILE' is product or contract material: report the defect instead of changing it."; exit 0
+    fi ;;
 esac
 
 # ---- ask (harness governance files) ------------------------------------------------------------

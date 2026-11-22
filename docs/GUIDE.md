@@ -400,7 +400,7 @@ conversation stays clean:
 | credential-checker | tests access with read-only commands; never sees or stores secret values |
 | implementer | builds one task and returns the evidence |
 | tester | writes and runs tests |
-| evaluator | uses the running system like a user would and grades it; never fixes what it finds, and can write only its own checks |
+| evaluator | uses the running system like a user would and grades it; never fixes what it finds; hooks keep its writes to its own checks and evidence, and the harness checks afterwards that nothing else changed |
 | security-reviewer | scans and reviews before anything reaches production |
 | doc-writer | writes documentation from what actually happened |
 | retro | runs the retrospective |
@@ -461,7 +461,7 @@ money.
 
 > **Technical Stuff:** These decisions are made by small scripts called hooks that Claude Code runs
 > before and after each action. They are deterministic — the same input always gives the same
-> answer — and they are tested: 256 automatic checks run before every release.
+> answer — and they are tested: 280 automatic checks run before every release.
 
 ---
 

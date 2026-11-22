@@ -13,7 +13,7 @@ with no output, a cloud limit quoted from memory.
 | Unverifiable statements carry the literal label `UNVERIFIED` | `CLAUDE.md`, sub-agent prompts |
 | Facts about the world as it is now (versions, prices, limits, service availability, API shapes) are looked up, not recalled | `researcher` sub-agent, `WebFetch` allowlist of official docs |
 | Verification before done, with the output read | `stop-gate.sh`, `post-edit-check.sh`, phase 6 |
-| Independent review in a fresh context | `critic` sub-agent (phase 2 and 6) |
+| Independent review in a fresh context | `critic` sub-agent (phases 2, 3 and 6); `evaluator` on the running system (phase 6) |
 | State on disk, not in memory | `PROGRESS.md`, `DECISIONS.md`, `tasks.md` |
 | Instructions that must hold every time are hooks, not prose | `.claude/settings.json` hooks |
 

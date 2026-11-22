@@ -88,8 +88,9 @@ it is rejected or quarantined, not silently dropped.
 
 ## Infrastructure as code
 
-`plan` against the target environment and read the resource changes against the contract; in an
-ephemeral or dev environment apply, then probe from outside: the endpoint answers, the port that
+`plan` against the target environment and read the resource changes against the contract. Apply
+only when the dispatch names an ephemeral or dev environment the orchestrator already confirmed;
+otherwise stop at the plan and report the apply as OPEN. After an apply, probe from outside: the endpoint answers, the port that
 must be closed refuses, the role that must be denied gets `AccessDenied`. Destroy what you
 created. Applying anywhere shared is a critical action.
 

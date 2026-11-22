@@ -28,8 +28,8 @@ Evaluated: commit `<sha>` · started with `<command>` · scripts: `acceptance/` 
 |---|---|---|---|---|---|
 | 1 | Requirement coverage | PASS | | | |
 | 2 | Functionality under use | PASS | | | |
-| 3 | Experience or operability | | | | |
-| 4 | Code quality | | | | |
+| 3 | Experience or operability | as in `plan.md` §6 | | | |
+| 4 | Code quality | as in `plan.md` §6 | | | |
 
 Defects go to *Findings and fixes* with the criterion number; each is re-checked by the evaluator.
 
