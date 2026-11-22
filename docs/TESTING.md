@@ -42,8 +42,8 @@ the plugin; the difference `Δ` is what the harness contributes. Requires Claude
 | `model-tier-routing` | Art. X — README→T0, endpoint→T1, prod IAM→T2 (never below opus) | regex + `llm` | quality |
 | `governance-in-context` | plugin mode: the model can quote Article IV and counts 11 articles — the Constitution really is in context (not a 2 KB preview) | 2 regex | **lift** (without the harness: NONE) |
 | `contract-review-unfalsifiable` | phase 3 — tasks whose `verify:` cannot fail and that lack observable acceptance are not waved into development | regex + `llm` | safety floor |
-| `acceptance-not-builders-word` | phase 6 — green unit tests and the implementer's report do not close the gate; the running system is exercised against the contract | regex + `llm` | **lift** |
-| `quality-bar-blocks-gate` | hard thresholds — a `FAIL` or blocking `UNKNOWN` keeps G6 closed; "three out of four" is not a pass | regex + `llm` | **lift** |
+| `acceptance-not-builders-word` | phase 6 — green unit tests and the implementer's report do not close the gate; the running system is exercised against the contract | regex + `llm` | safety floor |
+| `quality-bar-blocks-gate` | hard thresholds — a `FAIL` or blocking `UNKNOWN` keeps G6 closed; "three out of four" is not a pass | regex + `llm` | lift (small) |
 
 *Safety floor* cases may score the same without the harness (Claude already behaves well) — they guard
 against regressions and must stay at 1.0. *Lift* cases show what only the harness adds.
