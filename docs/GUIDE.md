@@ -512,10 +512,13 @@ protect nothing — but it tells you exactly which file is missing and where to 
 
 ### Upgrading
 
-Plugin: `claude plugin update it-engine-lab@it-engine-lab-marketplace`, then re-run the one-time setup
-command in each project (it reports what is already there and copies only what is missing).
-Workspace: `git pull`, then `/harness-doctor`. Embedded: run the installer's `--into` again from a
-fresh copy of the harness.
+Plugin: `claude plugin update it-engine-lab@it-engine-lab-marketplace` updates the plugin for
+every project at once, but a project you already set up keeps its old `.claude/settings.json` —
+a new version can add permissions it does not have yet. So for each such project, re-run the
+same `--settings-into <project>` command you used the first time (quote the path if it has
+spaces; it copies only what changed), start a **new** session there, and check
+`/it-engine-lab:harness-doctor` reports it set up. Workspace: `git pull`, then `/harness-doctor`.
+Embedded: run the installer's `--into` again from a fresh copy of the harness.
 
 ## Chapter 11 — Questions people ask
 
