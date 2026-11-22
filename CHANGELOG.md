@@ -4,6 +4,14 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
+## 2.3.1 — 2026-11-22
+
+**Fixed**
+- Docs: the per-project plugin-upgrade step now gives the exact `--settings-into` command
+  (quoted path, new session, `harness-doctor` check) instead of "re-run the setup command".
+- Added a troubleshooting row for the mistyped flag / unquoted path, both of which silently
+  print the usage text instead of running.
+
 ## 2.3.0 — 2026-11-22
 
 **Added**

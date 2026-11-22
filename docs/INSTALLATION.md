@@ -171,6 +171,7 @@ load. If the repository already has `.claude/settings.json`, the installer write
 | `WARN routing.yaml syntax not checked` | no YAML checker on the machine | optional: `brew install yamllint` |
 | Every end of turn asks you to verify | code changed and no test, lint or build ran | let it run one, or tell it why none can run (`IT_ENGINE_LAB_STOP_GATE=0` turns the check off) |
 | A command you need is blocked | a policy pattern is too broad for your environment | ask the harness to narrow the pattern in `harness/restrictions/critical-actions.txt` and add a test; it asks for confirmation |
+| `install.sh --settings-into …` just prints the usage/help text | the flag was mistyped (e.g. `--settings-info`), or the project path has spaces and was not quoted — either way the installer never recognizes the argument | copy the flag exactly as `--settings-into`, and quote the path: `--settings-into "/path with spaces/project"` |
 
 ## 5. Moving, copying, zipping or cloning the harness
 
@@ -197,8 +198,21 @@ Keep `.claude/` and `.claude-plugin/` committed in your repository — they *are
 
 ## 6. Upgrading
 
-- **Plugin:** `claude plugin update it-engine-lab@it-engine-lab-marketplace`, then re-run the one-time
-  setup command in each project (it copies only what is missing).
+- **Plugin:** `claude plugin update it-engine-lab@it-engine-lab-marketplace` updates the plugin
+  itself, once, for every project. It does **not** touch a project you already set up — a new
+  version can add permissions (for example, 2.3.0 added two for Playwright) that an existing
+  project's `.claude/settings.json` does not have yet. For each project that already ran
+  `--settings-into`, re-run the same command — it reports what is already there and copies only
+  what changed:
+  ```bash
+  claude plugin update it-engine-lab@it-engine-lab-marketplace
+  bash "$HOME/.claude/plugins/cache/it-engine-lab-marketplace/it-engine-lab/<version>/scripts/install.sh" \
+    --settings-into "/path/to/your/project"
+  ```
+  Quote the project path if it contains spaces. Then start a **new** Claude Code session in that
+  project (an open session keeps the old settings in memory) and run `/it-engine-lab:harness-doctor`
+  to confirm it reports the project as set up and lists the new `evaluator` agent (or whichever
+  version's agents) under `/agents`.
 - **Workspace:** `git pull`, then `bash scripts/install.sh --check`, `bash scripts/test-hooks.sh`,
   read `CHANGELOG.md`, and `/harness-doctor` in a session.
 - **Embedded:** run `install.sh --into /path/to/repo` again from a fresh copy of the harness. If
