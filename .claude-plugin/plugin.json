@@ -1,7 +1,7 @@
 {
   "name": "it-engine-lab",
   "displayName": "IT Engine Lab",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "icon": "./.claude-plugin/icon.svg",
   "description": "Harness for planning, architecting, building, testing, deploying and documenting IT work: 13 role skills, a deployment advisor (platform, delivery mechanism and release strategy per component), 10 functional sub-agents, 7-phase protocol, guardrail hooks (critical-action gate, file protection, verify-before-done) and cost-aware model routing. In plugin mode the router and Constitution are injected at session start.",
   "author": {

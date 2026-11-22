@@ -4,26 +4,26 @@ All notable changes to the harness. Versioning: patch = tuning (patterns, routin
 minor = new skills/rules/agents, major = Constitution amendments or a breaking change to the
 plugin id, the marketplace id or the command prefix.
 
-## Unreleased
+## 2.3.0 — 2026-11-22
 
 **Added**
-- `evaluator` sub-agent: exercises the running system from outside (UI with the Playwright CLI and
-  Playwright Test, API, stored data, pipeline, IaC, CLI) against the contract and returns
-  `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence. It never fixes; hooks deny its writes
-  outside `acceptance/` and `harness/state/eval/`.
-- `harness/guardrails/EVALUATION-RUBRIC.md`: four criteria, hard thresholds by criticality (no
-  averaging), calibration examples.
-- Acceptance contract: every task carries `done:` / `accept:` / `verify:`; from criticality medium
-  the critic reviews it before development (phase 3) and it is frozen at G3.
-- Cost and time report in phase 7; the audit log records durations and sub-agent runs.
-- 3 eval cases (contract review, acceptance on the running system, quality bar).
+- `evaluator` sub-agent: uses the running system like a user would (UI, API, data, pipeline, IaC,
+  CLI) and returns `PASS` / `FAIL` / `UNKNOWN` per criterion with evidence; it never fixes.
+- `EVALUATION-RUBRIC.md`: four criteria with hard thresholds by criticality, no averaging.
+- Acceptance contract: each task carries `done:` / `accept:` / `verify:`; from criticality medium
+  the critic agrees it before development.
+- Cost-and-time report in phase 7; the audit log records durations and sub-agent runs.
 
 **Changed**
-- Phase 5: the implementer no longer signs off its own task; `verify:` is re-run by the
-  orchestrator (low/medium) or the tester (high/critical).
-- Gate G6 also requires every rubric criterion at the quality bar set in `plan.md` §6.
-- Low criticality: no contract review and no evaluator; tasks still carry `accept:` and their
-  `verify:` is re-run before they close.
+- A task closes only after someone other than its implementer re-runs `verify:`.
+- Gate G6 requires every rubric criterion at the quality bar (criticality medium and above).
+- Low criticality: no contract review and no evaluator.
+
+**Security**
+- Hooks confine the evaluator's writes to `acceptance/` and `harness/state/eval/`.
+
+Gates: `validate.sh` 130 pass / 0 fail · `test-hooks.sh` 280 passed · `claude plugin validate`
+clean · eval gate 16 cases at 1.00 with the harness (details in `docs/TESTING.md`).
 
 ## 2.2.0 — 2026-11-03
 
