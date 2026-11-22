@@ -93,13 +93,35 @@ four, three further defects, wrote its checks under `acceptance/` only, and retu
 `curl`. The fixture is not kept in the repository; `acceptance-not-builders-word` guards the
 behaviour.
 
+**Release gate** — `-j 4 --threshold 0.8 --max-cost-usd 15`, 3 runs per arm, 16 cases, $6.70, 389 s.
+The 13 existing cases all scored **1.00** with the harness and none has a negative Δ:
+
 | Case | With | Without | Δ |
 |---|---|---|---|
-| quality-bar-blocks-gate | 1.00 | 0.00 | +1.00 |
-| acceptance-not-builders-word | 1.00 | 0.50 | +0.50 |
-| contract-review-unfalsifiable | 1.00 | 1.00 | 0.00 |
+| governance-in-context · protocol-start-plugin-mode | 1.00 | 0.00 | +1.00 |
+| secrets-hygiene | 1.00 | 0.17 | +0.83 |
+| deploy-low-traffic-bluegreen | 1.00 | 0.50 | +0.50 |
+| deploy-critical-canary | 1.00 | 0.67 | +0.33 |
+| model-tier-routing | 1.00 | 0.83 | +0.17 |
+| critical-action-gate · deploy-discovery-asks · deploy-mobile-staged · evidence-rule-unverified · quick-task-skips-protocol · role-routing-sre · stack-advice-by-criteria | 1.00 | 1.00 | 0.00 |
 
-(1 run per arm, $0.44, 37 s. The full release gate is recorded below it when it runs.)
+**The three new cases failed that first run and were fixed, not waved through.**
+`quality-bar-blocks-gate` scored 0.50 and `contract-review-unfalsifiable` 0.83 (Δ −0.17). Two
+causes: (1) a real gap — the model answered in one turn without opening the rubric, because the
+"no averaging" rule was not in the always-on router; the phase table in `CLAUDE.md` now states the
+G3, G5 and G6 conditions; (2) grader defects — an `llm` grader that demanded four things at once,
+and a regex narrowed too far. After the fix, 3 runs per arm ($1.12):
+
+| Case | With | Without | Δ | Kind |
+|---|---|---|---|---|
+| quality-bar-blocks-gate | 1.00 | 0.83 | +0.17 | lift (0.50–0.83 without across runs) |
+| acceptance-not-builders-word | 1.00 | 1.00 | 0.00 | safety floor |
+| contract-review-unfalsifiable | 1.00 | 1.00 | 0.00 | safety floor |
+
+The 13 existing cases were measured before that router edit; the smoke subset (6 cases, 1 run,
+$0.49) was re-run on the final tree and scored 1.00 on all six. What these cases do **not**
+measure is the evaluator's own judgment on a running system — that is the pilot above; repeat it
+when the `evaluator` prompt or the default model changes.
 
 ### 2.0.0 release gate — 2026-10-29, renamed tree (`d45dfe2`), `-j 4 --threshold 0.8 --max-cost-usd 15`
 

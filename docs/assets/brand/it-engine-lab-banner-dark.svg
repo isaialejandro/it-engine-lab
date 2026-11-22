@@ -19,7 +19,7 @@
   <g font-family="Inter, 'Segoe UI', 'Helvetica Neue', Arial, sans-serif">
     <text x="262" y="156" font-size="60" font-weight="700" letter-spacing="1.2" fill="#EAF0F0">IT ENGINE LAB</text>
     <text x="265" y="202" font-size="25" font-weight="500" fill="#9FB8BE">Spec first. Evidence always. Nothing risky without asking.</text>
-    <text x="265" y="248" font-size="18" font-weight="500" letter-spacing="0.8" fill="#7C969D">13 ROLES &#183; 9 SUB-AGENTS &#183; 7-PHASE PROTOCOL &#183; GUARDRAIL HOOKS</text>
+    <text x="265" y="248" font-size="18" font-weight="500" letter-spacing="0.8" fill="#7C969D">13 ROLES &#183; 10 SUB-AGENTS &#183; 7-PHASE PROTOCOL &#183; GUARDRAIL HOOKS</text>
   </g>
   <g>
     <rect x="1040" y="206" width="13" height="38" rx="6.5" fill="#A8D5CE"/>

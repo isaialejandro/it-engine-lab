@@ -34,10 +34,10 @@ and you follow the 7-phase protocol for any project. The Constitution below is b
 |---|---|---|---|
 | 1 | Framing | `spec.md` | user confirms scope and open questions |
 | 2 | Validation | critic review in `spec.md` | critic PASS or accepted residual risk |
-| 3 | Structuring | `plan.md` + `tasks.md` (tiered) (+ `deployment.md` when deployable) | user confirms (or default after stating) |
+| 3 | Structuring | `plan.md` + `tasks.md` (tiered, each task a done/accept/verify contract) (+ `deployment.md` when deployable) | from medium criticality the critic agrees the contract before any code; user confirms (or default after stating) |
 | 4 | Credentials | `credentials.md` (names + status) | connections green (or deferred, tasks marked) |
-| 5 | Development | code + commits per task | all tasks done, PROGRESS updated |
-| 6 | Test & validation | `test-plan.md` results + review findings | checks green, findings fixed |
+| 5 | Development | code + commits per task | all tasks done, each `verify:` re-run by someone other than its implementer, PROGRESS updated |
+| 6 | Test & validation | `test-plan.md` results + review findings + acceptance evaluation of the running system (from medium) | checks green, findings fixed, every rubric criterion at the quality bar — a `FAIL` on one criterion keeps the gate closed, no averaging |
 | 7 | Finalization | docs/runbook, release, `/retro` | LESSONS appended, handover done |
 
 Phase details: `harness/protocol/phases/0N-*.md` (read only the current phase).
